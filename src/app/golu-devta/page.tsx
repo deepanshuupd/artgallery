@@ -17,8 +17,9 @@ import styles from "@/app/aipan-art/aipan-art.module.css";
 
 export const revalidate = 3600;
 
-const description = "Who is Golu Devta, Kumaon’s god of justice? His story from Champawat, the Chitai and Ghorakhal temples, letters and bells, and a hand-painted Golu Devta Aipan frame.";
-const guideMetadata = pageMetadata({ title: "Golu Devta: Kumaon’s God of Justice", path: "/golu-devta", description });
+// The search result answers the question first: people search who Golu Devta is and his other names.
+const description = "Golu Devta, also called Goljyu, is Kumaon’s god of justice: his story from Champawat, and why devotees leave letters and bells at Chitai and Ghorakhal.";
+const guideMetadata = pageMetadata({ title: "Golu Devta (Goljyu): Story, Temples & Letters", path: "/golu-devta", description });
 export const metadata: Metadata = { ...guideMetadata, openGraph: { ...guideMetadata.openGraph, type: "article", modifiedTime: `${goluGuideUpdated}T00:00:00+05:30` } };
 
 function References({ numbers }: { numbers: readonly number[] }) {

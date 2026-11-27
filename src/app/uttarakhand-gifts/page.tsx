@@ -20,10 +20,11 @@ export const dynamic = "force-static";
 export const revalidate = 60;
 
 const guideMetadata = {
-  title: "Uttarakhand Gift Guide: What to Choose",
+  // Matches how people search: "uttarakhand gifts", "things to buy from uttarakhand", "pahadi gift items".
+  title: "Uttarakhand Gifts: Pahadi Gift Ideas to Buy",
   path: "/uttarakhand-gifts",
   description:
-    "Choose a thoughtful Uttarakhand gift: compare Pahadi keychains, Aipan frames, souvenir magnets, personalised pieces and hampers for your occasion.",
+    "What to buy from Uttarakhand: Pahadi keychains, Aipan frames, fridge magnets, nameplates and gift hampers, with prices and who each gift suits.",
 };
 
 export async function generateMetadata(): Promise<Metadata> {

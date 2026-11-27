@@ -29,6 +29,7 @@ export function SiteFooter() {
               <Link prefetch={false} href="/diwali-gifts">Diwali gifts</Link>
               <Link className={styles.artGuide} prefetch={false} href="/aipan-art"><AipanTileIcon />Aipan art guide</Link>
               <Link prefetch={false} href="/how-to-order">How to order</Link>
+              <Link prefetch={false} href="/customer-stories">Customer stories</Link>
               <Link prefetch={false} href="/bulk-orders">Wedding & bulk gifts</Link>
               <Link prefetch={false} href="/shipping-policy">Delivery & dispatch</Link>
               <Link prefetch={false} href="/returns-policy">Returns & damage support</Link>

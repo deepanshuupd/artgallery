@@ -1,7 +1,16 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { SearchIcon } from "@/components/icons";
 import { collections } from "@/lib/collections";
 import { searchShortcuts } from "@/lib/product-search";
+
+// Without this, the error page inherits the homepage's canonical link and "index, follow"
+// next to Next's own noindex, sending search engines mixed signals.
+export const metadata: Metadata = {
+  title: "Page not found",
+  robots: { index: false, follow: true },
+  alternates: { canonical: null },
+};
 
 export default function NotFound() {
   return (

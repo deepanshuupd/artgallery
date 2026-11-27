@@ -12,7 +12,8 @@ export const collections = [
   },
   {
     category: "Frames", slug: "aipan-frames", label: "Aipan & frames",
-    title: "Aipan Art Frames & Kumaoni Wall Decor",
+    // "aipan photo frame" ranks around position 3 in Google; say photo frames are here too.
+    title: "Aipan Frames, Photo Frames & Kumaoni Wall Decor",
     heading: "Aipan art frames",
     description: "Explore Aipan art frames and Kumaoni wall decor, including Om, Ganesh, Golu Devta and Pichora-inspired designs, alongside personal photo frames.",
     intro: "The colours of Kumaon, at home. Explore Aipan art frames, Pichora-inspired decor and photo frames for your favourite corner.",

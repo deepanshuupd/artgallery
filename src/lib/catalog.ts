@@ -56,6 +56,9 @@ const RENAMED_PRODUCT_SLUGS: Record<string, string> = {
   "kumaoni-gifts/weeding-brooch-collection": "wedding-brooch-collection",
   "kumaoni-gifts/handmade-rakhii": "handmade-rakhi",
   "kumaoni-gifts/traditional-pahadi-topii": "traditional-pahadi-topi",
+  // Retired product (deleted from the catalogue, still in Google): send visitors to the
+  // closest live design, the I ❤️ Uttarakhand couple keychain.
+  "pahadi-keychains/i-uttarakhand-pahadi-couple-keychain": "i-uttarakhand-couple-keychain",
 };
 
 /** The current path for a renamed product URL, if that product is published. */

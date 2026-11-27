@@ -18,6 +18,7 @@ import forest from "@/components/products/forest-storefront.module.css";
 import guideStyles from "@/components/products/collection-guide.module.css";
 import { deliveryFor } from "@/lib/checkout";
 import { checkoutEnabled } from "@/data/shop-ordering";
+import { productSearchSnippets } from "@/data/search-snippets";
 
 export const dynamic = "force-dynamic";
 
@@ -46,7 +47,8 @@ export async function generateMetadata(
   if (!product) return { title: "Product not found", robots: { index: false } };
 
   const image = getProductImage(product);
-  return pageMetadata({ title: product.name.trim(), description: product.description.trim() || `${product.name.trim()}. ${product.details.join(" ") || "View photos, price and product details, and enquire with Sneha at KumaonRang, Pithoragarh."}`, path: getProductPath(product), image: image.src || undefined, imageAlt: image.alt, imageWidth: image.width, imageHeight: image.height });
+  const snippet = product.slug ? productSearchSnippets[product.slug] : undefined;
+  return pageMetadata({ title: snippet?.title ?? product.name.trim(), description: snippet?.description(product) || product.description.trim() || `${product.name.trim()}. ${product.details.join(" ") || "View photos, price and product details, and enquire with Sneha at KumaonRang, Pithoragarh."}`, path: getProductPath(product), image: image.src || undefined, imageAlt: image.alt, imageWidth: image.width, imageHeight: image.height });
 }
 
 export default async function ProductDetailsPage(props: ProductDetailsPageProps) {
