@@ -11,6 +11,7 @@ import { brand } from "@/lib/brand";
 import { getSiteUrl } from "@/lib/site";
 import { homeTitle, homeDescription, returnPolicySchema } from "@/lib/seo";
 import { CartProvider } from "@/components/cart/cart-provider";
+import { ParivaarSheet } from "@/components/parivaar/parivaar-sheet";
 import { getWhatsAppBusinessNumber } from "@/lib/whatsapp";
 
 // Self-hosted so builds never depend on fetching Google Fonts. Files are
@@ -137,6 +138,7 @@ export default function RootLayout({
         <div id="main-content" tabIndex={-1}>{children}</div>
         <SiteFooter />
         <DiwaliRocketBottle />
+        <ParivaarSheet />
         {process.env.VERCEL === "1" && <Analytics />}
         </CartProvider>
       </body>

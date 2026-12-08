@@ -37,6 +37,8 @@ function load(react = React, observer) {
     '@/lib/checkout': { deliveryFor: subtotal => subtotal >= 1799 ? 0 : 100 },
     '@/lib/product-highlights': { getMinimumPieceQuantity: p => p.minimum ?? 1, getProductHighlights: () => [{ label: 'Material', value: 'MDF' }] },
     './inspectable-product-photo': { InspectableProductPhoto: () => null },
+    '@/components/parivaar/parivaar-price': { ParivaarDetailPrice: () => null },
+    '@/lib/parivaar': { useParivaar: () => ({ unlocked: false, handle: '' }), parivaarPrice: value => Math.round(value * .9) },
     '@/components/cart/cart-controls': { AddToCartButton: ({ unavailable, quantity }) => element('button', { disabled: unavailable, 'data-quantity': quantity }, 'Add to cart'), BuyNowButton: ({ quantity }) => element('button', { 'data-quantity': quantity }, 'Buy now') },
   };
   const localRequire = name => name.endsWith('.module.css')

@@ -21,6 +21,8 @@ import { deliveryFor } from "@/lib/checkout";
 import { checkoutEnabled, shopDelivery } from "@/data/shop-ordering";
 import { commerceEvent } from "@/lib/commerce-events";
 import { orderUnit } from "@/lib/whatsapp";
+import { ParivaarDetailPrice } from "@/components/parivaar/parivaar-price";
+import { parivaarPrice, useParivaar } from "@/lib/parivaar";
 
 export function ProductDetailView({ product, children }: { product: Product; children?: ReactNode }) {
   const images = getProductImageUrls(product).map(src => getProductImage(product, src));
@@ -32,6 +34,7 @@ export function ProductDetailView({ product, children }: { product: Product; chi
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [failedImages, setFailedImages] = useState<string[]>([]);
   const [quantity, setQuantity] = useState(minimumQuantity);
+  const parivaar = useParivaar();
   const [orderOpen, setOrderOpen] = useState(false);
   const [zoomOpen, setZoomOpen] = useState(false);
   const [inlineActionsVisible, setInlineActionsVisible] = useState(false);
@@ -102,6 +105,7 @@ export function ProductDetailView({ product, children }: { product: Product; chi
               <p className={styles.price}><span className="sr-only">Price </span>{formatPrice(product.price)}</p>
               {discount && <><del className={styles.originalPrice}><span className="sr-only">Original price </span>{formatPrice(discount.originalPrice)}</del><span className={styles.saving}>Save {discount.percent}%</span></>}
             </div>
+            {!needsPhoto && <ParivaarDetailPrice price={product.price} quantity={quantity} />}
           </header>
           <section className={styles.purchase} aria-labelledby="product-order-title">
             {introduction && <p className={styles.introduction}>{introduction}</p>}
@@ -147,7 +151,7 @@ export function ProductDetailView({ product, children }: { product: Product; chi
       {children}
     </div>
     <aside className={styles.mobileBar} aria-label="Quick purchase" hidden={inlineActionsVisible || orderOpen || zoomOpen}>
-      <div><strong>{formatPrice(product.price * quantity)}</strong><span>{needsPhoto ? (checkoutEnabled ? "Listed price" : "Listed price · delivery extra") : `${quantity} ${quantity === 1 ? unit.one : unit.many} · ${!checkoutEnabled ? "delivery extra" : deliveryFor(product.price * quantity) ? `+ ${formatPrice(shopDelivery.charge)} delivery` : "free delivery"}`}</span></div>
+      <div><strong>{formatPrice(parivaar.unlocked && !needsPhoto ? parivaarPrice(product.price * quantity) : product.price * quantity)}</strong><span>{needsPhoto ? (checkoutEnabled ? "Listed price" : "Listed price · delivery extra") : `${quantity} ${quantity === 1 ? unit.one : unit.many}${parivaar.unlocked ? " · Parivaar price" : ""} · ${!checkoutEnabled ? "delivery extra" : deliveryFor(product.price * quantity) ? `+ ${formatPrice(shopDelivery.charge)} delivery` : "free delivery"}`}</span></div>
       {needsPhoto || product.inStock === false ? <button type="button" className={order.primary} aria-haspopup="dialog" onClick={openOrder}>{needsPhoto ? "Request a photo" : "Ask Sneha"}</button> : checkoutEnabled ? <BuyNowButton productId={product.id} quantity={quantity} /> : <AddToCartButton productId={product.id} productName={product.name} quantity={quantity} />}
     </aside>
     <WhatsAppOrderSheet product={product} open={orderOpen} onClose={() => setOrderOpen(false)} quantity={quantity} onQuantityChange={setQuantity} />

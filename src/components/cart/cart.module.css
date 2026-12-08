@@ -35,6 +35,7 @@
 .summary dd { text-align: right; }
 .summary .total { padding-top: 18px; border-top: 1px solid #d7c6a9; font-size: 15px; }
 .summary .total dd { font-weight: 600; }
+.summary .parivaarRow dt, .summary .parivaarRow dd { color: #a84530; font-weight: 600; }
 .summary > p:last-of-type { margin-top: 22px; font-size: 11px; line-height: 1.8; color: #626d5f; }
 .summaryLink { display: inline-flex; align-items: center; min-height: 44px; margin-top: 10px; font-size: 12px; text-decoration: underline; text-underline-offset: 4px; }
 .checkout { padding: 24px 18px; border: 1px solid #ddcfb9; background: #fffbf2; scroll-margin-top: 110px; }

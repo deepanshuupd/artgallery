@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import { CameraIcon, WhatsAppIcon } from "@/components/icons";
 import { getProductImage } from "@/lib/product-image";
 import { formatPrice } from "@/lib/pricing";
-import { createWhatsAppLink, generateProductPhotoRequest, generateProductOrderMessage, openWhatsAppOrder, orderUnit } from "@/lib/whatsapp";
+import { createWhatsAppLink, generateProductPhotoRequest, generateProductOrderMessage, orderUnit } from "@/lib/whatsapp";
 import type { Product } from "@/types/product";
 import { QuantityControl } from "./quantity-control";
 import { useProductDialog } from "./use-product-dialog";
@@ -12,6 +12,7 @@ import { getMinimumPieceQuantity, getProductHighlights } from "@/lib/product-hig
 import styles from "./order-sheet.module.css";
 import { OrderMessagePreview } from "./order-message-preview";
 import { commerceEvent } from "@/lib/commerce-events";
+import { parivaarPrice, useParivaar } from "@/lib/parivaar";
 export function WhatsAppOrderSheet({ product, open, onClose, quantity, onQuantityChange }: {
   product: Product; open: boolean; onClose: () => void; quantity: number; onQuantityChange: (quantity: number) => void;
 }) {
@@ -28,7 +29,9 @@ export function WhatsAppOrderSheet({ product, open, onClose, quantity, onQuantit
   const needsPhoto = !image.src;
   const unit = orderUnit(product.name,product.category);
   const minimumOrder = getProductHighlights(product).find(fact => fact.label === "Minimum order");
-  const message = needsPhoto ? generateProductPhotoRequest(product, request.trim()) : generateProductOrderMessage(product,request.trim(),quantity,deliveryPincode,occasionDate);
+  const parivaar = useParivaar();
+  const member = parivaar.unlocked && product.price > 0 ? { handle: parivaar.handle } : undefined;
+  const message = needsPhoto ? generateProductPhotoRequest(product, request.trim()) : generateProductOrderMessage(product,request.trim(),quantity,deliveryPincode,occasionDate,member);
   return <dialog ref={ref} className={styles.dialog} aria-labelledby={titleId} onCancel={event => { event.preventDefault(); onClose(); }}
     onClick={event => { if (event.target !== event.currentTarget) return; const rect = event.currentTarget.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) onClose(); }}>
     <header className={styles.sheetHeader}>
@@ -41,7 +44,7 @@ export function WhatsAppOrderSheet({ product, open, onClose, quantity, onQuantit
       if (needsPhoto) {
         window.open(createWhatsAppLink(message), "_blank", "noopener,noreferrer");
       } else {
-        openWhatsAppOrder(product, request.trim() || undefined, quantity, deliveryPincode || undefined, occasionDate || undefined);
+        window.open(createWhatsAppLink(message), "_blank", "noopener,noreferrer");
       }
       onClose();
     }}>
@@ -70,7 +73,7 @@ export function WhatsAppOrderSheet({ product, open, onClose, quantity, onQuantit
         <OrderMessagePreview message={message} />
       </div>
       <footer className={styles.sheetFooter}>
-        <div className={styles.subtotal}><span>{needsPhoto ? "Listed price · delivery extra" : "Product subtotal"}</span><strong>{formatPrice(product.price * (needsPhoto ? 1 : quantity))}</strong></div>
+        <div className={styles.subtotal}><span>{needsPhoto ? "Listed price · delivery extra" : member ? "Parivaar subtotal" : "Product subtotal"}</span><strong>{member && !needsPhoto ? <>{formatPrice(parivaarPrice(product.price * quantity))} <del>{formatPrice(product.price * quantity)}</del></> : formatPrice(product.price * (needsPhoto ? 1 : quantity))}</strong></div>
         <button className={styles.primary} type="submit"><WhatsAppIcon className="h-5 w-5" />Continue to WhatsApp</button>
         <p>{needsPhoto ? "Review the photo request and press send in WhatsApp. Nothing is sent automatically." : "Review the draft and press send in WhatsApp. Nothing is sent automatically; Sneha confirms the final total and delivery."}</p>
       </footer>

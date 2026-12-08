@@ -3,6 +3,7 @@ import { brand } from "@/lib/brand";
 import { getProductPath } from "@/lib/catalog";
 import { getSiteUrl } from "@/lib/site";
 import { getProductHighlights } from "@/lib/product-highlights";
+import { parivaarOffer, parivaarPrice, parivaarSaving } from "@/lib/parivaar-offer";
 
 export function getWhatsAppBusinessNumber() {
   const number = process.env.NEXT_PUBLIC_WHATSAPP_BUSINESS_NUMBER?.replace(/\D/g, "") ?? "";
@@ -57,6 +58,15 @@ export function orderItemLines(details: OrderDetails, index = 1): string[] {
   if (details.productUrl) lines.push(`Product link: ${details.productUrl}`);
   return lines;
 }
+export type ParivaarMember = { handle: string };
+/** Follower discount lines; Sneha checks the follows on WhatsApp before applying it. */
+export function parivaarOrderLines(subtotal: number, member?: ParivaarMember): string[] {
+  if (!member || !(subtotal > 0)) return [];
+  return ["", `*Parivaar price (${parivaarOffer.percent}% follower offer)*`,
+    `I follow ${parivaarOffer.instagram.handle} on Instagram.`,
+    member.handle ? `My Instagram: @${member.handle}` : "My Instagram username: (I'll share it here)",
+    `Parivaar subtotal: ${formatOrderAmount(parivaarPrice(subtotal))} (save ${formatOrderAmount(parivaarSaving(subtotal))})`];
+}
 export const orderEstimateNote = "Estimate only. Shipping and any customisation costs are extra, to be confirmed.";
 export const orderConfirmationNote = "Please confirm availability, delivery timing and the final total. I will pay by UPI.";
 
@@ -64,14 +74,15 @@ export interface OrderDetails {
   productName: string; category: ProductCategory; customizationInterest?: string;
   price?: number; originalPrice?: number; quantity?: number; inStock?: boolean;
   deliveryPincode?: string; occasionDate?: string; productUrl?: string;
-  facts?: string[];
+  facts?: string[]; parivaar?: ParivaarMember;
 }
 /** A compact enquiry with explicit quantities, current selling price and product reference. */
 export function generateOrderMessage(details: OrderDetails): string {
   const kind = details.inStock === false ? "Availability" : details.category === "Curated Hampers" ? "Curated hamper" : "Order";
   const lines = [orderEnquiryHeading(kind), "From: KumaonRang website", "", ...orderItemLines(details)];
   if (typeof details.price === "number" && Number.isFinite(details.price) && details.price >= 0) {
-    lines.push("", `*Product subtotal: ${formatOrderAmount(Math.round(details.price*100)*(details.quantity ?? 1)/100)}*`, orderEstimateNote);
+    const subtotal = Math.round(details.price*100)*(details.quantity ?? 1)/100;
+    lines.push("", `*Product subtotal: ${formatOrderAmount(subtotal)}*`, orderEstimateNote, ...parivaarOrderLines(subtotal, details.parivaar));
   }
   lines.push(...orderDeliveryLines(details.deliveryPincode, details.occasionDate), "", orderConfirmationNote);
   return lines.join("\n");
@@ -85,8 +96,8 @@ export function createWhatsAppLink(message: string): string {
 export function createWhatsAppLinkTo(number: string, message: string): string {
   return `https://wa.me/${number.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
 }
-export function generateProductOrderMessage(product: Product, customizationInterest?: string, quantity = 1, deliveryPincode?: string, occasionDate?: string): string {
-  return generateOrderMessage({productName:product.name,category:product.category,price:product.price,quantity,inStock:product.inStock,customizationInterest,deliveryPincode,occasionDate,facts:productOrderFacts(product),productUrl:`${getSiteUrl()}${getProductPath(product)}`});
+export function generateProductOrderMessage(product: Product, customizationInterest?: string, quantity = 1, deliveryPincode?: string, occasionDate?: string, parivaar?: ParivaarMember): string {
+  return generateOrderMessage({productName:product.name,category:product.category,price:product.price,quantity,inStock:product.inStock,customizationInterest,deliveryPincode,occasionDate,facts:productOrderFacts(product),productUrl:`${getSiteUrl()}${getProductPath(product)}`,parivaar});
 }
 /** Help a buyer see an unphotographed piece before starting an order. */
 export function generateProductPhotoRequest(product: Product, request?: string): string {

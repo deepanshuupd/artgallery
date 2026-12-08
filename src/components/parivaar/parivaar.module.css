@@ -1,0 +1,126 @@
+/*
+ * Parivaar (Instagram follower) price.
+ * Vocabulary: the @kumaonrang profile picture in an Aipan ring, a paper ticket,
+ * and a geru rubber stamp. Flat colours from the shop palette; no gradients or emoji.
+ */
+
+/* ── Profile picture in an Aipan ring ─────────────────────────────── */
+.avatar { position: relative; display: inline-block; flex-shrink: 0; border-radius: 50%; }
+.avatar svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.avatarRing { fill: none; stroke: #a84530; stroke-width: 7; }
+.avatarDots { fill: none; stroke: #fffaf1; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 0 1; transform-origin: 50% 50%; }
+.avatar img { position: absolute; inset: 9%; width: 82%; height: 82%; padding: 2%; border-radius: 50%; background: #fffaf1; object-fit: contain; }
+/* Below ~32px the wordmark is unreadable: show the K monogram from the same artwork. */
+.avatar img[data-mark] { padding: 0; object-fit: cover; transform: scale(1.32); clip-path: circle(38%); }
+.avatar[data-state="waiting"] .avatarDots { animation: turn 6s linear infinite; }
+.avatar[data-state="followed"] .avatarRing { stroke: #244d40; }
+@keyframes turn { to { transform: rotate(360deg); } }
+
+/* ── Rubber stamp ─────────────────────────────────────────────────── */
+.stamp { color: #a84530; stroke: currentColor; transform: rotate(-11deg); overflow: visible; }
+.stamp text { fill: currentColor; stroke: none; }
+.stampRim { font: 700 8.6px/1 var(--font-body), sans-serif; letter-spacing: 1.15px; }
+.stampHindi { font: 400 21px/1 var(--font-devanagari), serif; }
+.stampOff { font: 700 9px/1 var(--font-body), sans-serif; letter-spacing: 1.6px; }
+.stamp[data-landing] { animation: land .55s cubic-bezier(.3,1.4,.5,1) both; }
+@keyframes land {
+  0% { opacity: 0; transform: scale(2.1) rotate(-26deg); }
+  55% { opacity: 1; transform: scale(.92) rotate(-9deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-11deg); }
+}
+
+/* ── Product card: one quiet line ─────────────────────────────────── */
+.cardLine { display: flex; align-items: center; gap: 6px; margin-top: 7px; color: #6b5a4c; font-size: 11px; font-weight: 500; line-height: 1.3; }
+.cardLine strong { color: #2f241d; font-weight: 700; }
+.cardLine[data-unlocked] strong { color: #a84530; }
+
+/* ── Product page: ticket strip ───────────────────────────────────── */
+.strip { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 12px; width: 100%; margin-top: 14px; padding: 12px 0; border-block: 1px dashed #cdb89a; background: none; color: #554238; text-align: left; font: inherit; }
+button.strip { cursor: pointer; }
+.strip p { display: grid; gap: 3px; font-size: 13px; line-height: 1.35; }
+.strip strong { margin-right: 3px; color: #2f241d; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.strip small { color: #85705f; font-size: 11.5px; }
+.stripAction { padding: 9px 16px; border: 1.5px solid #a84530; border-radius: 999px; color: #a84530; font-size: 12px; font-weight: 700; letter-spacing: .02em; transition: background .2s, color .2s; }
+button.strip:hover .stripAction { background: #a84530; color: #fffaf1; }
+.strip[data-unlocked] { grid-template-columns: auto minmax(0,1fr); }
+.strip[data-unlocked] strong { color: #a84530; }
+.stripStamp { margin: -4px 2px; }
+
+/* ── Cart: tear-off ticket ────────────────────────────────────────── */
+.cartTicket { position: relative; display: grid; grid-template-columns: 92px minmax(0,1fr); margin-top: 20px; border: 1px solid #d7c6a9; border-radius: 6px; background: #fffaf1; color: #554238; }
+.cartStub { position: relative; display: grid; place-content: center; justify-items: center; padding: 14px 6px; border-radius: 5px 0 0 5px; background: #a84530; color: #fffaf1; }
+.cartStub strong { font: 500 30px/1 var(--font-heading), serif; }
+.cartStub small { margin-top: 2px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+.cartStub::before, .cartStub::after { content: ""; position: absolute; right: -8px; width: 16px; height: 16px; border-radius: 50%; background: #f0e9dc; border: 1px solid #d7c6a9; }
+.cartStub::before { top: -9px; } .cartStub::after { bottom: -9px; }
+.cartBody { position: relative; display: grid; gap: 5px; padding: 14px 14px 14px 18px; border-left: 2px dashed #d7c6a9; font-size: 12px; line-height: 1.55; }
+.cartTitle { color: #2f241d; font-size: 14px; font-weight: 700; }
+.cartClaim { justify-self: start; min-height: 44px; margin-top: 4px; padding: 0 16px; border-radius: 6px; background: #a84530; color: #fffaf1; font-size: 13px; font-weight: 700; cursor: pointer; }
+.cartClaim:hover { background: #8e3926; }
+.cartBody button:not(.cartClaim) { min-height: 32px; color: #a84530; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.cartTicket[data-unlocked] .cartStub { background: #244d40; }
+.cartTicket[data-unlocked] .cartBody { padding-right: 64px; }
+.cartStamp { position: absolute; top: 50%; right: 6px; margin-top: -29px; }
+.bump { display: inline-block; animation: bump .45s ease-out; }
+@keyframes bump { 40% { transform: scale(1.18); } }
+
+/* ── Sheet ────────────────────────────────────────────────────────── */
+.sheet { width: 100%; max-width: 100%; max-height: 94dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 16px 16px 0 0; background: #fffaf1; color: #2f241d; box-shadow: 0 -12px 40px #2f241d33; overflow: auto; }
+.sheet[open] { animation: rise .34s cubic-bezier(.2,.8,.2,1); }
+.sheet::backdrop { background: #2f241d80; }
+@keyframes rise { from { transform: translateY(48px); opacity: 0; } }
+/* Bindu border: the row of dots that edges Aipan floor art. */
+.sheetInner { position: relative; padding: 30px 18px max(20px, env(safe-area-inset-bottom));
+  background: radial-gradient(circle, #a84530 1.6px, transparent 2px) 0 10px / 14px 14px repeat-x; }
+.close { position: absolute; top: 14px; right: 8px; width: 44px; height: 44px; color: #85705f; font-size: 28px; line-height: 1; cursor: pointer; }
+
+.profile { display: flex; align-items: center; gap: 14px; padding-right: 36px; }
+.profileName { font-size: 16px; font-weight: 700; letter-spacing: .01em; }
+.profileBio { margin-top: 2px; color: #85705f; font-size: 12.5px; line-height: 1.45; }
+
+.ticket { position: relative; display: grid; grid-template-columns: 82px minmax(0,1fr); margin-top: 20px; border: 1px solid #dccab0; border-radius: 6px; background: #f5eddf; }
+.ticket[data-landing] { animation: thud .5s .28s ease-out; }
+@keyframes thud { 30% { transform: translateY(2px) scale(.995); } }
+.ticketStub { position: relative; display: grid; place-content: center; justify-items: center; padding: 16px 4px; border-right: 2px dashed #cdb89a; color: #a84530; }
+.ticketStub span { font: 500 40px/1 var(--font-heading), serif; }
+.ticketStub small { font-size: 11px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+.ticketStub::before, .ticketStub::after { content: ""; position: absolute; right: -9px; width: 16px; height: 16px; border-radius: 50%; background: #fffaf1; border: 1px solid #dccab0; }
+.ticketStub::before { top: -9px; } .ticketStub::after { bottom: -9px; }
+.ticketBody { padding: 14px 14px 14px 16px; }
+.ticketBody h2 { font: 500 24px/1.1 var(--font-heading), serif; letter-spacing: -.01em; }
+.ticketBody p { margin-top: 6px; color: #5f5045; font-size: 12.5px; line-height: 1.6; }
+.ticketStamp { position: absolute; right: -12px; bottom: -40px; pointer-events: none; mix-blend-mode: multiply; }
+.ticket:has(.ticketStamp) .ticketBody { padding-right: 78px; }
+
+.follow { display: inline-flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 52px; margin-top: 18px; border-radius: 8px; background: #a84530; color: #fffaf1; font-size: 15px; font-weight: 700; cursor: pointer; transition: background .2s; }
+.follow:hover:not(:disabled) { background: #8e3926; }
+.follow:disabled { background: #d9c7b5; color: #fffaf1; cursor: default; }
+.handleStep .follow { margin-top: 14px; }
+.follow[data-waiting] { background: #2f241d; }
+.following { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 46px; margin-top: 34px; border: 1px solid #dccab0; border-radius: 8px; background: #f5eddf; color: #554238; font-size: 13px; font-weight: 700; }
+.howto { margin-top: 10px; color: #5f5045; font-size: 12.5px; line-height: 1.6; text-align: center; }
+.textLink { display: block; min-height: 44px; margin: 4px auto 0; color: #244d40; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.fine { margin-top: 6px; padding-top: 12px; border-top: 1px solid #eadfcd; color: #85705f; font-size: 11px; line-height: 1.6; text-align: center; }
+
+.handle { display: grid; gap: 2px; margin-top: 18px; }
+.handle > span:first-child { font-size: 13px; font-weight: 700; }
+.handle > small { color: #85705f; font-size: 11.5px; }
+.handleInput { display: flex; align-items: center; margin-top: 6px; border: 1px solid #cdb89a; border-radius: 8px; background: #fff; }
+.handleInput b { padding-left: 13px; color: #85705f; font-weight: 500; }
+.handleInput input { flex: 1; min-width: 0; min-height: 48px; padding: 10px 12px 10px 3px; border: 0; background: transparent; color: #2f241d; font: 400 16px/1.4 var(--font-body), sans-serif; outline: none; }
+.handleInput:focus-within { border-color: #a84530; box-shadow: 0 0 0 3px #a8453022; }
+
+.share { display: grid; grid-template-columns: 74px minmax(0,1fr); gap: 14px; align-items: center; margin-top: 18px; padding: 12px; border-radius: 10px; background: #f5eddf; }
+.sharePreview { width: 74px; aspect-ratio: 9 / 16; overflow: hidden; border-radius: 6px; background: #eadfcd; box-shadow: 0 2px 8px #2f241d26; transform: rotate(-3deg); }
+.sharePreview img, .sharePreview span { display: block; width: 100%; height: 100%; object-fit: cover; }
+.shareTitle { font-size: 14px; font-weight: 700; }
+.shareText { margin-top: 2px; color: #5f5045; font-size: 12px; line-height: 1.5; }
+.shareButton { min-height: 40px; margin-top: 8px; padding: 0 16px; border-radius: 999px; background: #2f241d; color: #fffaf1; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.shareNote { grid-column: 1 / -1; color: #244d40; font-size: 12px; line-height: 1.5; }
+
+.sheet :where(a, button, input):focus-visible, .strip:focus-visible, .cartTicket :where(button):focus-visible { outline: 2px solid #a84530; outline-offset: 3px; }
+@media (min-width: 640px) {
+  .sheet { max-width: 440px; margin: auto; border-radius: 14px; }
+  .sheetInner { padding: 34px 28px 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .avatar[data-state="waiting"] .avatarDots, .stamp[data-landing], .ticket[data-landing], .bump { animation: none; } }

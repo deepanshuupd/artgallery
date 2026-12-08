@@ -5,11 +5,12 @@ import { getMinimumPieceQuantity } from "./product-highlights";
 import { getProductPath } from "./catalog";
 import { getProductImage } from "./product-image";
 import { getSiteUrl } from "./site";
-import { createWhatsAppLink, formatOrderAmount, orderEnquiryHeading, orderItemLines, productOrderFacts, orderDeliveryLines, quoteOrderRequest, orderEstimateNote, orderConfirmationNote } from "./whatsapp";
+import { createWhatsAppLink, formatOrderAmount, orderEnquiryHeading, orderItemLines, productOrderFacts, orderDeliveryLines, quoteOrderRequest, orderEstimateNote, orderConfirmationNote, parivaarOrderLines, type ParivaarMember } from "./whatsapp";
+import { validParivaarHandle } from "./parivaar-offer";
 
 export type CartProduct = { id: string; name: string; category: Product["category"]; path: string; price: number; image: string; alt: string; minimum: number; inStock?: boolean };
 export type CartDetails = { deliveryPincode: string; occasionDate: string; request: string };
-export type CartRequest = CartDetails & { items: CartLine[] };
+export type CartRequest = CartDetails & { items: CartLine[]; parivaar?: ParivaarMember };
 export type CartQuote = { message: string; url: string; subtotal: number; lines: (CartLine & CartProduct)[] };
 export class CartValidationError extends Error {}
 export const cartProduct = (product: Product): CartProduct => {
@@ -46,7 +47,10 @@ export function parseCartRequest(raw: unknown): CartRequest {
   const items = parseCartItems(body.items);
   const deliveryPincode = inputText(body.deliveryPincode,6), occasionDate = parseOccasionDate(body.occasionDate), request = inputText(body.request,600);
   if (deliveryPincode && !/^\d{6}$/.test(deliveryPincode)) throw new CartValidationError("Enter a 6-digit delivery PIN code, or leave it empty.");
-  return {items,deliveryPincode,occasionDate,request};
+  const member = body.parivaar as Record<string,unknown> | undefined;
+  const handle = member && typeof member === "object" ? inputText(member.handle,31).replace(/^@/,"") : "";
+  if (handle && !validParivaarHandle(handle)) throw new CartValidationError("Check your Instagram username, or leave it empty.");
+  return {items,deliveryPincode,occasionDate,request,...(member && typeof member === "object" ? {parivaar:{handle}} : {})};
 }
 /** Prices cart lines from the live catalogue; the browser's prices are never trusted. */
 export function priceCartLines(items: CartLine[], products: Product[]) {
@@ -70,6 +74,7 @@ export function prepareCartQuote(request: CartRequest, products: Product[]): Car
       inStock:line.inStock, customizationInterest:line.request, facts:productOrderFacts(product), productUrl:`${getSiteUrl()}${line.path}` }, index+1), "");
   });
   text.push(`*Product subtotal: ${formatOrderAmount(subtotalPaise/100)}*`, orderEstimateNote,
+    ...parivaarOrderLines(subtotalPaise/100, request.parivaar),
     ...orderDeliveryLines(request.deliveryPincode, request.occasionDate));
   if (request.request) text.push("", "*Notes for the whole order*", quoteOrderRequest(request.request));
   text.push("", orderConfirmationNote);

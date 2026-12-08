@@ -15,6 +15,8 @@ import { commerceEvent } from "@/lib/commerce-events";
 import { UpiPaySteps } from "@/components/payment/upi-pay-steps";
 import { deliveryFor } from "@/lib/checkout";
 import { checkoutEnabled, shopDelivery } from "@/data/shop-ordering";
+import { ParivaarCartNudge } from "@/components/parivaar/parivaar-price";
+import { parivaarPrice, parivaarSaving, useParivaar } from "@/lib/parivaar";
 
 function CartPhoto({ product }: { product: CartProduct }) {
   const [failed, setFailed] = useState(false);
@@ -30,7 +32,10 @@ export function CartPage({ catalog, catalogFailed = false, upiQr }: { catalog: C
   const [review, setReview] = useState<{source:string;quote:CartQuote}|null>(null);
   const reviewRef = useRef<HTMLHeadingElement>(null);
   const products = new Map([...catalog,...(review?.quote.lines || [])].map(product => [product.id,product]));
-  const payload = JSON.stringify({items:cart.items,...details});
+  const parivaar = useParivaar();
+  // The follower offer rides on the WhatsApp enquiry; on-site checkout keeps its own server-priced total.
+  const member = parivaar.unlocked && !checkoutEnabled ? {handle:parivaar.handle} : undefined;
+  const payload = JSON.stringify({items:cart.items,...details,...(member ? {parivaar:member} : {})});
   const quote = review?.source === payload ? review.quote : null;
   const subtotal = cart.items.reduce((sum,line) => sum+Math.round((products.get(line.productId)?.price || 0)*100)*line.quantity,0)/100;
   const missing = cart.items.some(line => !products.has(line.productId));
@@ -77,7 +82,7 @@ export function CartPage({ catalog, catalogFailed = false, upiQr }: { catalog: C
           </article>;
         })}
       </section>
-      {!checkoutEnabled ? <aside className={styles.summary} aria-labelledby="cart-summary-title"><p className="craft-eyebrow">One enquiry, all your pieces</p><h2 id="cart-summary-title">Order summary</h2><dl><div><dt>Products</dt><dd>{cart.items.length}</dd></div><div><dt>Total quantity</dt><dd>{cart.items.reduce((sum,line) => sum+line.quantity,0)}</dd></div><div className={styles.total}><dt>Product subtotal</dt><dd>{catalogFailed || missing ? "To be checked" : formatOrderAmount(subtotal)}</dd></div><div><dt>Shipping</dt><dd>Confirmed by Sneha</dd></div></dl><p>Availability, personalisation costs, shipping and delivery timing are confirmed in your WhatsApp chat. Then pay by UPI.</p><a href="#cart-details" className={styles.summaryLink}>Add details & review ↓</a></aside>
+      {!checkoutEnabled ? <aside className={styles.summary} aria-labelledby="cart-summary-title"><p className="craft-eyebrow">One enquiry, all your pieces</p><h2 id="cart-summary-title">Order summary</h2><dl><div><dt>Products</dt><dd>{cart.items.length}</dd></div><div><dt>Total quantity</dt><dd>{cart.items.reduce((sum,line) => sum+line.quantity,0)}</dd></div>{member && !catalogFailed && !missing ? <><div><dt>Product subtotal</dt><dd>{formatOrderAmount(subtotal)}</dd></div><div className={styles.parivaarRow}><dt>Parivaar 10% off</dt><dd>−{formatOrderAmount(parivaarSaving(subtotal))}</dd></div><div className={styles.total}><dt>Parivaar subtotal</dt><dd>{formatOrderAmount(parivaarPrice(subtotal))}</dd></div></> : <div className={styles.total}><dt>Product subtotal</dt><dd>{catalogFailed || missing ? "To be checked" : formatOrderAmount(subtotal)}</dd></div>}<div><dt>Shipping</dt><dd>Confirmed by Sneha</dd></div></dl>{!catalogFailed && !missing && <ParivaarCartNudge subtotal={subtotal} />}<p>Availability, personalisation costs, shipping and delivery timing are confirmed in your WhatsApp chat. Then pay by UPI.</p><a href="#cart-details" className={styles.summaryLink}>Add details & review ↓</a></aside>
       : <aside className={styles.summary} aria-labelledby="cart-summary-title"><p className="craft-eyebrow">All your pieces</p><h2 id="cart-summary-title">Order summary</h2><dl><div><dt>Products ({cart.items.reduce((sum,line) => sum+line.quantity,0)})</dt><dd>{catalogFailed || missing ? "To be checked" : formatOrderAmount(subtotal)}</dd></div><div><dt>Delivery</dt><dd>{catalogFailed || missing ? "—" : delivery ? formatOrderAmount(delivery) : "Free"}</dd></div><div className={styles.total}><dt>Total</dt><dd>{catalogFailed || missing ? "To be checked" : formatOrderAmount(subtotal+delivery)}</dd></div></dl>
         {canCheckout ? <Link prefetch={false} href="/checkout" className={`${styles.primary} ${styles.checkoutLink}`}>Checkout →</Link> : <p className={styles.stock}>{outOfStock ? "Remove out-of-stock pieces to check out, or ask Sneha about them on WhatsApp below." : belowMinimum ? "Update quantities to the minimum order to check out." : "Update your cart to check out."}</p>}
         <p>{delivery && !catalogFailed && !missing ? `Delivery is free from ${formatOrderAmount(shopDelivery.freeFrom)}. ` : ""}Pay by UPI at checkout with any UPI app.</p><a href="#cart-details" className={styles.summaryLink}>Prefer to ask Sneha first? ↓</a></aside>}
@@ -90,7 +95,7 @@ export function CartPage({ catalog, catalogFailed = false, upiQr }: { catalog: C
         <p className={styles.help}>{checkoutEnabled ? "For custom work, bulk quantities or questions before you buy. We’ll check the current catalogue before preparing your message; this enquiry does not place an order." : "We’ll check the current catalogue before preparing your message. Shipping is quoted separately; this enquiry does not confirm an order."}</p>
         <button type="submit" className={checkoutEnabled ? styles.secondaryButton : styles.primary} disabled={busy || missing || catalogFailed}>{busy ? "Checking your pieces…" : checkoutEnabled ? "Review my WhatsApp enquiry →" : "Review my order enquiry →"}</button>
       </form>
-      {quote && <section className={styles.review} aria-labelledby="cart-review-title"><p className="craft-eyebrow">Ready for Sneha</p><h2 id="cart-review-title" ref={reviewRef} tabIndex={-1}>Your enquiry, all together.</h2><p>Current product subtotal: <strong>{formatOrderAmount(quote.subtotal)}</strong>. Check the message below, then send it in WhatsApp.</p><OrderMessagePreview message={quote.message} defaultOpen /><a className={styles.primary} href={quote.url} target="_blank" rel="noopener noreferrer" onClick={() => commerceEvent("whatsapp_handoff", "cart")}><WhatsAppIcon />Continue to WhatsApp</a><p className={styles.help}>Nothing is sent automatically. Your cart stays saved; Sneha confirms the final total and delivery in the chat.</p><UpiPaySteps qrSvg={upiQr} /></section>}
+      {quote && <section className={styles.review} aria-labelledby="cart-review-title"><p className="craft-eyebrow">Ready for Sneha</p><h2 id="cart-review-title" ref={reviewRef} tabIndex={-1}>Your enquiry, all together.</h2><p>Current product subtotal: <strong>{formatOrderAmount(quote.subtotal)}</strong>{member && <>, or <strong>{formatOrderAmount(parivaarPrice(quote.subtotal))}</strong> with your Parivaar price</>}. Check the message below, then send it in WhatsApp.</p><OrderMessagePreview message={quote.message} defaultOpen /><a className={styles.primary} href={quote.url} target="_blank" rel="noopener noreferrer" onClick={() => commerceEvent("whatsapp_handoff", "cart")}><WhatsAppIcon />Continue to WhatsApp</a><p className={styles.help}>Nothing is sent automatically. Your cart stays saved; Sneha confirms the final total and delivery in the chat.</p><UpiPaySteps qrSvg={upiQr} /></section>}
     </div>}
   </main>;
 }

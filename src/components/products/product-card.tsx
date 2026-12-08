@@ -10,6 +10,7 @@ import { formatPrice, getDiscount } from "@/lib/pricing";
 import { AddToCartButton } from "@/components/cart/cart-controls";
 import { getMinimumPieceQuantity } from "@/lib/product-highlights";
 import { CameraIcon } from "@/components/icons";
+import { ParivaarCardPrice } from "@/components/parivaar/parivaar-price";
 
 export function ProductCard({ product, priority = false, sizes = "(max-width: 767px) calc((100vw - 56px) / 2), (max-width: 1199px) calc((100vw - 104px) / 2), 384px" }: { product: Product; priority?: boolean; sizes?: string }) {
   const [failed, setFailed] = useState(false);
@@ -30,6 +31,7 @@ export function ProductCard({ product, priority = false, sizes = "(max-width: 76
         <p className="store-product__category">{product.category}</p>
         <h3>{product.name.trim()}</h3>
         <div className="store-product__price"><span>{formatPrice(product.price)}</span>{discount && <del>{formatPrice(discount.originalPrice)}</del>}</div>
+        {image.src && product.inStock !== false && <ParivaarCardPrice price={product.price} />}
         {product.inStock === false && <p className="store-product__category store-product__availability">Currently out of stock</p>}
         <p className="store-product__description">{product.description}</p>
         <span className="store-product__action">View product</span>
