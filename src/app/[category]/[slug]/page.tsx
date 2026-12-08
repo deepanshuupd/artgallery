@@ -19,6 +19,8 @@ import guideStyles from "@/components/products/collection-guide.module.css";
 import { deliveryFor } from "@/lib/checkout";
 import { checkoutEnabled } from "@/data/shop-ordering";
 import { productSearchSnippets } from "@/data/search-snippets";
+import { productHeritage } from "@/data/product-heritage";
+import { ProductHeritage } from "@/components/products/product-heritage";
 
 export const dynamic = "force-dynamic";
 
@@ -62,6 +64,11 @@ export default async function ProductDetailsPage(props: ProductDetailsPageProps)
   const isAipan = /aipan/i.test(`${product.name} ${product.description}`);
   const isGolu = /golu/i.test(product.name);
   const isRegional = isAipan || isGolu || /pahadi|kumaon|uttarakhand/i.test(product.name);
+  const heritage = product.slug ? productHeritage[product.slug] : undefined;
+  const heritageRelated = (heritage?.related ?? []).flatMap(slug => {
+    const piece = products.find(item => item.slug === slug && item.published !== false);
+    return piece ? [{ name: piece.name.trim(), href: getProductPath(piece) }] : [];
+  });
   return <div className={`${forest.surface} ${forest.productSurface}`}>
     <div className="heritage-shell"><Breadcrumbs items={[{ label: "Home", href: "/" }, { label: product.category, href: `/${getCategoryPath(product.category)}` }, { label: product.name.trim(), href: getProductPath(product) }]} /></div>
     <JsonLd data={{
@@ -88,6 +95,7 @@ export default async function ProductDetailsPage(props: ProductDetailsPageProps)
       ...(images.length ? { primaryImageOfPage: images[0] } : {}),
     }} />
     <ProductDetailView key={product.id} product={product}>
+      {heritage && <ProductHeritage guide={heritage} related={heritageRelated} />}
       {related.length > 0 && <section className={forest.related} aria-labelledby="related-products-title">
         <header>
           <div><h2 id="related-products-title">More pieces like this</h2></div>
