@@ -65,7 +65,7 @@ export default async function ProductDetailsPage(props: ProductDetailsPageProps)
   const isGolu = /golu/i.test(product.name);
   const isRegional = isAipan || isGolu || /pahadi|kumaon|uttarakhand/i.test(product.name);
   const heritage = product.slug ? productHeritage[product.slug] : undefined;
-  const heritageRelated = (heritage?.related ?? []).flatMap(slug => {
+  const heritageRelated = (heritage?.related ?? []).filter(slug => slug !== product.slug).flatMap(slug => {
     const piece = products.find(item => item.slug === slug && item.published !== false);
     return piece ? [{ name: piece.name.trim(), href: getProductPath(piece) }] : [];
   });

@@ -348,6 +348,375 @@ const spiritualDecor: HeritageGuide = {
 };
 
 /** Keyed by product slug, so a renamed listing keeps its background. */
+/* ---- Second batch: tabletop decor, puja essentials, Kumaoni culture and gifting ---- */
+
+const standNote = "It comes with a wooden display stand, so it can sit in a home temple, on a desk or on a shelf, and it is small enough to give as a return gift.";
+
+const neemKaroliBabaDecor: HeritageGuide = {
+  ...neemKaroliBaba,
+  questions: [
+    neemKaroliBaba.questions[0],
+    neemKaroliBaba.questions[1],
+    { question: "Where should I keep this Neem Karoli Baba decor piece?", answer: "A home temple, a study desk or a quiet shelf where you sit each morning all suit it. Keep it away from damp and direct sun, and dust it with a dry, soft cloth." },
+    { question: "Can I order it as a return gift?", answer: "Yes. Devotees often order several for a satsang, a Kainchi Dham mela gathering or a housewarming. Share your quantity and date with Sneha on WhatsApp so she can confirm timing." },
+  ],
+  related: ["neem-karoli-baba-ji-aipan-art-wall-hanging", "lord-hanuman-keychain", "hanuman-chalisa-chanting-box-with-10-devotional-bhajans"],
+};
+
+const devi = (eyebrow: string, title: string, lead: string, related: string[]): HeritageGuide => ({
+  ...maaDurga,
+  eyebrow,
+  title,
+  paragraphs: [lead, maaDurga.paragraphs[0], maaDurga.paragraphs[1], `This piece places her at the centre of a red-and-white Aipan mandala. ${standNote}`],
+  crafts: ["aipan"],
+  questions: [
+    maaDurga.questions[0],
+    { question: "Where should I place it?", answer: "In a home temple or on a clean shelf facing the room. During Navratri many families light a diya before the Devi each evening." },
+    { question: "Is it a good Navratri or Kanya Pujan gift?", answer: "Yes. Its size suits return gifts for Navratri, Kanya Pujan, a jagran or a housewarming. Share your quantity and date with Sneha to confirm timing." },
+  ],
+  related,
+});
+const maaDurgaDecor = devi("The Devi of Navratri", "Who is Maa Durga?", "Maa Durga is the Goddess as protector: she rides a lion, carries the weapons the gods gave her, and is worshipped across India, above all in the nine nights of Navratri.", ["maa-durga-aipan-frame", "mata-rani-aipan-art-decor", "aipan-art-steel-pooja-thali"]);
+const mataRaniDecor = devi("Jai Mata Di", "Who is Mata Rani?", "Mata Rani, the Mother Queen, is the loving name devotees in north India give the Devi, most often Maa Durga and her shrine forms such as Vaishno Devi. Jagrans, Navratri bhajans and the greeting Jai Mata Di all call her by it.", ["maa-durga-aipan-art-decor", "maa-durga-aipan-frame", "aipan-art-steel-pooja-thali"]);
+
+const goluDevtaDecor: HeritageGuide = {
+  ...goluDevta,
+  paragraphs: [goluDevta.paragraphs[0], goluDevta.paragraphs[1], `He is usually shown as he is here, riding a white horse. ${standNote}`],
+  crafts: ["aipan"],
+  questions: [
+    { question: "Why is Golu Devta shown on a white horse?", answer: "Folk songs of Kumaon describe him riding a white horse as he travels to deliver justice, and temple images and paintings across the region show him this way." },
+    { question: "Where should I keep it?", answer: "In the home temple, where the family prays together. Families living outside Uttarakhand often keep the kul devta close in this way." },
+  ],
+  related: ["golu-devta-aipan-frame", "set-of-2-om-mandir-bells", "neem-karoli-baba-ji-aipan-art-wall-hanging"],
+};
+
+const hanuman: HeritageGuide = {
+  eyebrow: "Sankat Mochan",
+  title: "Who is Hanuman?",
+  paragraphs: [
+    "Hanuman is the great devotee of Shri Ram in the Ramayana. He is traditionally believed to be the spiritual son of Vayu, the wind god, and is counted among the chiranjivi, the immortals who remain on earth.",
+    "His feats are the ones children grow up hearing: the leap across the sea to Lanka to find Sita, and carrying a whole mountain back so that the Sanjeevani herb could save Lakshmana. Devotees pray to him for strength, courage and protection from fear, and call him Sankat Mochan, the remover of troubles.",
+    "Many families worship him on Tuesdays and Saturdays and recite the Hanuman Chalisa. A small Hanuman keychain is an easy way to carry that remembrance on your keys or bag every day.",
+  ],
+  facts: [
+    { label: "Devotion", value: "Shri Ram" },
+    { label: "Days of worship", value: "Tuesday and Saturday" },
+    { label: "Hymn", value: "Hanuman Chalisa" },
+  ],
+  questions: [
+    { question: "Why do people carry a Hanuman image with them?", answer: "Devotees believe Hanuman protects those who remember him from fear and harm, so many keep his image on keys, in the car or in a wallet." },
+    { question: "Can I order Hanuman keychains in bulk?", answer: "Yes. They suit Hanuman Jayanti, a Sundarkand path, a bhandara or return gifts. Sneha offers bulk pricing that depends on quantity." },
+  ],
+  related: ["hanuman-chalisa-chanting-box-with-10-devotional-bhajans", "neem-karoli-baba-ji-aipan-art-wall-hanging", "guardian-bell-keychain"],
+  sources: [wiki("Hanuman", "Hanuman"), wiki("Hanuman Chalisa", "Hanuman_Chalisa")],
+};
+
+const poojaThali: HeritageGuide = {
+  eyebrow: "The plate that holds the puja",
+  title: "Why the pooja thali matters",
+  paragraphs: [
+    "The pooja thali carries everything a puja needs: the diya, roli and akshat (unbroken rice), flowers, incense and prasad. It is the plate offered in aarti, and in many homes the same thali is used for years and kept only for worship.",
+    "During Navratri, families perform Kanya Pujan on Ashtami or Navami: young girls are welcomed as forms of the Devi, their feet are washed, and they are fed and given gifts. A thali of their own is a lasting gift they can take home.",
+    "This 8-inch steel thali carries hand-painted Kumaoni Aipan, the same red-and-white art that is drawn on floors and doorsteps before every puja in Kumaon.",
+  ],
+  crafts: ["aipan"],
+  questions: [
+    { question: "What goes on a pooja thali?", answer: "Usually a diya, roli or kumkum, akshat, a few flowers, incense, a small bell and prasad. For Raksha Bandhan the rakhi is added; for Karwa Chauth, the karwa and channi." },
+    { question: "How do I care for the painted thali?", answer: "Wipe it gently and avoid scrubbing the painted Aipan or soaking it for long, so the artwork stays bright." },
+  ],
+  related: ["roli-chawal", "karwa-chauth-pooja-set", "maa-durga-aipan-art-decor"],
+  sources: [wiki("Kanya Puja", "Kanya_Puja"), aipanSource],
+};
+
+const karwaChauth: HeritageGuide = {
+  eyebrow: "The fast for the moon",
+  title: "What is Karwa Chauth?",
+  paragraphs: [
+    "Karwa Chauth is the fast kept by married women in north and west India and Nepal, falling in October or November on the fourth day of the waning moon in the month of Kartika. Its name comes from the karwa, the small pot used in the puja, and chauth, the fourth day.",
+    "Women fast from before sunrise until the moon rises, often after a pre-dawn meal of sargi. In the evening they gather for the katha, and when the moon appears they look at it through a channi (sieve), offer water to it from the karwa or lota, and then see their husband’s face before breaking the fast.",
+    "This set brings together the thali, lota, channi and diya that the evening puja needs, prepared to order so that it reaches you in time.",
+  ],
+  facts: [
+    { label: "When", value: "Kartika Krishna Chaturthi, October or November" },
+    { label: "Set includes", value: "Thali, lota, channi and diya" },
+  ],
+  questions: [
+    { question: "Why is the moon seen through a sieve on Karwa Chauth?", answer: "It is part of the ritual that ends the fast: the woman looks at the moon through the channi, offers it water, and then looks at her husband. Families explain its meaning in different ways, but the order of the ritual is widely shared." },
+    { question: "How early should I order?", answer: "At least a week before Karwa Chauth. Each set takes about 3–4 days to prepare after the order, before it is sent." },
+  ],
+  related: ["aipan-art-steel-pooja-thali", "roli-chawal", "3-layer-lotus-brass-diya"],
+  sources: [wiki("Karva Chauth", "Karva_Chauth")],
+};
+
+const aipanArt: HeritageGuide = {
+  eyebrow: "The ritual art of Kumaon",
+  title: "What is Aipan?",
+  paragraphs: [
+    "Aipan is the folk art Kumaoni women have drawn for generations to make a place ready for worship. The ground is coated with geru, a red ochre clay, and the designs are drawn on it in biswar, a paste of soaked rice, using the fingertips.",
+    "Each festival and ceremony has its own forms. Lakshmi’s footprints lead from the doorway to the pooja room on Diwali; chowkis, or seats, are drawn for particular deities; and dots, lines, lotuses and swastiks fill the borders. Because it was drawn fresh on floors and doorsteps, the art lived in daily ritual rather than on walls.",
+    "Uttarakhand Aipan is now a registered Geographical Indication. Sneha paints the same red-and-white vocabulary by hand in acrylic in her Pithoragarh studio, so the art can last on a wall, a bag or a mirror.",
+  ],
+  facts: [
+    { label: "Region", value: "Kumaon, Uttarakhand" },
+    { label: "Traditional colours", value: "Geru red and rice-paste white" },
+    { label: "Status", value: "Geographical Indication" },
+  ],
+  questions: [
+    { question: "Is Aipan the same as rangoli?", answer: "They are related floor arts, but Aipan is specific to Kumaon. It traditionally uses only red geru and white rice paste and has its own fixed forms for each ritual." },
+    { question: "Can I order Aipan pieces in bulk?", answer: "Yes. Aipan wall hangings are often ordered as wedding return gifts and corporate gifts, and custom sizes are possible. Pricing depends on quantity and customisation." },
+  ],
+  related: ["handmade-aipan-spiritual-decor", "handcrafted-aipan-mirror", "handmade-aipan-canvas-bag"],
+  guide: { href: "/aipan-art", label: "Read our guide to Aipan art" },
+  sources: [aipanSource],
+};
+const aipanEveryday: HeritageGuide = {
+  ...aipanArt,
+  eyebrow: "Kumaoni Aipan, for every day",
+  paragraphs: [aipanArt.paragraphs[0], aipanArt.paragraphs[1], "This piece takes that ritual art off the floor and into daily life. Sneha paints the red-and-white motifs by hand in her Pithoragarh studio, so no two are exactly alike."],
+  related: ["traditional-aipan-art-wall-hanging", "customised-aipan-nameplate", "aipan-art-steel-pooja-thali"],
+};
+const aipanNameplate: HeritageGuide = {
+  ...aipanArt,
+  eyebrow: "Aipan at the threshold",
+  title: "Why Aipan belongs at the door",
+  paragraphs: [
+    "In Kumaon, the doorstep is where Aipan begins. Before a festival, a wedding or a griha pravesh, women coat the threshold in red geru and draw rice-paste borders and Lakshmi’s footprints so that the home is ready to welcome the gods and guests.",
+    aipanArt.paragraphs[0],
+    "This nameplate keeps that welcome at your entrance all year: Aipan borders, mirror work and small bells around your family’s name. Only the name changes; the artwork stays as shown.",
+  ],
+  questions: [
+    { question: "Can I change the design?", answer: "Only the name can be customised. The Aipan design and couple cutout stay as shown. Share the exact spelling with Sneha before ordering." },
+    aipanArt.questions[0],
+  ],
+  related: ["traditional-aipan-art-wall-hanging", "lotus-bandarwar", "subh-labh-bandarwar"],
+};
+
+const pahadSources = [wiki("Uttarakhand", "Uttarakhand"), wiki("Kumaoni people", "Kumaoni_people")];
+const pahad: HeritageGuide = {
+  eyebrow: "Devbhoomi, the land of the gods",
+  title: "A little piece of the pahad",
+  paragraphs: [
+    "Uttarakhand became the 27th state of India on 9 November 2000. Its hills fall into two regions, Kumaon and Garhwal, and it is called Devbhoomi, the land of the gods, for the temples and pilgrimages that fill it.",
+    "Kumaoni dress is how the pahad is recognised far from home: men in the Pahadi topi, and women in the nath and the pichhaura, the red-and-saffron odhni worn for weddings and religious occasions. These small pieces carry those figures, painted on MDF in Sneha’s studio in Pithoragarh.",
+    "For anyone working or studying away from Uttarakhand, they are an everyday reminder of home; for visitors, a souvenir that is actually from the hills.",
+  ],
+  facts: [
+    { label: "State since", value: "9 November 2000" },
+    { label: "Regions", value: "Kumaon and Garhwal" },
+  ],
+  questions: [
+    { question: "What does pahadi mean?", answer: "Pahadi simply means ‘of the hills’. In Uttarakhand it describes the people, languages, food and culture of Kumaon and Garhwal." },
+    { question: "Can I order these as return gifts?", answer: "Yes. Bulk orders are accepted for weddings, Uttarakhand community events and corporate gifts. Share your quantity and date with Sneha." },
+  ],
+  related: ["traditional-pahadi-topi", "i-uttarakhand-fridge-magnet", "pahadi-couple-keychain"],
+  sources: pahadSources,
+};
+
+const souvenirMagnet: HeritageGuide = {
+  eyebrow: "Landmarks of Pithoragarh",
+  title: "Om Parvat, Adi Kailash and Chholiya",
+  paragraphs: [
+    "Om Parvat stands on the India–Nepal border in Pithoragarh district. It takes its name from the snow on its south face, which settles in the gullies of dark rock in the shape of the Devanagari ॐ. The pattern is clearest between late June and October.",
+    "Adi Kailash, also called Chota Kailash or Jolingkong, rises in the same district above the sacred Parvati Tal and Gauri Kund lakes, and the Adi Kailash yatra takes pilgrims through the Kuti and Darma valleys to see it.",
+    "Chholiya is the sword dance of Kumaon. It began as the dance that leads a marriage procession and is now performed at many auspicious occasions, especially in Almora, Bageshwar, Champawat and Pithoragarh. These magnets put all three on your fridge.",
+  ],
+  facts: [
+    { label: "District", value: "Pithoragarh, Uttarakhand" },
+    { label: "Size", value: "3-inch high-gloss print" },
+  ],
+  questions: [
+    { question: "Where is Om Parvat?", answer: "On the India–Nepal border in Pithoragarh district of Uttarakhand. Pilgrims see it on the Adi Kailash and Om Parvat yatra." },
+    { question: "What is Chholiya?", answer: "A Kumaoni sword-and-shield dance performed to drums and pipes, traditionally leading a wedding procession. It is one of the best-known symbols of Kumaoni culture." },
+  ],
+  related: ["i-uttarakhand-fridge-magnet", "pahadi-happy-couple-fridge-magnet", "traditional-pahadi-topi"],
+  sources: [wiki("Om Parvat", "Om_Parvat"), wiki("Adi Kailash", "Adi_Kailash"), wiki("Chholiya", "Chholiya")],
+};
+
+const pahadiTopi: HeritageGuide = {
+  ...pahad,
+  eyebrow: "Worn with pride in the pahad",
+  title: "The Pahadi topi",
+  paragraphs: [
+    "In Kumaon and Garhwal the topi is part of how men dress for anything that matters: a wedding, a puja, a festival or a village gathering. Grooms and elders wear it, and it has become a familiar sign of Pahadi identity at cultural events.",
+    pahad.paragraphs[0],
+    "This cotton topi has a universal fit and Kumaoni-inspired detailing. It suits weddings, cultural programmes and photographs, and it travels well as a gift from Uttarakhand.",
+  ],
+  questions: [
+    { question: "Can I order topis for a wedding or event?", answer: "Yes. Bulk orders are accepted. Colours and designs vary with availability, so confirm the design, quantity and timing with Sneha before ordering." },
+    pahad.questions[0],
+  ],
+  related: ["barati-badge", "traditional-pahadi-jwellery-display-frame", "gloss-fridge-magnet"],
+  sources: [wiki("Chholiya", "Chholiya"), ...pahadSources],
+};
+
+const pahadiJewellery: HeritageGuide = {
+  eyebrow: "Heirlooms of Kumaon",
+  title: "Traditional Pahadi jewellery",
+  paragraphs: [
+    "Kumaoni and Garhwali women’s jewellery is handed down from mother to daughter and brought out for weddings and festivals. The nath, a large nose ring, is the best known; a bride’s nath is often a family heirloom. The galobandh is a choker of small gold pieces set on a dark cloth band, and the pauchi is a broad wrist ornament.",
+    "Mangtika on the forehead, the pahadi mala and silver anklets complete the look, worn with the red-and-saffron pichhaura.",
+    "This frame gives those pieces a home on the wall instead of in a locker, set against an Aipan-inspired background. Homestays, cafés and cultural centres also use it to show visitors what Kumaoni jewellery looks like.",
+  ],
+  crafts: ["aipan", "pichora"],
+  questions: [
+    { question: "Which pieces can I display in it?", answer: "Pauchi, mangtika, nath, galobandh, pahadi mala and similar pieces. Share the pieces you want to display with Sneha to check the fit before ordering." },
+    { question: "Who orders this frame?", answer: "Families who want to display heirloom jewellery, and homestays, resorts, boutiques, museums and cafés that want a piece of Uttarakhand culture on the wall." },
+  ],
+  related: ["traditional-pahadi-topi", "handmade-aipan-wall-decor-with-pichora-background", "pahadi-girl-keychain"],
+  sources: pahadSources,
+};
+
+const baraat: HeritageGuide = {
+  eyebrow: "Baraatis and ladkiwale",
+  title: "The Kumaoni baraat",
+  paragraphs: [
+    "A Kumaoni wedding is announced by its procession. Chholiya dancers, with swords, shields and the beat of the dhol and damau, traditionally lead the baraat to the bride’s home, and the men walk in Pahadi topis while the women wear the pichhaura.",
+    "At a big wedding the two sides, the baraatis who come with the groom and the ladkiwale who receive them, mix quickly. A badge is a playful way to show which side you are on, and it makes the group photographs.",
+    "These badges are printed with Hindi lettering and Pahadi illustrations, and can be customised for your family.",
+  ],
+  facts: [
+    { label: "Size", value: "48 mm badges" },
+    { label: "Customisation", value: "Available on request" },
+  ],
+  questions: [
+    { question: "What is Chholiya?", answer: "A Kumaoni sword dance that began as the dance leading a marriage procession and is now performed at many auspicious occasions." },
+    { question: "How many should I order?", answer: "Count everyone in the baraat or the bride’s party and add a few spare. Share the number and your wedding date with Sneha so she can confirm timing." },
+  ],
+  related: ["traditional-pahadi-topi", "wedding-brooch-collection", "barati-badge-female-design"],
+  sources: [wiki("Chholiya", "Chholiya"), wiki("Kumaoni people", "Kumaoni_people")],
+};
+
+const rakshaBandhan: HeritageGuide = {
+  eyebrow: "The thread of protection",
+  title: "What is Raksha Bandhan?",
+  paragraphs: [
+    "Raksha Bandhan, ‘the bond of protection’, falls on the full moon at the end of the Hindu month of Shravana, usually in August. Sisters tie a rakhi, a sacred thread or amulet, on their brothers’ wrists and pray for their wellbeing; brothers give a gift in return and promise to stand by them.",
+    "Before the rakhi is tied, the sister applies a tilak of roli with a few grains of akshat, unbroken rice, on her brother’s forehead, performs a small aarti and offers sweets. Roli and akshat appear on almost every pooja thali for the same reason: they mark the moment as auspicious.",
+    "Sneha’s rakhis are handmade on MDF, and the roli-chawal pack and Rakhi hamper complete the thali.",
+  ],
+  facts: [
+    { label: "When", value: "Shravana Purnima, usually August" },
+    { label: "Thali", value: "Rakhi, roli, akshat, diya and sweets" },
+  ],
+  questions: [
+    { question: "Why are rice grains used with roli?", answer: "Akshat means unbroken. Whole rice grains are offered to wish completeness and prosperity, and they hold the roli tilak in place." },
+    { question: "When should I order rakhis by post?", answer: "Order at least two weeks before Raksha Bandhan if the rakhi has to travel, and tell Sneha the date you need it by." },
+  ],
+  related: ["handmade-rakhi", "roli-chawal", "rakhii-hamper"],
+  sources: [wiki("Raksha Bandhan", "Raksha_Bandhan")],
+};
+
+const templeBells: HeritageGuide = {
+  eyebrow: "The sound before prayer",
+  title: "Why temples ring a bell",
+  paragraphs: [
+    "The ghanta, or temple bell, is used in Hindu, Jain and Buddhist worship. Devotees ring it as they enter a temple, and it rings through the aarti, to fix the mind on prayer and announce the offering.",
+    "In Kumaon bells mean something more. At Golu Devta’s temples, families offer a bell once a prayer has been answered, and at Chitai near Almora hundreds of them hang along the paths.",
+    "This set of two 2-inch metal bells carries the Om symbol, for a home temple, a pooja room door or a festive gift.",
+  ],
+  facts: [{ label: "Set", value: "2 bells, 2 inches, Om design" }],
+  questions: [
+    { question: "Where should I hang Om bells at home?", answer: "On either side of the home temple, or at the pooja room door so they ring when someone enters." },
+    { question: "Can I order them as return gifts?", answer: "Yes, for housewarmings, Diwali and pujas. They are sold in sets of two, and bulk orders are accepted." },
+  ],
+  related: ["golu-devta-aipan-art-decor", "3-layer-lotus-brass-diya", "lotus-bandarwar"],
+  sources: [wiki("Ghanta", "Ghanta"), { title: "Goludev of Chitai", publisher: "Sahapedia", href: "https://www.sahapedia.org/goludev-of-chitai" }],
+};
+
+const lotusSources = [wiki("Nelumbo nucifera", "Nelumbo_nucifera")];
+const lotusDiya: HeritageGuide = {
+  eyebrow: "Light on a lotus",
+  title: "The diya and the lotus",
+  paragraphs: [
+    "A diya is an oil lamp of clay, brass or silver, with a cotton wick in oil or ghee. It is lit in Hindu, Sikh, Buddhist and Jain worship, and stands for the victory of light over darkness, above all at Diwali, which marks Shri Ram’s return to Ayodhya.",
+    "The lotus is India’s national flower and the seat of Goddess Lakshmi, who is shown standing or sitting on one. A lotus-shaped diya brings the two together, which is why it is so often lit for Lakshmi puja on Diwali.",
+    "This three-layer brass lotus diya suits daily pooja, Diwali and housewarmings, and is a lasting return gift.",
+  ],
+  questions: [
+    { question: "How do I clean a brass diya?", answer: "Wipe it with a soft dry cloth after use. For darkened brass, a little lemon and salt followed by a dry wipe restores the shine." },
+    { question: "Is it a good Diwali or housewarming gift?", answer: "Yes. A diya is one of the most traditional gifts for Diwali, a griha pravesh or a wedding." },
+  ],
+  related: ["shree-ram-aipan-tea-light-holder-ram-mandir-inspired-decor", "set-of-2-om-mandir-bells", "lotus-bandarwar"],
+  sources: [wiki("Diya (lamp)", "Diya_(lamp)"), ...lotusSources],
+};
+
+const lotusBandhanwar: HeritageGuide = {
+  eyebrow: "A lotus at the door",
+  title: "The lotus bandhanwar",
+  paragraphs: [
+    "A toran, or bandhanwar, was traditionally made by tying mango leaves and marigold garlands across the main door for festivals and weddings. The custom is old enough to appear in the Mahabharata, where torana means a festooned doorway.",
+    "The lotus is India’s national flower and the seat of Goddess Lakshmi, which makes it a natural motif for a doorway that welcomes her at Diwali.",
+    "This 40-inch bandhanwar has a jute base, blue lotus motifs and hanging tassels, so the welcome stays up long after fresh leaves would have dried.",
+  ],
+  crafts: ["bandhanwar"],
+  questions: [
+    { question: "When should I put up a bandhanwar?", answer: "Traditionally before Diwali, Navratri, a wedding or a griha pravesh, but many homes keep one on the main door all year." },
+  ],
+  related: ["shree-lakshmi-ganesh-bandarwar", "subh-labh-bandarwar", "3-layer-lotus-brass-diya"],
+  sources: [wiki("Torana (art)", "Torana_(art)"), ...lotusSources],
+};
+
+const japa: HeritageGuide = {
+  eyebrow: "Counting the name",
+  title: "What is japa?",
+  paragraphs: [
+    "Japa is the repetition of a mantra or a name of God, such as Ram, Om Namah Shivaya or the Gayatri mantra. Traditionally it is counted on a japamala, a string usually of 108 beads, with one round of the mala making 108 repetitions.",
+    "A digital finger counter does the same counting without a mala: one press for each chant, with a reset button to start a new round. It suits long sankalps, group jaap and anyone who chants while walking or travelling.",
+    "The counter is battery-operated, with an adjustable finger strap, and is ordered in tens for satsangs and groups.",
+  ],
+  facts: [
+    { label: "Mala", value: "Usually 108 beads" },
+    { label: "Minimum order", value: "10 counters" },
+  ],
+  questions: [
+    { question: "Why 108?", answer: "A full mala usually has 108 beads, so one round is 108 chants. Smaller malas use factors of 108, such as 54 or 27." },
+  ],
+  related: ["ram-naam-frame", "hanuman-chalisa-chanting-box-with-10-devotional-bhajans", "set-of-2-om-mandir-bells"],
+  sources: [wiki("Japamala", "Japamala")],
+};
+
+const ittar: HeritageGuide = {
+  eyebrow: "Fragrance without alcohol",
+  title: "What is ittar?",
+  paragraphs: [
+    "Ittar, or attar, is India’s traditional perfume oil. Flowers, herbs and spices are distilled with water, and the fragrant oil is traditionally carried into a base such as sandalwood oil and left to age.",
+    "Because it is oil rather than spray, ittar is alcohol-free and is worn in small dabs on the wrist or behind the ear. It is offered at shrines, worn for prayers and festivals, and given as a gift.",
+    "These 5 ml bottles come in four fragrances: Ante Hayati, Shanaya, Magnetic and Maruf Pink.",
+  ],
+  questions: [
+    { question: "How do I wear ittar?", answer: "Dab a little on the wrists, neck or behind the ears. A small amount lasts for hours." },
+  ],
+  related: ["the-happiness-box", "grace-gift-bag"],
+  sources: [wiki("Attar", "Attar")],
+};
+
+const pichwaiJar: HeritageGuide = {
+  ...shrinathjiPotli,
+  eyebrow: "The art of Nathdwara",
+  title: "What is Pichwai?",
+  paragraphs: [
+    "Pichwai, ‘that which hangs at the back’, are large devotional paintings on cloth made to hang behind the image of Shrinathji at his temple in Nathdwara, Rajasthan. They depict his leelas, with lotuses, cows, gopis and the seasons of Braj.",
+    shrinathjiParagraphs[0],
+    "These jars borrow the Pichwai palette and motifs for a gift: two jars in a reusable gift bag, ready for weddings, festivals and return gifts.",
+  ],
+  related: ["srinath-ji-potli-bags", "shrinathji-bandarwar", "dry-fruit-potli-set-of-25"],
+};
+
+const evilEye: HeritageGuide = {
+  eyebrow: "Nazar and the charm",
+  title: "Why people carry an evil eye",
+  paragraphs: [
+    "Belief in the evil eye, nazar, the harm a jealous or envious look can do, is found across India, the Middle East and the Mediterranean. Amulets against it have been found dating back about 5,000 years.",
+    "The best-known protection is the nazar amulet itself, a blue eye that is believed to look back and turn the gaze away. In India, the same idea lies behind the kala tika on a child’s cheek and the lemon and chillies hung at shop doors.",
+    "This keychain pairs an evil eye charm with a small metal bell, in Antique Gold or Antique Copper, for bike, car or house keys.",
+  ],
+  questions: [
+    { question: "Is it a good gift for a rider?", answer: "Yes. Riders often hang a bell and an evil eye charm from their keys as a token of protection on the road." },
+  ],
+  related: ["lord-hanuman-keychain", "pahadi-couple-keychain"],
+  sources: [wiki("Evil eye", "Evil_eye")],
+};
+
 export const productHeritage: Record<string, HeritageGuide> = {
   "neem-karoli-baba-ji-aipan-art-wall-hanging": neemKaroliBaba,
   "shree-ram-aipan-tea-light-holder-ram-mandir-inspired-decor": shriRamLamp,
@@ -368,4 +737,39 @@ export const productHeritage: Record<string, HeritageGuide> = {
   "hanuman-chalisa-chanting-box-with-10-devotional-bhajans": hanumanChalisa,
   "handmade-aipan-wall-decor-with-pichora-background": pichoraWall,
   "handmade-aipan-spiritual-decor": spiritualDecor,
+  "neem-karoli-baba-ji-aipan-art-decor": neemKaroliBabaDecor,
+  "maa-durga-aipan-art-decor": maaDurgaDecor,
+  "mata-rani-aipan-art-decor": mataRaniDecor,
+  "golu-devta-aipan-art-decor": goluDevtaDecor,
+  "lord-hanuman-keychain": hanuman,
+  "aipan-art-steel-pooja-thali": poojaThali,
+  "karwa-chauth-pooja-set": karwaChauth,
+  "traditional-aipan-art-wall-hanging": aipanArt,
+  "handcrafted-aipan-mirror": aipanEveryday,
+  "handmade-aipan-canvas-bag": aipanEveryday,
+  "customised-aipan-nameplate": aipanNameplate,
+  "gloss-fridge-magnet": souvenirMagnet,
+  "i-uttarakhand-fridge-magnet": pahad,
+  "i-uttarakhand-couple-keychain": pahad,
+  "pahadi-happy-couple-fridge-magnet": pahad,
+  "pahadi-couple-keychain": pahad,
+  "handmade-pahadi-keychain-pahadi-chhora": pahad,
+  "pahadi-ladka-keychain": pahad,
+  "pahadi-girl-keychain": pahad,
+  "pahadi-girl-mdf-keychain": pahad,
+  "traditional-pahadi-topi": pahadiTopi,
+  "traditional-pahadi-jwellery-display-frame": pahadiJewellery,
+  "barati-badge": baraat,
+  "barati-badge-female-design": baraat,
+  "wedding-brooch-collection": baraat,
+  "handmade-rakhi": rakshaBandhan,
+  "roli-chawal": rakshaBandhan,
+  "rakhii-hamper": rakshaBandhan,
+  "set-of-2-om-mandir-bells": templeBells,
+  "3-layer-lotus-brass-diya": lotusDiya,
+  "lotus-bandarwar": lotusBandhanwar,
+  "mantra-chant-counter": japa,
+  "premium-ittar": ittar,
+  "pichwai-jar-gift-combo": pichwaiJar,
+  "guardian-bell-keychain": evilEye,
 };
