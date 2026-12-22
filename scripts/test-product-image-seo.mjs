@@ -267,3 +267,15 @@ for (const { name, run } of checks) {
 }
 if (failed) process.exitCode = 1;
 else console.log(`Product image SEO: ${checks.length} pure regression groups passed. No external writes.`);
+
+// Written photo descriptions replace a missing or name-only alt, never one Sneha wrote.
+{
+  const { productPhotoAlts } = loadLocalModule('src/data/product-photo-alts.ts');
+  const [file, written] = Object.entries(productPhotoAlts)[0];
+  const src = `${storage}/optimized/v2/${file}.webp`;
+  const alt = saved => getProductImage({ name: 'Aipan Nameplate || Set ||', image: src, imageMetadata: saved ? { [src]: { alt: saved } } : undefined }).alt;
+  assert.equal(alt(), written);
+  assert.equal(alt('Aipan Nameplate'), written);
+  assert.equal(alt('Nameplate on a blue door'), 'Nameplate on a blue door');
+  for (const text of Object.values(productPhotoAlts)) assert.ok(text.length <= 125, text);
+}

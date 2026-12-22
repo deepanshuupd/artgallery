@@ -24,4 +24,47 @@ export const productSearchSnippets: Record<string, SearchSnippet> = {
     title: "Customised Aipan Name Plate with Your Name",
     description: product => `A handmade Kumaoni Aipan nameplate, 10 × 11 inch MDF, with mirror work, bells and your chosen name. ${formatPrice(product.price)}. For an entrance or a housewarming gift.`,
   },
+  // Added 22 December 2026 from Search Console, 28 Sep–20 Dec 2026.
+  // "uttarakhandi topi": position 1.1, 37 impressions, no clicks. The Aipan band is in every photo.
+  "traditional-pahadi-topi": {
+    title: "Uttarakhandi Pahadi Topi with Aipan Design",
+    description: product => `Cotton Pahadi topi for men with a red-and-white Aipan band, universal fit. ${formatPrice(product.price)}. For festivals, cultural functions, photographs and gifting.`,
+  },
+  // "sauf cones": position 8, 29 impressions, no clicks.
+  "sauf-cones-set-of-25": {
+    title: "Saunf Cones for Wedding Favours – Set of 25",
+    description: product => `25 handmade sauf (saunf) cones with mishri for wedding favours and return gifts. ${formatPrice(product.price)} a set; personalised name stickers available.`,
+  },
+  "dry-fruit-potli-set-of-25": {
+    title: "Dry Fruit Potli for Wedding Favours, Set of 25",
+    description: product => `25 dry fruit potlis in net pouches with golden wrapping, for weddings and return gifts. ${formatPrice(product.price)} a set; personalised names available.`,
+  },
+  // "dulhe ki bhn", "dulhe ki bhanji": positions 5.8 and 9.4, no clicks.
+  "dulhe-ki-bhn-weeding-badge": {
+    title: "Dulhe Ki Behan Badge for the Groom’s Sister",
+    description: product => `Dulhe Ki Bhn (दूल्हे की बहन) wedding badge for the groom’s sister, for haldi, mehendi, sangeet and the wedding day. ${formatPrice(product.price)}.`,
+  },
+  "dulhe-ki-cute-bhanji-wedding-badge": {
+    title: "Dulhe Ki Bhanji Badge for the Groom’s Niece",
+    description: product => `Dulhe Ki Cute Bhanji (दूल्हे की क्यूट भांजी) wedding badge for the groom’s niece, for haldi, mehendi and the wedding. ${formatPrice(product.price)}.`,
+  },
+  "dulhe-ke-jijaji-weeding-badge": {
+    title: "Dulhe Ke Jijaji Badge – Groom’s Brother-in-Law",
+    description: product => `A fun Dulhe Ke Jijaji wedding badge for the groom’s brother-in-law, for haldi, mehendi, sangeet and the wedding day. ${formatPrice(product.price)}.`,
+  },
+  // Position 3.8, 89 impressions, no clicks.
+  "handmade-aipan-canvas-bag": {
+    title: "Handmade Aipan Canvas Bag, 10 × 11 inch",
+    description: product => `Canvas bag with a red-and-white Kumaoni Aipan design, 10 × 11 inches, with strong handles. ${formatPrice(product.price)}. Several designs for daily use and gifting.`,
+  },
+  // Position 6.1, 104 impressions, one click.
+  "guardian-bell-keychain": {
+    title: "Guardian Bell Keychain with Evil Eye Charm",
+    description: product => `Metal guardian bell keychain with an evil eye charm, in Antique Gold or Antique Copper. ${formatPrice(product.price)}. For bike, car and house keys, or a rider’s gift.`,
+  },
+  // Position 4, 52 impressions, no clicks.
+  "pahadi-girl-keychain": {
+    title: "Pahadi Girl Keychain from Uttarakhand",
+    description: product => `Glossy MDF keychain of a Pahadi girl in traditional Uttarakhand dress. ${formatPrice(product.price)}. For keys and bags, souvenirs and return gifts.`,
+  },
 };

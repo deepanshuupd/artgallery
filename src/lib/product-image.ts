@@ -1,4 +1,5 @@
 import type { Product, ProductImageMetadata } from "../types/product";
+import { productPhotoAlts } from "../data/product-photo-alts";
 
 type ImageProduct = Pick<Product, "name"> & Partial<Pick<Product, "image" | "images" | "imageMetadata">>;
 
@@ -82,6 +83,16 @@ export function normalizeImageMetadata(raw: unknown, urls: string[]): Record<str
   return result;
 }
 
+const lettersOnly = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+
+/** A saved description wins; the product name repeated as alt text does not count as one. */
+function describePhoto(src: string, name: string, saved?: string): string {
+  if (saved && !lettersOnly(name).startsWith(lettersOnly(saved))) return saved;
+  const file = src.split(/[?#]/)[0].split("/").pop()?.replace(/\.webp$/, "") ?? "";
+  const written = Object.hasOwn(productPhotoAlts, file) ? productPhotoAlts[file] : undefined;
+  return written ?? saved ?? plainText(name, 300) ?? "Product photograph";
+}
+
 export function getProductImage(product: ImageProduct, source?: string): ProductImageReference {
   const urls = getProductImageUrls(product);
   const requested = imageUrl(source);
@@ -91,7 +102,7 @@ export function getProductImage(product: ImageProduct, source?: string): Product
     ...metadata,
     src,
     cardSrc: productCardImage(src),
-    alt: metadata.alt ?? plainText(product.name, 300) ?? "Product photograph",
+    alt: describePhoto(src, product.name, metadata.alt),
   };
 }
 

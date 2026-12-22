@@ -23,7 +23,7 @@ const photograph = {
 };
 
 const guideMetadata = pageMetadata({
-  title: "Aipan Art of Uttarakhand: Types & History",
+  title: "Aipan Art of Uttarakhand: Meaning & Designs",
   path: "/aipan-art",
   description: "Explore Kumaoni Aipan art: history, geru and bisvar, chowki designs, Lakshmi footprints, Diwali traditions and Aipan-inspired frames and gifts.",
   image: photograph.src,

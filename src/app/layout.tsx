@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { Analytics } from "@vercel/analytics/next";
 
 import "./globals.css";
 
@@ -11,6 +10,7 @@ import { brand } from "@/lib/brand";
 import { getSiteUrl } from "@/lib/site";
 import { homeTitle, homeDescription, returnPolicySchema } from "@/lib/seo";
 import { CartProvider } from "@/components/cart/cart-provider";
+import { SiteAnalytics } from "@/components/analytics/site-analytics";
 import { ParivaarSheet } from "@/components/parivaar/parivaar-sheet";
 import { getWhatsAppBusinessNumber } from "@/lib/whatsapp";
 
@@ -139,7 +139,7 @@ export default function RootLayout({
         <SiteFooter />
         <DiwaliRocketBottle />
         <ParivaarSheet />
-        {process.env.VERCEL === "1" && <Analytics />}
+        {process.env.VERCEL === "1" && <SiteAnalytics />}
         </CartProvider>
       </body>
     </html>
