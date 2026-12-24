@@ -1,5 +1,6 @@
 import type { Product } from "@/types/product";
 import { formatPrice } from "@/lib/pricing";
+import { shownPriceText } from "@/lib/keychain-delivery";
 
 // Search titles and descriptions for products Google shows near the top but few people
 // click (Search Console, 29 Oct–25 Nov 2026). They change only what search results show:
@@ -60,11 +61,11 @@ export const productSearchSnippets: Record<string, SearchSnippet> = {
   // Position 6.1, 104 impressions, one click.
   "guardian-bell-keychain": {
     title: "Guardian Bell Keychain with Evil Eye Charm",
-    description: product => `Metal guardian bell keychain with an evil eye charm, in Antique Gold or Antique Copper. ${formatPrice(product.price)}. For bike, car and house keys, or a rider’s gift.`,
+    description: product => `Metal guardian bell keychain with an evil eye charm, in Antique Gold or Antique Copper. ${shownPriceText(product)}. For bike, car or house keys.`,
   },
   // Position 4, 52 impressions, no clicks.
   "pahadi-girl-keychain": {
     title: "Pahadi Girl Keychain from Uttarakhand",
-    description: product => `Glossy MDF keychain of a Pahadi girl in traditional Uttarakhand dress. ${formatPrice(product.price)}. For keys and bags, souvenirs and return gifts.`,
+    description: product => `Glossy MDF keychain of a Pahadi girl in traditional Uttarakhand dress. ${shownPriceText(product)}. For keys and bags, souvenirs and return gifts.`,
   },
 };

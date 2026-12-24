@@ -14,6 +14,7 @@ import postcardStyles from "@/components/about/studio-postcard.module.css";
 import homeStyles from "@/components/home/home-palette.module.css";
 import { getProducts } from "@/lib/products";
 import type { Product, ProductCategory } from "@/types/product";
+import { shownPrice } from "@/lib/keychain-delivery";
 import { getProductImage, type ProductImageReference } from "@/lib/product-image";
 
 // Sharing the homepage represents the brand, not whichever product is featured.
@@ -82,7 +83,7 @@ export default async function HomePage() {
   for (const category of FEATURED_CATEGORIES) {
     const image = imageFor(category);
     if (image) categoryImages[category] = image;
-    const prices = products.filter(product => product.category === category && product.inStock !== false && product.price > 0).map(product => product.price);
+    const prices = products.filter(product => product.category === category && product.inStock !== false && product.price > 0).map(shownPrice);
     if (prices.length) categoryFromPrices[category] = Math.min(...prices);
   }
 

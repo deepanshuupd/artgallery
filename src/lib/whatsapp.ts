@@ -3,6 +3,7 @@ import { brand } from "@/lib/brand";
 import { getProductPath } from "@/lib/catalog";
 import { getSiteUrl } from "@/lib/site";
 import { getProductHighlights } from "@/lib/product-highlights";
+import { orderDelivery, shownPrice, includedDelivery } from "@/lib/keychain-delivery";
 import { parivaarOffer, parivaarPrice, parivaarSaving } from "@/lib/parivaar-offer";
 
 export function getWhatsAppBusinessNumber() {
@@ -68,6 +69,17 @@ export function parivaarOrderLines(subtotal: number, member?: ParivaarMember): s
     `Parivaar subtotal: ${formatOrderAmount(parivaarPrice(subtotal))} (save ${formatOrderAmount(parivaarSaving(subtotal))})`];
 }
 export const orderEstimateNote = "Estimate only. Shipping and any customisation costs are extra, to be confirmed.";
+/** The money lines of every enquiry. Keychains add their fixed delivery and a total. */
+export function orderTotalLines(subtotal: number, pieces: Pick<Product, "category" | "price">[], member?: ParivaarMember): string[] {
+  const lines = [`*Product subtotal: ${formatOrderAmount(subtotal)}*`];
+  const { charge, others } = orderDelivery(pieces);
+  const follower = parivaarOrderLines(subtotal, member);
+  if (!charge) return [...lines, orderEstimateNote, ...follower];
+  const total = (follower.length ? parivaarPrice(subtotal) : subtotal) + charge;
+  return [...lines, ...follower, ...(follower.length ? [""] : []), `Keychain delivery: ${formatOrderAmount(charge)}`,
+    ...(others ? [`*Total so far: ${formatOrderAmount(total)}*`, "Estimate only. Shipping for the other pieces and any customisation costs are extra, to be confirmed."]
+      : [`*Total with delivery: ${formatOrderAmount(total)}*`, "Estimate only. Any customisation costs are extra, to be confirmed."])];
+}
 export const orderConfirmationNote = "Please confirm availability, delivery timing and the final total. I will pay by UPI.";
 
 export interface OrderDetails {
@@ -82,7 +94,7 @@ export function generateOrderMessage(details: OrderDetails): string {
   const lines = [orderEnquiryHeading(kind), "From: KumaonRang website", "", ...orderItemLines(details)];
   if (typeof details.price === "number" && Number.isFinite(details.price) && details.price >= 0) {
     const subtotal = Math.round(details.price*100)*(details.quantity ?? 1)/100;
-    lines.push("", `*Product subtotal: ${formatOrderAmount(subtotal)}*`, orderEstimateNote, ...parivaarOrderLines(subtotal, details.parivaar));
+    lines.push("", ...orderTotalLines(subtotal, [{ category: details.category, price: details.price }], details.parivaar));
   }
   lines.push(...orderDeliveryLines(details.deliveryPincode, details.occasionDate), "", orderConfirmationNote);
   return lines.join("\n");
@@ -103,7 +115,7 @@ export function generateProductOrderMessage(product: Product, customizationInter
 export function generateProductPhotoRequest(product: Product, request?: string): string {
   return [orderEnquiryHeading("Product photo"), "From: KumaonRang website", "",
     `Product: ${oneLine(product.name)}`, `Category: ${product.category}`,
-    `Listed price: ${formatOrderAmount(product.price)}`,
+    `Listed price: ${formatOrderAmount(shownPrice(product))}${includedDelivery(product) ? ` (including ${formatOrderAmount(includedDelivery(product))} delivery)` : ""}`,
     ...productOrderFacts(product),
     `Product link: ${getSiteUrl()}${getProductPath(product)}`, "",
     "Please share a current photograph of this exact piece, its dimensions and what is included so I can decide.",

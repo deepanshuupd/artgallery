@@ -40,6 +40,8 @@ test('delivery is the flat charge below the threshold and free from it', () => {
   assert.equal(checkout.deliveryFor(0), shopDelivery.charge);
   assert.equal(checkout.deliveryFor(shopDelivery.freeFrom - 0.01), shopDelivery.charge);
   assert.equal(checkout.deliveryFor(shopDelivery.freeFrom), 0);
+  assert.equal(checkout.deliveryFor(160, true), 80);
+  assert.equal(checkout.deliveryFor(shopDelivery.freeFrom, true), 0);
   assert.deepEqual({ ...shopDelivery }, { charge: 100, freeFrom: 1799 });
 });
 

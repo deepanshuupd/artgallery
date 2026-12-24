@@ -1,5 +1,6 @@
 import type { Product } from "@/types/product";
-import { shopDelivery } from "@/data/shop-ordering";
+import { keychainDelivery, shopDelivery } from "@/data/shop-ordering";
+import { orderDelivery } from "./keychain-delivery";
 import { CartValidationError, inputText, parseCartItems, parseOccasionDate, priceCartLines } from "./cart-quote";
 import type { CartLine } from "./cart-state";
 
@@ -16,9 +17,9 @@ export type CheckoutRequest = { items: CartLine[]; customer: CheckoutCustomer };
 export type OrderItem = { productId: string; name: string; path: string; price: number; quantity: number; request: string };
 export type CheckoutTotals = { items: OrderItem[]; subtotal: number; delivery: number; total: number };
 
-/** Delivery for a product total, in rupees: free from the threshold, a flat charge below it. */
-export function deliveryFor(subtotal: number) {
-  return subtotal >= shopDelivery.freeFrom ? 0 : shopDelivery.charge;
+/** Delivery for a product total, in rupees: free from the threshold, a flat charge below it (lower when the order is only keychains). */
+export function deliveryFor(subtotal: number, onlyKeychains = false) {
+  return subtotal >= shopDelivery.freeFrom ? 0 : onlyKeychains ? keychainDelivery : shopDelivery.charge;
 }
 
 /** Indian mobile numbers, accepting +91, 0 and spaces as people type them. */
@@ -64,7 +65,7 @@ export function priceCheckout(items: CartLine[], products: Product[]): CheckoutT
   const unavailable = lines.find(line => line.inStock === false);
   if (unavailable) throw new CartValidationError(`${unavailable.name} is out of stock. Remove it, or ask Sneha on WhatsApp about availability.`);
   const subtotal = subtotalPaise / 100;
-  const delivery = deliveryFor(subtotal);
+  const delivery = deliveryFor(subtotal, !orderDelivery(lines).others);
   return {
     items: lines.map(line => ({ productId: line.id, name: line.name, path: line.path, price: line.price, quantity: line.quantity, request: line.request })),
     subtotal, delivery, total: Math.round((subtotal + delivery) * 100) / 100,

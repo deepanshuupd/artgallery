@@ -23,7 +23,7 @@ function JourneyCard({ collection, image, index, fromPrice }: { collection: type
   return <Link prefetch={false} href={`/${getCategoryPath(collection.name)}`} data-journey-card data-collection={collection.name} className={styles.card}
     style={{ "--tilt": `${collection.tilt}deg`, "--depth": index === 1 ? 4 : 3 - index, "--mobile-scale": index === 1 ? 1.45 : 0.94, "--desktop-scale": index === 1 ? 1.16 : 0.88 } as CSSProperties}>
     {/* A paper price tag, hung once the polaroids settle. */}
-    {fromPrice !== undefined && <span className={styles.tag}>from <strong>{formatPrice(fromPrice)}</strong></span>}
+    {fromPrice !== undefined && <span className={styles.tag}>from <strong>{formatPrice(fromPrice)}</strong>{collection.name === "Keychains" && " with delivery"}</span>}
     <div className={styles.photo}>
       {image?.src && !failed ? <ResponsiveImage src={image.cardSrc} alt={image.alt} fill
         sizes="(max-width: 767px) 45vw, (max-width: 1279px) 23vw, 280px"

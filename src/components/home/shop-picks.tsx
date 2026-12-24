@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ResponsiveImage } from "@/components/responsive-image";
 import { getProductPath } from "@/lib/catalog";
 import { formatPrice } from "@/lib/pricing";
+import { includedDelivery, shownPrice } from "@/lib/keychain-delivery";
 import { getProductImage } from "@/lib/product-image";
 import type { Product, ProductCategory } from "@/types/product";
 import styles from "./shop-picks.module.css";
@@ -52,7 +53,7 @@ export function ShopPicks({ products }: { products: Product[] }) {
                       sizes="(max-width: 767px) 42vw, (max-width: 1099px) 26vw, 180px" />
                   </span>
                   <span className={styles.name}>{product.name.trim()}</span>
-                  <span className={styles.price}>{formatPrice(product.price)}</span>
+                  <span className={styles.price}>{formatPrice(shownPrice(product))}{includedDelivery(product) > 0 && <small> incl. delivery</small>}</span>
                 </Link>
               </li>
             );

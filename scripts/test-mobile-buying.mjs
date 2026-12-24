@@ -26,6 +26,7 @@ function load(react = React, observer) {
     'next/link': ({ prefetch, ...props }) => element('a', props),
     '@/lib/product-image': { getProductImageUrls: p => p.image ? [p.image] : [], getProductImage: (p, src) => ({ src, cardSrc: src, alt: p.name }) },
     '@/lib/pricing': { formatPrice: value => `INR ${value}`, getDiscount: () => null },
+    '@/lib/keychain-delivery': { includedDelivery: p => p.category === 'Keychains' ? 80 : 0, shownPrice: p => p.price + (p.category === 'Keychains' ? 80 : 0), shownDiscount: () => null },
     '@/lib/commerce-events': { commerceEvent() {} },
     '@/lib/whatsapp': { orderUnit: (_name, category) => category === 'Curated Hampers' ? { one: 'hamper', many: 'hampers' } : { one: 'item', many: 'items' } },
     '@/components/icons': { WhatsAppIcon: () => null, CameraIcon: () => null },
@@ -129,5 +130,19 @@ test('with checkout switched off, product pages keep WhatsApp ordering and quote
     assert.match(html, /1 item · delivery extra/);
     assert.match(html, /href="\/pay"/);
     assert.doesNotMatch(html, /Buy now|free on orders from|at checkout with/);
+  } finally { checkoutOn = true; }
+});
+
+test('a keychain shows its price with delivery included, charged once for any quantity', () => {
+  checkoutOn = false;
+  try {
+    const Off = load();
+    const page = overrides => renderToStaticMarkup(element(Off, { product: { ...product, category: 'Keychains', price: 80, ...overrides } }));
+    const one = page();
+    assert.match(one, /INR 160<\/p>/);
+    assert.match(one, /Includes INR 80 delivery/);
+    assert.match(one, /<strong>INR 160<\/strong><span>1 item · incl\. INR 80 delivery/);
+    assert.doesNotMatch(one, /Delivery is extra|delivery extra/);
+    assert.match(page({ minimum: 3 }), /3 × INR 80 \+ INR 80 delivery = INR 320\./);
   } finally { checkoutOn = true; }
 });

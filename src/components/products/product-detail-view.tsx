@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { getProductImage, getProductImageUrls } from "@/lib/product-image";
-import { formatPrice, getDiscount } from "@/lib/pricing";
+import { formatPrice } from "@/lib/pricing";
+import { includedDelivery, shownDiscount, shownPrice } from "@/lib/keychain-delivery";
 import type { Product } from "@/types/product";
 import { CameraIcon, WhatsAppIcon } from "@/components/icons";
 import { WhatsAppOrderSheet } from "./whatsapp-order-sheet";
@@ -27,7 +28,7 @@ import { parivaarPrice, useParivaar } from "@/lib/parivaar";
 export function ProductDetailView({ product, children }: { product: Product; children?: ReactNode }) {
   const images = getProductImageUrls(product).map(src => getProductImage(product, src));
   const needsPhoto = images.length === 0;
-  const discount = getDiscount(product.price, product.originalPrice);
+  const discount = shownDiscount(product);
   const highlights = getProductHighlights(product);
   const minimumQuantity = getMinimumPieceQuantity(product);
   const unit = orderUnit(product.name, product.category);
@@ -35,6 +36,16 @@ export function ProductDetailView({ product, children }: { product: Product; chi
   const [failedImages, setFailedImages] = useState<string[]>([]);
   const [quantity, setQuantity] = useState(minimumQuantity);
   const parivaar = useParivaar();
+  const total = product.price * quantity;
+  const keychainCharge = includedDelivery(product);
+  // Known delivery for this quantity; undefined while Sneha still has to quote it.
+  const delivery = checkoutEnabled ? deliveryFor(total, keychainCharge > 0) : keychainCharge || undefined;
+  const deliverySummary = keychainCharge && delivery
+    ? `${quantity > 1 ? `${quantity} × ` : ""}${formatPrice(product.price)} + ${formatPrice(delivery)} delivery = ${formatPrice(total + delivery)}. Delivery is charged once per order, not per keychain.`
+    : delivery === undefined ? "Delivery is extra, confirmed before you order."
+    : delivery ? `Delivery ${formatPrice(shopDelivery.charge)} · free on orders from ${formatPrice(shopDelivery.freeFrom)}` : "Free delivery on this order";
+  const barDelivery = delivery === undefined ? "delivery extra" : !delivery ? "free delivery" : keychainCharge ? `incl. ${formatPrice(delivery)} delivery` : `+ ${formatPrice(shopDelivery.charge)} delivery`;
+  const barPrice = needsPhoto ? shownPrice(product) : (parivaar.unlocked ? parivaarPrice(total) : total) + (keychainCharge ? delivery ?? 0 : 0);
   const [orderOpen, setOrderOpen] = useState(false);
   const [zoomOpen, setZoomOpen] = useState(false);
   const [inlineActionsVisible, setInlineActionsVisible] = useState(false);
@@ -102,10 +113,11 @@ export function ProductDetailView({ product, children }: { product: Product; chi
             <p className={styles.eyebrow}>{product.category}<span aria-hidden="true"> / </span>KumaonRang</p>
             <h1 id="product-title" className={styles.title}>{name}</h1>
             <div className={styles.priceLine}>
-              <p className={styles.price}><span className="sr-only">Price </span>{formatPrice(product.price)}</p>
+              <p className={styles.price}><span className="sr-only">Price </span>{formatPrice(shownPrice(product))}</p>
               {discount && <><del className={styles.originalPrice}><span className="sr-only">Original price </span>{formatPrice(discount.originalPrice)}</del><span className={styles.saving}>Save {discount.percent}%</span></>}
+              {keychainCharge > 0 && <span className={styles.includesDelivery}>Includes {formatPrice(keychainCharge)} delivery</span>}
             </div>
-            {!needsPhoto && <ParivaarDetailPrice price={product.price} quantity={quantity} />}
+            {!needsPhoto && <ParivaarDetailPrice price={product.price} quantity={quantity} delivery={keychainCharge ? delivery : 0} />}
           </header>
           <section className={styles.purchase} aria-labelledby="product-order-title">
             {introduction && <p className={styles.introduction}>{introduction}</p>}
@@ -118,7 +130,7 @@ export function ProductDetailView({ product, children }: { product: Product; chi
               <h2 id="product-order-title" className={styles.purchaseHeading}>{needsPhoto ? "A closer look, first" : "Order details"}</h2>
               {typeof product.inStock === "boolean" && <p className={styles.availability} data-stock-state={product.inStock ? "in-stock" : "out-of-stock"}><span aria-hidden="true" />{product.inStock ? "In stock · Confirm availability for your quantity" : "Currently out of stock · Ask Sneha about availability"}</p>}
               {!needsPhoto && <QuantityControl value={quantity} onChange={setQuantity} minimum={minimumQuantity} label={`Quantity (${unit.many})`} />}
-              <p className={styles.deliverySummary}>{!checkoutEnabled ? "Delivery is extra, confirmed before you order." : deliveryFor(product.price * quantity) ? `Delivery ${formatPrice(shopDelivery.charge)} · free on orders from ${formatPrice(shopDelivery.freeFrom)}` : "Free delivery on this order"}</p>
+              <p className={styles.deliverySummary}>{deliverySummary}</p>
               <div ref={actionsRef} className={styles.buyingActions}>
                 {!needsPhoto && (product.inStock === false || !checkoutEnabled ? <AddToCartButton productId={product.id} productName={product.name} quantity={quantity} unavailable={product.inStock === false} /> : <div className={styles.buyPair}><BuyNowButton productId={product.id} quantity={quantity} /><AddToCartButton productId={product.id} productName={product.name} quantity={quantity} /></div>)}
                 <button type="button" className={`${order.primary} ${styles.directOrder}`} aria-haspopup="dialog" onClick={openOrder}><WhatsAppIcon className="h-5 w-5" />{actionLabel}</button>
@@ -131,7 +143,7 @@ export function ProductDetailView({ product, children }: { product: Product; chi
                 <summary>Delivery &amp; order support<span aria-hidden="true">+</span></summary>
                 <div className={styles.fulfilment}>
                   <p><strong>Dispatch</strong> {product.inStock === false ? "Preparation and availability are confirmed with Sneha." : shopOrdering.dispatch} Custom or larger quantities may need more time.</p>
-                  <p><strong>Delivery charge</strong> {checkoutEnabled ? shopOrdering.shipping : "Quoted for your parcel’s weight, dimensions and delivery details."} <Link prefetch={false} href="/shipping-policy">Delivery & dispatch details</Link></p>
+                  <p><strong>Delivery charge</strong> {keychainCharge ? `${formatPrice(keychainCharge)} for keychains, charged once per order and included in the price shown. If you add other pieces, their delivery is confirmed separately.` : checkoutEnabled ? shopOrdering.shipping : "Quoted for your parcel’s weight, dimensions and delivery details."} <Link prefetch={false} href="/shipping-policy">Delivery & dispatch details</Link></p>
                   <p><strong>Payment</strong> {shopOrdering.payment}{!checkoutEnabled && <> <Link prefetch={false} href="/pay">UPI payment page</Link></>}</p>
                   <p><strong>Order support</strong> Report arrival damage within 7 days. Change-of-mind returns aren’t accepted. <Link prefetch={false} href="/returns-policy">Returns & damage support</Link></p>
                 </div>
@@ -151,7 +163,7 @@ export function ProductDetailView({ product, children }: { product: Product; chi
       {children}
     </div>
     <aside className={styles.mobileBar} aria-label="Quick purchase" hidden={inlineActionsVisible || orderOpen || zoomOpen}>
-      <div><strong>{formatPrice(parivaar.unlocked && !needsPhoto ? parivaarPrice(product.price * quantity) : product.price * quantity)}</strong><span>{needsPhoto ? (checkoutEnabled ? "Listed price" : "Listed price · delivery extra") : `${quantity} ${quantity === 1 ? unit.one : unit.many}${parivaar.unlocked ? " · Parivaar price" : ""} · ${!checkoutEnabled ? "delivery extra" : deliveryFor(product.price * quantity) ? `+ ${formatPrice(shopDelivery.charge)} delivery` : "free delivery"}`}</span></div>
+      <div><strong>{formatPrice(barPrice)}</strong><span>{needsPhoto ? (keychainCharge ? `Listed price · incl. ${formatPrice(keychainCharge)} delivery` : checkoutEnabled ? "Listed price" : "Listed price · delivery extra") : `${quantity} ${quantity === 1 ? unit.one : unit.many}${parivaar.unlocked ? " · Parivaar price" : ""} · ${barDelivery}`}</span></div>
       {needsPhoto || product.inStock === false ? <button type="button" className={order.primary} aria-haspopup="dialog" onClick={openOrder}>{needsPhoto ? "Request a photo" : "Ask Sneha"}</button> : checkoutEnabled ? <BuyNowButton productId={product.id} quantity={quantity} /> : <AddToCartButton productId={product.id} productName={product.name} quantity={quantity} />}
     </aside>
     <WhatsAppOrderSheet product={product} open={orderOpen} onClose={() => setOrderOpen(false)} quantity={quantity} onQuantityChange={setQuantity} />

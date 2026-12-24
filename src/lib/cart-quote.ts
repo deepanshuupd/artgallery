@@ -5,7 +5,7 @@ import { getMinimumPieceQuantity } from "./product-highlights";
 import { getProductPath } from "./catalog";
 import { getProductImage } from "./product-image";
 import { getSiteUrl } from "./site";
-import { createWhatsAppLink, formatOrderAmount, orderEnquiryHeading, orderItemLines, productOrderFacts, orderDeliveryLines, quoteOrderRequest, orderEstimateNote, orderConfirmationNote, parivaarOrderLines, type ParivaarMember } from "./whatsapp";
+import { createWhatsAppLink, orderEnquiryHeading, orderItemLines, productOrderFacts, orderDeliveryLines, quoteOrderRequest, orderTotalLines, orderConfirmationNote, type ParivaarMember } from "./whatsapp";
 import { validParivaarHandle } from "./parivaar-offer";
 
 export type CartProduct = { id: string; name: string; category: Product["category"]; path: string; price: number; image: string; alt: string; minimum: number; inStock?: boolean };
@@ -73,8 +73,7 @@ export function prepareCartQuote(request: CartRequest, products: Product[]): Car
     text.push(...orderItemLines({ productName:line.name, category:product.category, quantity:line.quantity, price:line.price,
       inStock:line.inStock, customizationInterest:line.request, facts:productOrderFacts(product), productUrl:`${getSiteUrl()}${line.path}` }, index+1), "");
   });
-  text.push(`*Product subtotal: ${formatOrderAmount(subtotalPaise/100)}*`, orderEstimateNote,
-    ...parivaarOrderLines(subtotalPaise/100, request.parivaar),
+  text.push(...orderTotalLines(subtotalPaise/100, lines, request.parivaar),
     ...orderDeliveryLines(request.deliveryPincode, request.occasionDate));
   if (request.request) text.push("", "*Notes for the whole order*", quoteOrderRequest(request.request));
   text.push("", orderConfirmationNote);

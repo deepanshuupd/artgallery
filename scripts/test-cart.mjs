@@ -193,3 +193,25 @@ test('the cart page is private to the browser, and its server HTML has an access
   const html=renderToStaticMarkup(React.createElement(CartProvider,null,await CartRoute()));
   assert.match(html,/Loading your cart/);assert.match(html,/A few things to bring home/);
 });
+
+test('keychains add one ₹80 delivery charge per order; other pieces stay quoted by Sneha',()=>{
+  const delivery=load('src/lib/keychain-delivery.ts');
+  const keychain=(overrides={})=>product({id:'key',slug:'key',name:'Pahadi Girl Keychain',category:'Keychains',price:80,originalPrice:120,...overrides});
+  assert.equal(delivery.shownPrice(keychain()),160);assert.equal(delivery.shownPrice(product()),1200);
+  assert.deepEqual(delivery.shownDiscount(keychain()),{percent:20,originalPrice:200});
+  assert.equal(delivery.shownDiscount(keychain({originalPrice:undefined})),null);
+  const direct=whatsapp.generateProductOrderMessage(keychain(),undefined,2);
+  assert.match(direct,/Product subtotal: ₹160\*\nKeychain delivery: ₹80\n\*Total with delivery: ₹240\*/);
+  assert.doesNotMatch(direct,/Shipping/);
+  const member=whatsapp.generateProductOrderMessage(keychain(),undefined,1,undefined,undefined,{handle:'riya'});
+  assert.match(member,/Parivaar subtotal: ₹72 \(save ₹8\)\n\nKeychain delivery: ₹80\n\*Total with delivery: ₹152\*/);
+  const items=[{productId:'key',quantity:1},{productId:'bell',quantity:2}];
+  const only=model.prepareCartQuote(request(items),[keychain(),keychain({id:'bell',slug:'bell',price:100})]).message;
+  assert.match(only,/Keychain delivery: ₹80\n\*Total with delivery: ₹360\*/);
+  const mixed=model.prepareCartQuote(request([items[0],{productId:'frame',quantity:1}]),[keychain(),product()]).message;
+  assert.match(mixed,/Keychain delivery: ₹80\n\*Total so far: ₹1,360\*\nEstimate only\. Shipping for the other pieces/);
+  assert.doesNotMatch(whatsapp.generateProductOrderMessage(product()),/Keychain delivery|Total with delivery/);
+  const cleaned=delivery.withoutSeparateDelivery(keychain({description:'A small gift. Delivery charges are separate and depend on your location.',details:['Material: MDF','Delivery charges are applicable separately.','Note : Shipping Charges: ₹80–₹110, depending on your location.']}));
+  assert.equal(cleaned.description,'A small gift.');assert.deepEqual(cleaned.details,['Material: MDF']);
+  const frame=product({details:['Delivery charges are separate']});assert.equal(delivery.withoutSeparateDelivery(frame),frame);
+});

@@ -6,7 +6,8 @@ import Link from "next/link";
 import { useState } from "react";
 import type { Product } from "@/types/product";
 import { getProductPath } from "@/lib/catalog";
-import { formatPrice, getDiscount } from "@/lib/pricing";
+import { formatPrice } from "@/lib/pricing";
+import { includedDelivery, shownDiscount, shownPrice } from "@/lib/keychain-delivery";
 import { AddToCartButton } from "@/components/cart/cart-controls";
 import { getMinimumPieceQuantity } from "@/lib/product-highlights";
 import { CameraIcon } from "@/components/icons";
@@ -14,7 +15,8 @@ import { ParivaarCardPrice } from "@/components/parivaar/parivaar-price";
 
 export function ProductCard({ product, priority = false, sizes = "(max-width: 767px) calc((100vw - 56px) / 2), (max-width: 1199px) calc((100vw - 104px) / 2), 384px" }: { product: Product; priority?: boolean; sizes?: string }) {
   const [failed, setFailed] = useState(false);
-  const discount = getDiscount(product.price, product.originalPrice);
+  const discount = shownDiscount(product);
+  const delivery = includedDelivery(product);
   const image = getProductImage(product);
   return <article className="store-product">
     <Link prefetch={false} href={getProductPath(product)} className="store-product__link">
@@ -30,8 +32,8 @@ export function ProductCard({ product, priority = false, sizes = "(max-width: 76
       <div className="store-product__copy">
         <p className="store-product__category">{product.category}</p>
         <h3>{product.name.trim()}</h3>
-        <div className="store-product__price"><span>{formatPrice(product.price)}</span>{discount && <del>{formatPrice(discount.originalPrice)}</del>}</div>
-        {image.src && product.inStock !== false && <ParivaarCardPrice price={product.price} />}
+        <div className="store-product__price"><span>{formatPrice(shownPrice(product))}</span>{discount && <del>{formatPrice(discount.originalPrice)}</del>}{delivery > 0 && <small>incl. {formatPrice(delivery)} delivery</small>}</div>
+        {image.src && product.inStock !== false && <ParivaarCardPrice price={product.price} delivery={delivery} />}
         {product.inStock === false && <p className="store-product__category store-product__availability">Currently out of stock</p>}
         <p className="store-product__description">{product.description}</p>
         <span className="store-product__action">View product</span>

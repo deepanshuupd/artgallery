@@ -8,12 +8,17 @@ export const checkoutEnabled = process.env.NEXT_PUBLIC_CHECKOUT_ENABLED === "tru
 // whose product total is below ₹1,799, free from ₹1,799.
 export const shopDelivery = { charge: 100, freeFrom: 1799 } as const;
 
+// Confirmed by the owner on 24 December 2026: keychains carry a fixed ₹80 delivery charge,
+// shown inside their price. It is added once per order, not once per keychain.
+export const keychainDelivery = 80;
+const keychainShipping = `Keychains have a fixed delivery charge of ₹${keychainDelivery} per order, already included in the price shown on each keychain.`;
+
 // Business guidance confirmed by the owner on 7 October 2026.
 // Dispatch means handing the parcel to the courier, not arrival at the destination.
 export const shopOrdering = {
   shipping: checkoutEnabled
-    ? "Delivery is ₹100 on orders below ₹1,799 and free on orders of ₹1,799 or more (product total). The delivery charge is shown at checkout before you pay."
-    : "Delivery charges depend on the packed parcel’s weight and dimensions. Sneha confirms the delivery charge and full order total before you confirm your order.",
+    ? `Delivery is ₹100 on orders below ₹1,799 and free on orders of ₹1,799 or more (product total). ${keychainShipping} The delivery charge is shown at checkout before you pay.`
+    : `${keychainShipping} For everything else, delivery depends on the packed parcel’s weight and dimensions. Sneha confirms the delivery charge and full order total before you confirm your order.`,
   dispatch: "If your requested quantity is in stock, dispatch takes 2–3 days.",
   madeToOrder: "For pieces that need drawing or making, preparation time depends on the product and quantity. Sneha confirms the timing for your order in your chat.",
   damage: "If your piece arrives damaged, please contact Sneha within 7 days of receiving it, with your order details and clear photos of the item and packaging.",

@@ -10,6 +10,8 @@ import { getGiftContexts } from "@/lib/gift-contexts";
 import { getGiftGuideCover, getGiftGuideIdeas } from "@/lib/gift-guide";
 import { getProductImage } from "@/lib/product-image";
 import { formatPrice } from "@/lib/pricing";
+import { keychainDelivery } from "@/data/shop-ordering";
+import { includedDelivery, shownPrice } from "@/lib/keychain-delivery";
 import { getMinimumPieceQuantity } from "@/lib/product-highlights";
 import { getSiteUrl } from "@/lib/site";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -114,7 +116,7 @@ export default async function UttarakhandGiftsPage() {
           <p className="craft-eyebrow">Five ways to give</p>
           <h2 id="gift-ideas">Choose by the way they will enjoy it.</h2>
         </div>
-        <p className={styles.priceNote}>Listed prices exclude delivery. Check each piece’s contents, custom options and minimum order.</p>
+        <p className={styles.priceNote}>Keychain prices include {formatPrice(keychainDelivery)} delivery; delivery is extra on other pieces. Check each piece’s contents, custom options and minimum order.</p>
         <div className={`${styles.giftGrid} ${styles.visualGrid}`}>
           {ideas.map((idea) => {
             const product = idea.product;
@@ -132,7 +134,7 @@ export default async function UttarakhandGiftsPage() {
                         className={styles.productImage} />
                     </span>
                     <span className={styles.productName}>{product.name.trim()}</span>
-                    <span className={styles.productPrice}>{formatPrice(product.price)}</span>
+                    <span className={styles.productPrice}>{formatPrice(shownPrice(product))}{includedDelivery(product) > 0 && " incl. delivery"}</span>
                     {minimum > 1 && <span className={styles.minimum}>Minimum order: {minimum} pieces</span>}
                     <span className={styles.viewPiece}>View this piece <span aria-hidden="true">›</span></span>
                   </Link>

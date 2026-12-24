@@ -9,6 +9,7 @@ import { getProducts } from "@/lib/products";
 import { getProductImage } from "@/lib/product-image";
 import { getProductPath } from "@/lib/catalog";
 import { formatPrice } from "@/lib/pricing";
+import { includedDelivery } from "@/lib/keychain-delivery";
 import { pageMetadata } from "@/lib/seo";
 import { getSiteUrl } from "@/lib/site";
 import styles from "@/components/products/bulk-orders.module.css";
@@ -33,7 +34,7 @@ export default async function BulkOrdersPage() {
       <div className={styles.grid}>{examples.map(({ product, title }) => {
         if (!product) return null;
         const image = getProductImage(product);
-        return <Link key={product.id} href={getProductPath(product)} prefetch={false} className={styles.piece}><div><Image src={image.cardSrc} alt={image.alt} fill sizes="(max-width: 767px) 44vw, 260px" /></div><span>{title}</span><h3>{product.name.trim()}</h3><p>{formatPrice(product.price)} <small>listed price · view details</small></p></Link>;
+        return <Link key={product.id} href={getProductPath(product)} prefetch={false} className={styles.piece}><div><Image src={image.cardSrc} alt={image.alt} fill sizes="(max-width: 767px) 44vw, 260px" /></div><span>{title}</span><h3>{product.name.trim()}</h3><p>{formatPrice(product.price)} <small>{includedDelivery(product) ? `each + ${formatPrice(includedDelivery(product))} delivery per order` : "listed price"} · view details</small></p></Link>;
       })}</div>
     </section>}
     <div className={styles.planning}>

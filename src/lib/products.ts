@@ -4,6 +4,7 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 
 import type { Product } from "@/types/product";
 import { getProductImageUrls, normalizeImageMetadata } from "@/lib/product-image";
+import { withoutSeparateDelivery } from "@/lib/keychain-delivery";
 
 const supabaseConfigured =
   process.env.NEXT_PUBLIC_SUPABASE_URL &&
@@ -15,7 +16,7 @@ const supabaseConfigured =
 function normalizeProduct(raw: Partial<Product> & { image?: string }): Product {
   const images = getProductImageUrls(raw);
 
-  return {
+  return withoutSeparateDelivery({
     id: raw.id ?? "",
     slug: raw.slug,
     urlCategory: raw.urlCategory,
@@ -33,7 +34,7 @@ function normalizeProduct(raw: Partial<Product> & { image?: string }): Product {
     featured: raw.featured ?? false,
     details: raw.details ?? [],
     whatsappMessage: raw.whatsappMessage ?? "",
-  };
+  });
 }
 
 async function loadFallbackProducts(): Promise<Product[]> {
@@ -50,7 +51,7 @@ function mapRow(row: Record<string, unknown>): Product {
     images: Array.isArray(row.image_urls) ? row.image_urls : [],
   });
 
-  return {
+  return withoutSeparateDelivery({
     id: row.id as string,
     slug: typeof row.slug === "string" ? row.slug : undefined,
     urlCategory: typeof row.url_category === "string" ? row.url_category as Product["category"] : undefined,
@@ -70,7 +71,7 @@ function mapRow(row: Record<string, unknown>): Product {
     details: (row.details as string[]) ?? [],
     whatsappMessage: (row.whatsapp_message as string) ?? "",
     updatedAt: typeof row.updated_at === "string" ? row.updated_at : typeof row.created_at === "string" ? row.created_at : undefined,
-  };
+  });
 }
 
 // Public catalog reads do not depend on the visitor's auth cookies. Cache them
@@ -90,7 +91,7 @@ const getPublishedProducts = unstable_cache(async (): Promise<Product[]> => {
 
   if (error || !data) throw new Error("The product catalog could not be loaded.");
   return data.map(mapRow);
-}, ["public-product-catalog", "stable-urls-stock-v3"], { revalidate: 60, tags: ["public-products"] });
+}, ["public-product-catalog", "stable-urls-stock-v4"], { revalidate: 60, tags: ["public-products"] });
 
 export const getProducts = cache(async (): Promise<Product[]> => {
   if (!supabaseConfigured) return loadFallbackProducts();

@@ -4,29 +4,32 @@ import { openParivaar, parivaarOffer, parivaarPrice, parivaarSaving, useParivaar
 import { ParivaarStamp, ProfileAvatar } from "./parivaar-marks";
 import styles from "./parivaar.module.css";
 
+/** `delivery` is the charge already inside a keychain's shown price; the discount never applies to it. */
+
 /** Inside a product card's link: a quiet line, never a button inside a link. */
-export function ParivaarCardPrice({ price }: { price: number }) {
+export function ParivaarCardPrice({ price, delivery = 0 }: { price: number; delivery?: number }) {
   const { unlocked } = useParivaar();
   if (!(price > 0)) return null;
   return <span className={styles.cardLine} data-unlocked={unlocked || undefined}>
     <ProfileAvatar size={18} state={unlocked ? "followed" : undefined} />
-    {unlocked ? <span><strong>{formatPrice(parivaarPrice(price))}</strong> your price</span> : <span><strong>{formatPrice(parivaarPrice(price))}</strong> for followers</span>}
+    {unlocked ? <span><strong>{formatPrice(parivaarPrice(price) + delivery)}</strong> your price</span> : <span><strong>{formatPrice(parivaarPrice(price) + delivery)}</strong> for followers</span>}
   </span>;
 }
 
 /** Product page: a ticket strip under the price. */
-export function ParivaarDetailPrice({ price, quantity }: { price: number; quantity: number }) {
+export function ParivaarDetailPrice({ price, quantity, delivery = 0 }: { price: number; quantity: number; delivery?: number }) {
   const { unlocked } = useParivaar();
   if (!(price > 0)) return null;
   const total = price * quantity;
   const forQuantity = quantity > 1 ? ` for ${quantity}` : "";
+  const withDelivery = delivery ? ", delivery included" : "";
   if (unlocked) return <div className={styles.strip} data-unlocked>
     <ParivaarStamp size={46} className={styles.stripStamp} />
-    <p><span><strong>{formatPrice(parivaarPrice(total))}</strong> your Parivaar price{forQuantity}</span><small>You save {formatPrice(parivaarSaving(total))} · applied on WhatsApp</small></p>
+    <p><span><strong>{formatPrice(parivaarPrice(total) + delivery)}</strong> your Parivaar price{forQuantity}{withDelivery}</span><small>You save {formatPrice(parivaarSaving(total))} · applied on WhatsApp</small></p>
   </div>;
   return <button type="button" className={styles.strip} aria-haspopup="dialog" onClick={openParivaar}>
     <ProfileAvatar size={42} />
-    <p><span><strong>{formatPrice(parivaarPrice(total))}</strong> if you follow Sneha{forQuantity}</span><small>{parivaarOffer.instagram.handle} on Instagram · {parivaarOffer.percent}% off every order</small></p>
+    <p><span><strong>{formatPrice(parivaarPrice(total) + delivery)}</strong> if you follow Sneha{forQuantity}{withDelivery}</span><small>{parivaarOffer.instagram.handle} on Instagram · {parivaarOffer.percent}% off every order</small></p>
     <span className={styles.stripAction}>Claim</span>
   </button>;
 }

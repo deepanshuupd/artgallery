@@ -5,6 +5,7 @@ import { useDeferredValue, useEffect, useId, useRef, useState } from "react";
 import { SearchIcon } from "@/components/icons";
 import { ProductCard } from "@/components/products/product-card";
 import { collections } from "@/lib/collections";
+import { shownPrice } from "@/lib/keychain-delivery";
 import { searchProducts, searchShortcuts } from "@/lib/product-search";
 import { generateGeneralInquiryLink } from "@/lib/whatsapp";
 import type { Product, ProductCategory } from "@/types/product";
@@ -35,7 +36,7 @@ export function ProductShowcase({ products, eyebrow, title, showCategoryFilter =
   const scope = activeCategory ? catalog.filter(product => product.category === activeCategory) : term ? products : catalog;
   const filtered = searchProducts(scope, term) ?? scope;
   // Search results arrive ranked by relevance, which "Newest first" keeps.
-  const sorted = [...filtered].sort((a, b) => sort === "price-low" ? a.price - b.price : sort === "price-high" ? b.price - a.price : sort === "featured" ? Number(b.featured) - Number(a.featured) : 0);
+  const sorted = [...filtered].sort((a, b) => sort === "price-low" ? shownPrice(a) - shownPrice(b) : sort === "price-high" ? shownPrice(b) - shownPrice(a) : sort === "featured" ? Number(b.featured) - Number(a.featured) : 0);
   const shortcuts = <div className={styles.shortcuts} role="group" aria-label="Quick searches">
     {searchShortcuts.map(shortcut => <button key={shortcut.query} type="button" aria-pressed={term === shortcut.query} onClick={() => setQuery(term === shortcut.query ? "" : shortcut.query)}>{shortcut.label}</button>)}
   </div>;

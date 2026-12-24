@@ -16,6 +16,7 @@ import { selectRelatedProducts } from "@/lib/related-products";
 import { getProductGiftContext } from "@/lib/gift-contexts";
 import forest from "@/components/products/forest-storefront.module.css";
 import guideStyles from "@/components/products/collection-guide.module.css";
+import { includedDelivery, shownPrice } from "@/lib/keychain-delivery";
 import { deliveryFor } from "@/lib/checkout";
 import { checkoutEnabled } from "@/data/shop-ordering";
 import { productSearchSnippets } from "@/data/search-snippets";
@@ -78,12 +79,13 @@ export default async function ProductDetailsPage(props: ProductDetailsPageProps)
       category: product.category,
       ...(images.length ? { image: images } : {}),
       brand: { "@type": "Brand", name: "KumaonRang" },
-      offers: { "@type": "Offer", url, priceCurrency: "INR", price: product.price,
+      offers: { "@type": "Offer", url, priceCurrency: "INR", price: shownPrice(product),
         itemCondition: "https://schema.org/NewCondition",
         // Delivery for one of this piece, by the shop's rule (shopDelivery), only once checkout is on;
-        // until then delivery is quoted per parcel, so there is no fixed rate to state. No transit time is promised.
-        ...(checkoutEnabled ? { shippingDetails: { "@type": "OfferShippingDetails",
-          shippingRate: { "@type": "MonetaryAmount", value: deliveryFor(product.price), currency: "INR" },
+        // until then delivery is quoted per parcel, so there is no fixed rate to state. A keychain's price
+        // already includes its delivery, so nothing is added. No transit time is promised.
+        ...(checkoutEnabled || includedDelivery(product) ? { shippingDetails: { "@type": "OfferShippingDetails",
+          shippingRate: { "@type": "MonetaryAmount", value: includedDelivery(product) ? 0 : deliveryFor(product.price), currency: "INR" },
           shippingDestination: { "@type": "DefinedRegion", addressCountry: "IN" } } } : {}),
         hasMerchantReturnPolicy: returnPolicySchema(),
         ...(typeof product.inStock === "boolean" ? { availability: product.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" } : {}),

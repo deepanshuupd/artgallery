@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import type { CartProduct } from "@/lib/cart-quote";
 import { deliveryFor, indianStates, type CheckoutCustomer } from "@/lib/checkout";
+import { orderDelivery } from "@/lib/keychain-delivery";
 import { formatOrderAmount, orderUnit } from "@/lib/whatsapp";
 import { shopDelivery, shopOrdering } from "@/data/shop-ordering";
 import { useCart } from "@/components/cart/cart-provider";
@@ -23,7 +24,7 @@ export function CheckoutPage({ catalog, catalogFailed = false }: { catalog: Cart
   const lines = cart.items.map(line => ({ line, product: products.get(line.productId) }));
   const blocked = lines.find(({ line, product }) => !product || product.inStock === false || line.quantity < product.minimum);
   const subtotal = lines.reduce((sum, { line, product }) => sum + Math.round((product?.price || 0) * 100) * line.quantity, 0) / 100;
-  const delivery = deliveryFor(subtotal);
+  const delivery = deliveryFor(subtotal, !orderDelivery(lines.flatMap(({ product }) => product ? [product] : [])).others);
   const total = subtotal + delivery;
   const hasRequests = cart.items.some(line => line.request.trim());
   const change = (field: keyof CheckoutCustomer, value: string) => { setCustomer(previous => ({ ...previous, [field]: value })); setError(""); };

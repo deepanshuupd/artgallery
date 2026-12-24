@@ -37,6 +37,7 @@ test('search titles and descriptions fit what Google shows', () => {
     const description = snippet.description(product);
     assert.ok(description.length <= 160, `${slug} description is ${description.length} characters`);
     assert.match(description, /₹1,400/, `${slug} description uses the live price`);
+    assert.ok(snippet.description({ ...product, category: 'Keychains', price: 100 }).length <= 160, `${slug} keychain description fits`);
   }
 });
 
