@@ -1,434 +1,577 @@
 /**
- * "Choosing this piece" notes, keyed by product slug: the other names shoppers use
- * for it, where it goes, who it suits and what to settle before ordering.
+ * A short note on each piece, keyed by product slug: what you notice when you look at the
+ * real thing, why Sneha made it (where she has said so), and what to settle before ordering.
  *
- * Editorial rules: write every line for KumaonRang; never paste another shop's text or
- * name another shop. Sizes, materials and what is included come from the product's own
- * listing. If the listing doesn't say, tell the shopper to ask Sneha. Who a deity is and
- * what a craft means belong in product-heritage.ts, so don't repeat them here.
+ * Editorial rules
+ * - Write from the product's own photographs, listing and saved story. Never invent a memory,
+ *   a customer or a habit ("people often..."), and never name or paste another shop.
+ * - Sizes, materials and what is included come from the listing. If it doesn't say, say so.
+ * - Quote customers only from customer-notes.ts, word for word, and don't guess which piece
+ *   they bought.
+ * - Use another name for a thing (toran, Goljyu, saunf) once, where a person would say it.
+ *   No lists of search terms, no "perfect for", no stock praise.
+ * - Let the length follow what there is to say. Two lines are fine.
+ * - Who a deity is and what a craft means belong in product-heritage.ts.
  */
-export type BuyingNote = { title: string; paragraphs: string[]; goodFor: string[] };
+export type BuyingNote = { title: string; paragraphs: string[] };
 
 export const productBuyingNotes: Record<string, BuyingNote> = {
   // Frames and wall decor
   "golu-devta-aipan-frame": {
-    title: "Choosing a Golu Devta frame for your home",
+    title: "Goljyu in a 14-inch frame",
     paragraphs: [
-      "Families in Kumaon also call him Goljyu, Gwel Devta or Golu Maharaj, and many who have moved to the plains want his picture in the new house. This is our framed version: a 14-inch Golu Devta photo frame with the Aipan painted by hand, a Pichora-inspired back and glass in front.",
-      "It is large enough to be the main piece on a pooja room wall. If you have only a shelf or a small mandir, look at the 8-inch Golu Devta Aipan decor with its own wooden stand instead. For a change to the design, message Sneha before you order.",
+      "Golu Devta sits on his white horse in a small dark circle, and ring after ring of white Aipan runs outwards from him until it meets the orange of the Pichora print. One of our photographs shows the frame held up against the houses on the hillside, which gives you a fair idea of its size.",
+      "It has glass in front and needs a proper wall. If yours is a rented room or a small mandir, the 8-inch Golu Devta on a wooden stand needs no nail.",
     ],
-    goodFor: ["A pooja room or living room wall", "Griha pravesh and housewarming gifts", "Kumaoni families living away from the hills"],
   },
   "golu-devta-aipan-art-decor": {
-    title: "A small Golu Devta for a shelf or mandir",
+    title: "Made small for return gifts",
     paragraphs: [
-      "This 8-inch Golu Devta piece stands on its own wooden stand, so it needs no nail in the wall. That suits a rented flat, a hostel room, an office desk or a home temple with little space.",
-      "Goljyu is shown on his white horse with red and white Aipan around him. If you want something larger to hang, we also make a 14-inch Golu Devta Aipan frame with glass. For return gifts, send Sneha the number of pieces and your date.",
+      "This one began with a practical problem: finding a return gift for a wedding or family function that is small, means something and is easy to carry home. So this Golu Devta ji piece is 8 inches, with a wooden stand.",
+      "The white flowers and comb-like strokes around him are Aipan on red. Nothing has to be nailed up, so it can go on a shelf, a desk or in the mandir. For a function, tell Sneha the count and the date together.",
     ],
-    goodFor: ["A home mandir, shelf or desk", "Return gifts at a puja or family function", "Anyone who prays to Goljyu away from home"],
   },
   "ganesh-aipan-wall-hanging": {
-    title: "A Ganesha wall hanging for the entrance",
+    title: "Triangles filled with fine white lines",
     paragraphs: [
-      "Ganesh ji is the usual choice for the wall beside a main door, and this 12-inch Ganesha wall hanging is made with that spot in mind. It is hand-painted on MDF in acrylic colours and has a hook at the back.",
-      "Prefer to stand it on a console or in the mandir? Ask Sneha for a wooden stand. Keep it out of rain and damp, and dust it with a dry cloth.",
+      "Most of this Ganesha is line work: a wide band of triangles filled with thin white strokes, then a ring of curls, then comb-like points at the rim.",
+      "There is a hook at the back for the wall. The little easel in the picture is a wooden stand, which you can ask for. The details mention mirror work, but the piece photographed here has none, so check with Sneha which one you will get. At 2 mm the board is thin and light, so keep it away from rain and damp walls.",
     ],
-    goodFor: ["Home entrance, pooja room or office wall", "Griha pravesh, Diwali and Ganesh Chaturthi", "A first gift for a new home or shop"],
   },
   "handmade-ganesh-aipan-wall-decor": {
-    title: "Round Ganesha wall art in Aipan style",
+    title: "The Ganesha with a ring of mirrors",
     paragraphs: [
-      "A round 12-inch Ganesha, one of two we make in this size. Lord Ganesha sits at the centre and the Aipan-inspired pattern runs around him in acrylic colour on a light 2 mm MDF base.",
-      "A circle works well alone above a console table, or in the middle of a wall of smaller frames. Our other 12-inch Ganesha, the Ganesh Aipan wall hanging, has a different pattern and a hook at the back, so compare the photographs of both. Ask Sneha how this one is fixed before you plan the wall.",
+      "We have two round 12-inch Ganeshas, and this is how to tell them apart: this one has small round mirrors set in a circle near the edge, and big leaf-shaped petals around the centre. In daylight the mirrors pick up the sky.",
+      "The listing doesn’t say how it is fixed to a wall, so check that with Sneha if you don’t plan to stand it on an easel as we did for the photo.",
     ],
-    goodFor: ["Pooja room and living room walls", "Office cabins and reception areas", "Ganesh Chaturthi, Diwali and wedding gifts"],
   },
   "maa-durga-aipan-frame": {
-    title: "A Maa Durga frame for the pooja room",
+    title: "Maa Durga, before and after framing",
     paragraphs: [
-      "A 12-inch Durga Maa photo frame with circular Aipan patterns around the Devi, a Pichora-inspired background and a black border. The dark frame sits easily beside other pictures in a mandir or on a living room wall.",
-      "You can choose the front: glass, or a fibre sheet. Fibre is lighter and doesn’t shatter the way glass does, which helps if the frame has to travel or hang where children play. Tell Sneha which you want when you order. For a shelf, the 8-inch Maa Durga decor comes with a wooden stand.",
+      "The third photograph shows the round piece on the worktable before it went into its frame. You can see the white Aipan border properly there: a band of triangles outside, a rope-like ring inside, and Maa with her lion in the middle.",
+      "Framed, it sits on an orange Pichora-style background with a plain black border. You choose the front. Glass is clearer; a fibre sheet is lighter and safer if the frame has to travel. Say which one when you order.",
     ],
-    goodFor: ["Navratri and Durga Puja at home", "A mandir wall or the wall facing the door", "Housewarming gifts for Devi devotees"],
   },
   "maa-durga-aipan-art-decor": {
-    title: "Durga ji decor that stands on its own",
+    title: "White fans all the way round",
     paragraphs: [
-      "An 8-inch Maa Durga piece in red and white Aipan, made on 4 mm MDF with a wooden stand included. Keep it in the home temple all year, or bring it out for Navratri.",
-      "It is the same size as our Mata Rani Aipan decor. The artwork at the centre is different, so compare the photographs and pick the form your family prays to. For a hanging piece, see the 12-inch Maa Durga Aipan frame.",
+      "Each white fan around Maa Durga has its own little compartment, with a curling vine and a line of dots outside. That border is the quickest way to tell this piece from our Mata Rani one, which has flowers and triangles instead.",
+      "It is 8 inches across and comes with its wooden stand, so you can bring it out for Navratri and put it away again, or leave it in the mandir all year.",
     ],
-    goodFor: ["Navratri and Durga Puja decor", "Navratri return gifts", "A small mandir, table or shelf"],
   },
   "mata-rani-aipan-art-decor": {
-    title: "Mata Rani for the home temple",
+    title: "Mata Rani, for a shelf or a chowki",
     paragraphs: [
-      "Many homes know the Devi as Mata Rani or Sherawali Mata. At 8 inches, on 4 mm MDF, this one stands by itself on a small wooden stand, with red and white Aipan all around her.",
-      "It can go beside the kalash during Navratri or at a Mata ki chowki, then stay in the mandir afterwards. If you are ordering for guests at a jagran or kirtan, give Sneha the count and the date early so she can plan the work.",
+      "Sneha wanted something for gifting that people could easily carry, and the small devotional pieces came out of that. This is the Mata Rani one: 8 inches, on a wooden stand, with white flowers tucked between triangles along the rim.",
+      "If it is for guests at a jagran, order early. These are made by hand and a large number takes time.",
     ],
-    goodFor: ["Navratri, jagran and Mata ki chowki", "Return gifts for family functions", "A mandir or living room shelf"],
   },
   "handmade-om-aipan-wall-frame": {
-    title: "A 16-inch Om mandala frame",
+    title: "Our biggest Om",
     paragraphs: [
-      "The largest of our Om pieces: an Om mandala hand-painted in acrylic on MDF, set behind glass in a 16 × 16 inch black frame. It can hold a wall by itself, above a sofa, a work desk or a meditation corner.",
-      "Measure the wall first. Sixteen inches is about 40 cm each way, and it looks best with some empty space around it. The glass makes it easy to wipe clean. For a lighter, unframed Om, see our two 12-inch Om Aipan wall decor designs.",
+      "Sixteen inches each way, behind glass, in a black frame. The painted circle is all red and white, and there is a wide cream border and a thin gold line around it, so it looks calmer than the pieces with a Pichora background.",
+      "Cut a 16-inch square of newspaper and hold it to the wall before you decide. It is bigger than it looks on a phone.",
     ],
-    goodFor: ["Meditation and yoga corners", "Pooja room, living room or office", "A housewarming gift that suits any family"],
   },
   "om-aipan-wall-decor": {
-    title: "Om wall decor, Design 1",
+    title: "Two Oms under Design 1",
     paragraphs: [
-      "A 12-inch Om wall piece with Aipan artwork around the symbol, on a slim 2 mm MDF base. It is light, unframed and easy to place in a pooja room, over a study desk or in an office.",
-      "Design 1 and Design 2 are the same size, so the choice comes down to the pattern. Open both sets of photographs side by side. If you want glass and a border, the 16-inch Om Aipan frame is the one to look at.",
+      "There are two photographs here and they are not the same artwork. The first has patterned teardrop shapes, a ring of white flowers and no mirrors. The second has open lotus shapes and a full ring of round mirrors along the edge.",
+      "Send Sneha a screenshot of the one you want, so there is no mix-up. Both are photographed on a small easel outdoors; ask whether a stand comes with yours.",
     ],
-    goodFor: ["A pooja room or study wall", "Office decor", "Diwali and housewarming gifts"],
   },
   "om-aipan-wall-decor-90366ff1": {
-    title: "Om wall art, Design 2",
+    title: "Design 2 has flowers around the Om",
     paragraphs: [
-      "In this second design, rings of traditional Aipan work circle the Om. It is painted in acrylic colours on 2 mm MDF and measures 12 inches, a comfortable size for the wall by a front door.",
-      "Hang it at eye level, away from rain and direct sun, and dust it with a soft dry cloth. Not sure between the two? Send Sneha a photo of your wall on WhatsApp along with the design you are leaning towards.",
+      "Here the Om sits inside a ring of white flowers, and beyond them are two rows of pointed petals.",
+      "It is a light 12-inch board, painted in acrylic colours. Keep it out of the rain, and use a dry cloth on it, not a wet one.",
     ],
-    goodFor: ["Home entrance and living room", "A pooja room or prayer corner", "Gifts for a new home"],
   },
   "handmade-aipan-wall-decor-with-pichora-background": {
-    title: "Aipan and Pichora in one frame",
+    title: "Red on orange, like the Pichora itself",
     paragraphs: [
-      "If you want a single piece of wall decor that says Kumaon, this is a good place to start. The handmade Aipan art has an Om at its centre, the background takes after the Pichora, and the whole piece comes in a 12 × 12 inch glass frame that is ready to hang.",
-      "The colours are strong, so it stands out on a plain white or cream wall. It also works as a wedding present for a Pahadi couple, because both crafts belong to a Kumaoni wedding.",
+      "The background is the orange-yellow and red of a Kumaoni bride’s Pichora, dots and border included. The Om and its Aipan sit on top of it in red and white. It is a strong mix of colours, and it looks best on a plain wall.",
+      "It is 12 × 12 inches, behind glass, and ready to hang. One customer who ordered an Aipan frame from us wrote back, “Specially mummy aur didi ko frame bahut sundar laga.”",
     ],
-    goodFor: ["Living room and pooja room walls", "Wedding and griha pravesh gifts", "Homestays and cafés with a Pahadi theme"],
   },
   "handmade-aipan-spiritual-decor": {
-    title: "Small Aipan decor: Om, Swastik or Ganesha",
+    title: "Pick one, or line up three",
     paragraphs: [
-      "These 6-inch pieces are our small Aipan decor for places a frame won’t fit: beside a door, above a switchboard, in a very small mandir or on an office shelf. Choose Om, Swastik or Lord Ganesha.",
-      "The price is for one piece, and each design is sold separately. All three look good in a row. For return gifts or corporate gifts, tell Sneha how many you need of each design, and ask whether the small stand in the photographs is included.",
+      "Om, Swastik and Ganesha, each 6 inches, each with a circle of little mirrors around the centre. In the first photograph all three stand in a row on the table.",
+      "The price is for one piece. When you order, name the design. The small easels are in the pictures but not in the listing, so ask if you need one.",
     ],
-    goodFor: ["Narrow walls and small mandirs", "Festive return gifts", "Corporate gifting and events"],
   },
   "traditional-aipan-art-wall-hanging": {
-    title: "An Aipan wall hanging to give in numbers",
+    title: "Lakshmi’s footprints, on an 8-inch round",
     paragraphs: [
-      "We made this 8-inch Aipan wall hanging as a return gift that guests will put up at home. It is handmade, takes little wall space and introduces Uttarakhand’s folk art to someone who has never seen it.",
-      "Custom sizes are available on request. For a wedding or company order, send Sneha four things: the quantity, the size, the event date and the delivery city. The price changes with quantity and customisation, so she will quote for your order.",
+      "At the centre are a pair of footprints, the way they are drawn at Kumaoni doorways for Diwali. Around them are white petals and a few round mirrors.",
+      "We made this one with return gifts in mind, as something guests can put up on their own walls. It can be made in other sizes. For a wedding or an office order, send the number, the size, your date and your city in one message, and Sneha can quote properly.",
     ],
-    goodFor: ["Wedding return gifts", "Corporate and festive gifting", "An entrance, passage or gallery wall"],
   },
   "neem-karoli-baba-ji-aipan-art-wall-hanging": {
-    title: "A Neem Karoli Baba wall hanging with mirror work",
+    title: "Baba ji in his checked blanket",
     paragraphs: [
-      "Devotees write his name in several ways, Neem Karoli Baba, Neeb Karori Baba or simply Maharaj-ji, but it is the same beloved saint. This 12-inch wall hanging sets his picture within red and white Aipan-style artwork and mirror work.",
-      "At 12 inches it can be seen from across a room, so it suits a mandir wall or the place where the family sits for bhajan. If you would rather keep Baba ji on a desk or shelf, our 8-inch version comes with a wooden stand.",
+      "In the picture at the centre he has a checked blanket around his shoulders. Around it are twelve inches of red and white Aipan and a ring of small round mirrors.",
+      "His name is also written Neeb Karori Baba. For a desk instead of a wall, there is an 8-inch version that shows him with the red temple at Kainchi behind.",
     ],
-    goodFor: ["A mandir wall or prayer corner", "Guru Purnima and satsang gifts", "Anyone back from a visit to Kainchi Dham"],
   },
   "neem-karoli-baba-ji-aipan-art-decor": {
-    title: "Neem Karoli Baba for a desk or shelf",
+    title: "With the Kainchi temple behind him",
     paragraphs: [
-      "An 8-inch Neem Karoli Baba photo piece with red and white Aipan detailing and a wooden stand. It takes about the space of a small photo frame, so it fits an office desk, a bedside table or a compact home temple.",
-      "Nothing has to be fixed to the wall, which makes it an easy gift to send to someone in another city. For wall decor, compare it with our 12-inch Neem Karoli Baba wall hanging with mirror work.",
+      "The picture in this one has Baba ji in front of the red temple among the trees, with जय नीम करौली बाबा written below. White flowers in pointed petals go around it.",
+      "It was made small on purpose, so it could be carried and given. The stand is included. It is an easy one to give someone who went to Kainchi Dham with you.",
     ],
-    goodFor: ["A work desk, study table or shelf", "Gifts for devotees of Maharaj-ji and Kainchi Dham", "Return gifts after a satsang or bhandara"],
   },
   "ram-naam-frame": {
-    title: "A small Ram Naam frame for every day",
+    title: "राम, written in circles",
     paragraphs: [
-      "This Ram Naam frame has राम written again and again in rings on a red background. It measures 6 × 8 inches, close to a photo frame, so it finds a place in a small mandir, a study or an office cabin. The artwork is hand-painted in acrylic colours, with a wooden frame around it and a fibre front.",
-      "The fibre front keeps it light and there is no glass to break in the post. Ask Sneha whether it can both hang and stand before you decide on the spot.",
+      "There is no picture in this frame, only the name. It starts at the centre and goes round in rings, white on red, until it runs off the edges. The dark frame has a woven, basket-like texture.",
+      "At 6 × 8 inches it is about as big as a photo frame. The front is fibre, not glass, so there is nothing to shatter on the way.",
     ],
-    goodFor: ["A home mandir or meditation corner", "Ram Navami, Diwali and griha pravesh", "A modest gift for parents or grandparents"],
   },
   "traditional-pahadi-jwellery-display-frame": {
-    title: "Pahadi jewellery, framed for the wall",
+    title: "Three windows of Kumaoni jewellery",
     paragraphs: [
-      "You will see these names spelt in several ways. The nose ring is a nath or nathuli, the choker a galobandh or guloband, the bracelets pauchi or paunchi, and the piece on the forehead a mangtika. This frame displays Kumaoni jewellery of this kind against an Aipan-inspired background.",
-      "Before ordering, ask Sneha for the outer size, which pieces come in the frame and whether your own jewellery can go in. If it is for a hotel or homestay reception, send a photo of the wall as well.",
+      "The tall frame has three turquoise panels with red Aipan bands between them. One holds a nath and a mangtika, one a mala with gold drops, and one a pair of red paunchi. The second frame in the picture has a guloband in the middle.",
+      "The pieces are not the same in both, so settle with Sneha exactly which ornaments will be in yours, and ask for the outer size before you choose the wall.",
     ],
-    goodFor: ["Homestay, resort and hotel receptions", "Boutiques, cafés and cultural centres", "Families who want traditional jewellery on show"],
   },
 
   // Chowkis, doors and mirrors
   "aipan": {
-    title: "A Laxmi chowki for Diwali and daily pooja",
+    title: "Maa Lakshmi’s charan in the middle",
     paragraphs: [
-      "Also called a Lakshmi charan chowki, this wooden pooja chowki has Maa Lakshmi’s footprints at its centre with traditional Aipan artwork around them. On Diwali it can hold the Lakshmi Ganesh idols, and it can stay in the mandir through the year.",
-      "It is made in different sizes, so measure the base of your idols and the floor of your mandir, then confirm the size and price with Sneha. Lace can be added around the edge. Order at least a week ahead, and earlier than that before Diwali.",
+      "Two white footprints sit inside a six-pointed star, with a ring of petals around them and a border of flowers and yellow dots. In the last photograph the chowki is in use, with a brass Ram Darbar standing on it.",
+      "It is made in more than one size, so measure the base of your idols and confirm the size and price before you order. Lace can be added along the edge. Give it at least a week, and longer if it is for Diwali.",
     ],
-    goodFor: ["Lakshmi Pujan on Diwali", "The home temple, all year", "A griha pravesh or first-Diwali gift"],
   },
   "aipan-chowki": {
-    title: "An Aipan pooja chowki made to your size",
+    title: "Apni chowki, in your size",
     paragraphs: [
-      "A chowki, or bajot in some homes, is the low table that raises idols, a kalash or the pooja thali off the floor. Ours is wooden and listed at 16 × 16 inches, with other sizes made on request.",
-      "To choose a size, set out what will stand on it and measure that space, leaving room for a diya at the front. Lace is optional. Each chowki takes time to prepare, so order at least a week before your pooja, plus courier time. Wipe up oil and water soon after use.",
+      "The design here is a white Swastik inside a wheel of leafy petals, with yellow fans between striped white triangles along the border. It stands on short legs and the sides are plain red.",
+      "It is listed at 16 × 16 inches and can be made in other sizes. Put your idols, diya and kalash together on the floor, measure around them, and send Sneha that number. Allow a week for the work, then the courier. Wipe off oil and water the same day.",
     ],
-    goodFor: ["Seating idols in a home mandir", "Satyanarayan katha, havan and family pujas", "Weddings and griha pravesh"],
+  },
+  "handcrafted-aipan-mirror": {
+    title: "A small mirror with a wide Aipan border",
+    paragraphs: [
+      "The mirror is 6 inches and the board around it is 9.5, so the painting gets as much room as the glass. A band of tiny white leaves runs right beside the mirror, and pointed petals with flowers inside them go around the outside.",
+      "The glass is small, so it suits an entrance more than a dressing table. Customisation is available if you want another size.",
+    ],
   },
   "lotus-bandarwar": {
-    title: "A blue lotus toran for the main door",
+    title: "Blue lotuses, शुभ on one side and लाभ on the other",
     paragraphs: [
-      "Bandhanwar, bandarwal and toran are all names for the hanging that goes across the top of a door. This handmade one has blue lotus (kamal) motifs on a jute base with tassels below.",
-      "It is 40 inches (about 102 cm) long, with a 2.5-inch band. Measure the inside of your door frame before ordering. A narrower door can take it on the wall just above. A small nail or hook at each end should be enough; ask Sneha if you are unsure. Store it flat and dry after the festival.",
+      "Four blue lotuses run across the jute with round beaded motifs between them. At the two ends are little kalash shapes that read शुभ and लाभ. The second picture is the real toran on our table; the first shows how it sits on a door.",
+      "It is 40 inches long. Run a tape across the top of your door before you order. If the door is narrower, it can go on the wall just above.",
     ],
-    goodFor: ["Diwali, Navratri and Lakshmi Puja", "A main door or pooja room door", "Housewarming gifts"],
   },
   "shree-lakshmi-ganesh-bandarwar": {
-    title: "A Laxmi Ganesh toran for Diwali",
+    title: "Lakshmi ji and Ganesh ji at the two ends",
     paragraphs: [
-      "This Lakshmi Ganesh bandhanwar has Lakshmi ji and Ganesh ji at the two ends, with blue peacock-inspired patterns and golden detailing between them. The colours are blue, gold and white, a change from the usual red and orange door toran.",
-      "The jute base is 40 inches long and 4 inches wide. Check that your door is wide enough for both figures to be seen. Put it up before the Lakshmi puja and keep it clear of diyas and agarbatti.",
+      "Between the two figures are five blue and gold peacock-feather shapes with a round blue bead hanging from each. The close-up shows how much work is in it: small mirrors, shells and rows of pearl-white beads.",
+      "The figures are at the far ends of a 40-inch strip, so on a narrow door they may not fit. Measure first. Keep the hanging beads clear of diyas and agarbatti.",
     ],
-    goodFor: ["Diwali and Dhanteras", "The main door or pooja room door", "Wedding homes and housewarmings"],
   },
   "shrinathji-bandarwar": {
-    title: "A Shrinathji toran in green and gold",
+    title: "Shrinathji at the centre of the door",
     paragraphs: [
-      "Shrinathji, also spelt Shreenathji or Srinathji, is at the centre of this door toran, with green leaf patterns to either side and pearl tassels below. Pink and gold accents finish the 40 × 4 inch jute base.",
-      "Because the main figure is in the middle, centre it over the door before you fix the ends. It is just as suited to a pooja room doorway or the wall behind a Krishna mandir. For a gift, pair it with our Shrinathji potli.",
+      "He is in a gold circle in the middle, with green leaves on both sides and pink, pale blue and maroon flowers at the ends. Find the centre of your door and fix that point first; the rest falls into place.",
+      "It is 40 inches long on a jute base. If Shrinathji is the family’s ishta dev, our potli bags have him too.",
     ],
-    goodFor: ["Homes devoted to Shrinathji and Krishna", "Janmashtami, Annakut and Diwali", "Main door and pooja room decor"],
   },
   "subh-labh-bandarwar": {
-    title: "A Shubh Labh toran with pink lotuses",
+    title: "Pink lotuses and small mirrors",
     paragraphs: [
-      "Shubh and Labh are placed at the two ends of this bandhanwar, with pink lotuses, mirror work and pearl tassels between them. Homes hang it at the front door. Shops and offices put it up for Diwali puja and the new account books.",
-      "It measures 40 × 4 inches on a jute base. Hold a tape across your doorway to check that both ends will show clear of the frame. Dust the mirrors with a soft dry cloth and pack it flat when you take it down.",
+      "Four round motifs, half pink lotus and half gold, sit between शुभ and लाभ. Tiny mirrors fill the jute behind them.",
+      "Go by the photographs of the toran on the table, not the one on the door. The real piece has tassels at its two ends only. The strip is 40 inches long and 4 inches wide.",
     ],
-    goodFor: ["Diwali at home or in a shop", "Griha pravesh and new offices", "A main door that needs colour"],
   },
 
   // Pooja pieces
   "aipan-art-steel-pooja-thali": {
-    title: "An 8-inch Aipan pooja thali",
+    title: "A thali you can actually use",
     paragraphs: [
-      "This steel puja thali is decorated by hand with red and white Aipan. At 8 inches it holds a small diya, roli, chawal and a few flowers, enough for the daily aarti or a tika.",
-      "Because the base is heavy steel, it is meant for regular use, not only for display. Keep the painted face for pooja items, and put prasad in a small bowl. Add a roli-chawal pack if you are making up a Rakhi or Bhai Dooj thali.",
+      "The idea was to make something useful and not only good to look at. So the Aipan went on an ordinary heavy steel thali, 8 inches wide, with Ganesha in yellow at the centre and pointed white rays running out to the rim.",
+      "It is a good size for a diya, roli, chawal and a few flowers. Sneha also had Kanya Pujan in mind, as a gift for the little girls who come home during Navratri. Keep food off the painted side and put the prasad in a katori.",
     ],
-    goodFor: ["Daily aarti and festive pujas", "Navratri Kanya Pujan gifts", "Rakhi and Bhai Dooj tika"],
   },
   "karwa-chauth-pooja-set": {
-    title: "Thali, lota, channi and diya in one set",
+    title: "So you don’t have to hunt for each thing",
     paragraphs: [
-      "This Karwa Chauth thali set has the four things you need in your hands when the moon rises: the thali, the lota for water, the channi (or chalni) to look through, and a diya. Karva Chauth samagri, a karwa and sweets are not part of the listing, so keep those ready separately.",
-      "Each set is prepared after you order and takes about 3–4 days, so allow at least a week, plus courier time.",
+      "Thali, lota, channi and diya, painted to match. That was the reason for making it: one set, without going from shop to shop. The photographs show three finishes. One has red beads hanging from the thali, one has white, and one is plain with a yellow border.",
+      "Tell Sneha which finish you like. The diya is part of the set even though it isn’t in the pictures. The karwa, sweets and other samagri are not included. Each set is made after you order, so keep a week in hand, plus courier time.",
     ],
-    goodFor: ["A first Karwa Chauth after the wedding", "A gift for a wife, sister or bahu", "Anyone who wants the basics together"],
   },
   "roli-chawal": {
-    title: "Roli and akshat for tilak",
+    title: "Two tiny bottles, red and white",
     paragraphs: [
-      "Roli chawal, also called roli akshat, is what you need for a tilak: red roli for the forehead and rice to press over it. Each pair is two small bottles, one of roli and one of chawal, that sit easily on a pooja thali or in a Rakhi gift box.",
-      "The minimum order is two pairs. If you are sending a rakhi to your brother, add it to our handmade MDF rakhi. For a kirtan, shagun or hamper order, tell Sneha how many pairs you need.",
+      "One bottle has roli, the other has rice, and both fit in the palm of a hand. Little bottles like these go into our Rakhi hampers too.",
+      "You need at least two pairs to order. If you are posting a rakhi to your brother, put a pair in with it and he has what he needs for the tika.",
     ],
-    goodFor: ["Raksha Bandhan and Bhai Dooj", "Pooja thalis and shagun", "Festive and return-gift hampers"],
   },
   "ram-lalla-dashboard-idol": {
-    title: "A Ram Lalla murti for the car or desk",
+    title: "Black, with a gold bow",
     paragraphs: [
-      "This resin Ram Lalla idol is light enough for a car dashboard and detailed enough for a home temple. It is a small Ram Lalla murti to bring home after a trip to Ayodhya, or to give someone who has been.",
-      "On a dashboard, set it low, where it doesn’t block your view of the road, and fix it firmly before you drive. Ask Sneha for the exact dimensions and how it is best secured in a car.",
+      "Ram Lalla stands inside a carved arch, all in black, with the bow, arrow and tilak picked out in gold. जय श्री राम is written along the base. If you look at the photographs of our other products, you will spot one standing on the shelf behind them.",
+      "It is resin, so it is light. In a car, fix it down firmly and keep it low enough that you can see the road. The listing doesn’t give the height, so ask for it if your space is tight.",
     ],
-    goodFor: ["A car dashboard or office desk", "New car and housewarming gifts", "Ram Navami and Diwali"],
   },
   "silver-ram-darbar-frame-tulsii-combo-pack": {
-    title: "Ram Darbar and Tulsi as a gift pair",
+    title: "Two small things that go together",
     paragraphs: [
-      "You get two pieces here: a silver-finish Ram Darbar frame and a decorative Tulsi. Both are compact, so they can share an office desk, a mandir shelf or a car dashboard.",
-      "The pair saves you putting a gift together yourself, for a griha pravesh, an anniversary or relatives at Diwali. If shelf space is tight, ask Sneha for the size of each piece first. For return gifts, send her the quantity and your date.",
+      "The Ram Darbar is a raised, silver-coloured panel inside a clear frame. The Tulsi is smaller than you may expect: the whole plant, with its green leaves and a Swastik on the pot, sits across four fingers.",
+      "‘Silver’ here is the colour and finish. Both are light enough for a desk or the front of a car, and they are packed together.",
     ],
-    goodFor: ["Housewarming and Diwali gifts", "Office desks and car dashboards", "Return gifts at a family puja"],
   },
   "3-layer-lotus-brass-diya": {
-    title: "A lotus-shaped brass diya",
+    title: "Pink or yellow petals, brass in the middle",
     paragraphs: [
-      "The petals of this lotus diya open in three layers around a brass lamp. Keep it in the mandir for the evening aarti, or put it in the middle of a rangoli on Diwali night.",
-      "Ask Sneha for the size if you need it to fit a particular thali or shelf. Let the lamp cool before you clean it, then wipe it with a soft dry cloth.",
+      "The petals open in three layers and are coloured, one pink and one yellow in our photograph. The bowl that holds the ghee or oil is brass.",
+      "Say which colour you want, and ask if both are in stock. Let it cool fully before you wipe it, and use a soft dry cloth so the colour stays.",
     ],
-    goodFor: ["Daily pooja and evening aarti", "Diwali decoration", "Housewarming and wedding return gifts"],
   },
   "shree-ram-aipan-tea-light-holder-ram-mandir-inspired-decor": {
-    title: "A tealight holder that throws a shadow",
+    title: "Wait until it gets dark",
     paragraphs: [
-      "Light a tealight inside the holder and the outline of the temple, with the words Shree Ram, falls on the wall. The shadow is clearest in a dim room with a plain, light-coloured wall close behind.",
-      "The holder is 5 inches, with Aipan on its base. Ask Sneha whether a tea light candle is included. Set it on a flat surface away from curtains, and don’t leave the flame unattended.",
+      "Unlit, it is a small orange temple in a red ring, with जय श्री राम cut into it and Aipan on the base. Then you light the tealight, and the whole temple appears on the wall behind, much bigger. All three of our photographs were taken in the dark for that reason.",
+      "Put it a little in front of a plain, light wall. The holder is 5 inches. Ask whether a tealight comes with it, and don’t leave the flame alone in a room.",
     ],
-    goodFor: ["Diwali and Ram Navami evenings", "The home mandir or a console table", "Gifts for Shree Ram devotees"],
+  },
+  "hanuman-chalisa-chanting-box-with-10-devotional-bhajans": {
+    title: "It opens like a little box",
+    paragraphs: [
+      "Under the lid there is gold lettering that begins जय श्री राम, with a cord and a bead lying across it. Below, श्री राम जय राम जय जय राम glows orange when the light is on.",
+      "The switch, the three buttons and the charging point are all at the back. It plays the Hanuman Chalisa and ten bhajans, and it charges with a Type-C cable.",
+    ],
+  },
+  "mantra-chant-counter": {
+    title: "For counting jaap without a mala",
+    paragraphs: [
+      "It goes on the finger with an adjustable strap. There is one big button to count, a small one to reset, and a screen that shows the number. That is all it does.",
+      "It comes in white, pink, red and black, and the smallest order is ten. That makes sense for a satsang group or a kirtan at home. If you mind which colours you get, tell Sneha before she packs them.",
+    ],
+  },
+  "set-of-2-om-mandir-bells": {
+    title: "An Om for a handle",
+    paragraphs: [
+      "The Om at the top is what you hold. Below it is a small gold-coloured bell with a silver band. At 2 inches it is a small bell, for a home mandir.",
+      "They are sold in pairs only. For return gifts, tell Sneha how many pairs and by when.",
+    ],
+  },
+  "srinath-ji-potli-bags": {
+    title: "Shrinathji and four cows",
+    paragraphs: [
+      "The potli closes with a drawstring at the top and opens out round below. Shrinathji is in the middle with two cows on either side, a flower border and a pointed gold edge. We have photographed it in yellow, peach, mint green, bright pink and red.",
+      "It holds prasad, dry fruit or a small gift. The price is for the bag, and the measurements aren’t listed, so ask for them if you have something particular to put inside.",
+    ],
   },
 
   // Keychains
   "handmade-pahadi-keychain-pahadi-chhora": {
-    title: "A Pahadi boy keychain, painted by hand",
+    title: "The one who is winking",
     paragraphs: [
-      "Chhora is what a boy is called in the pahad, and this hand-painted Pahadi keychain is for the one who left for college or a job and still talks about home. It is 2.5 inches on a 3 mm MDF base, so it is light on a bike or car key.",
-      "The colour of the outfit can vary from piece to piece. Give it to a bhula or a dajyu, or pair it with one of our Pahadi girl keychains for a couple. Wipe it with a dry cloth and keep it out of water.",
+      "Red topi, blue waistcoat, one eye closed. His name is painted under him: Pahadi Chhora, a boy from the hills.",
+      "He is painted by hand on a 2.5-inch piece of MDF, so no two are exactly alike and the colour of his clothes can change. He is a good one to send to a brother who has gone to the city for work. A dry cloth is enough to clean him.",
     ],
-    goodFor: ["Bike, car and house keys", "Gifts for a brother or hostel friend", "Souvenirs from Uttarakhand"],
   },
   "pahadi-ladka-keychain": {
-    title: "A Pahadi keychain for him",
+    title: "Hands folded, topi on",
     paragraphs: [
-      "Pahadi ladka means a boy from the hills. This MDF keychain has a smooth finish and a traditional theme, and it is an easy pick when you want a small Uttarakhand gift for a brother, a friend or a colleague.",
-      "We have two boy designs. Compare this one with the hand-painted Pahadi Chhora and choose the face you like better. For an event or a group trip, ask Sneha about quantities.",
+      "This boy is saying namaste. He has a red topi, a blue waistcoat over yellow sleeves and a very small smile, and he is the quieter of our two boys. The other one, Pahadi Chhora, winks.",
+      "There is a girl with folded hands as well, so the two make a pair.",
     ],
-    goodFor: ["Keys, bags and backpacks", "Rakhi and birthday gifts for boys", "A keepsake from a trip to Kumaon"],
   },
   "pahadi-girl-keychain": {
-    title: "A Pahadi girl keychain for keys or bags",
+    title: "Red scarf, black top, orange skirt",
     paragraphs: [
-      "She wears traditional Uttarakhand dress and has a high-gloss finish that shows up well on a dark bag. Use her as a keyring for the house keys, or hang her from a backpack zip as a bag charm.",
-      "Colours can change a little with stock, so ask Sneha for a photo of the pieces she has now. It is a good small gift for a bhuli or didi who has moved away, and bulk orders are accepted for return gifts.",
+      "She stands with her arms at her sides, with a red scarf over her hair, silver-coloured malas and a white band at the waist. You can hang her on a bag zip as easily as on keys.",
+      "Colours change a little from batch to batch. If you want the exact one in the photograph, ask before you order.",
     ],
-    goodFor: ["House keys, handbags and backpacks", "Gifts for a sister or best friend", "Uttarakhand souvenirs and return gifts"],
   },
   "pahadi-girl-mdf-keychain": {
-    title: "The other Pahadi girl, in bright gloss",
+    title: "The one with the big nath",
     paragraphs: [
-      "This is our second Pahadi ladki keychain, in the same MDF but with a different drawing and bright colours. If you are buying for two sisters or two friends, taking one of each design saves an argument.",
-      "The gloss finish wipes clean with a dry cloth. For a school event, a Pahadi get-together or wedding favours, tell Sneha the quantity and whether you want one design or a mix.",
+      "Sneha’s name for this one is Laati. She has a big orange nath, a printed scarf tied at the side and her hands folded in front.",
+      "We have another Pahadi girl, who stands straight in an orange skirt, so check the photographs before ordering. If you want both for two sisters, or a mix for an event, just write how many of each.",
     ],
-    goodFor: ["Keys, handbags and school bags", "Matching gifts for friends", "Bulk return gifts with a Pahadi theme"],
   },
   "meri-pahadan-keychain-pahadi-keychain": {
-    title: "A gift for your pahadan",
+    title: "First made for our own people",
     paragraphs: [
-      "A pahadan is a woman of the hills, and Meri Pahadan means ‘my girl from the hills’. It is a sweet thing to put on the keys of a wife, girlfriend, sister, bhabhi or best friend from Uttarakhand.",
-      "The keychain is 2.5 inches, on 3 mm MDF with an acrylic and gloss varnish finish. Tuck it into a birthday card or a hamper. If you want something changed on it, ask Sneha before ordering.",
+      "Meri Pahadan was something we first customised for our loved ones, and then kept making. She has an orange scarf, a long plait and a yellow nameplate below that says Meri Pahadan, ‘my girl from the hills’.",
+      "It is 2.5 inches with a gloss finish. It could be for your wife or your sister, or a friend from the hills.",
     ],
-    goodFor: ["Birthdays and anniversaries", "A Pahadi wife, sister or best friend", "Small surprises and return gifts"],
   },
   "pahadi-couple-keychain": {
-    title: "A Pahadi jodi for your keys",
+    title: "He waves, she smiles",
     paragraphs: [
-      "This keychain shows a Kumaoni couple in traditional style, a pahadi and his pahadan. It is 2.5 inches, on MDF with a glossy varnish, and light enough for everyday keys.",
-      "Take two if you want one for each set of keys. For a wedding in the family it makes a return gift that guests will use. If you would like the words I love Uttarakhand on it, look at our other couple keychain.",
+      "She is in a red-dotted orange scarf and he is in a topi with one arm out, waving. When Kanishak’s parcel arrived in August 2026, the message to us was “Best quality and finishing”.",
+      "The boy in Kanishak’s photo has a yellow kurta and orange waistcoat; in our pictures his kurta is blue and the waistcoat yellow. Colours do change from batch to batch. Each one is 2.5 inches and comes in a clear sleeve. For the version with words, see the I love Uttarakhand couple.",
     ],
-    goodFor: ["Newly married Pahadi couples", "Wedding and anniversary return gifts", "A souvenir for two"],
   },
   "i-uttarakhand-couple-keychain": {
-    title: "The ‘I love Uttarakhand’ keychain",
+    title: "A couple standing on a blue cloud",
     paragraphs: [
-      "This is the I love Uttarakhand keychain with a Pahadi couple above the words. Each piece is hand-painted on MDF and finished in gloss, so small brush differences between two pieces are normal.",
-      "It suits a traveller who wants to remember a trip, or someone from the hills who misses home. Customisation is possible from 20 pieces, which works for a college group, a trek or a wedding party.",
+      "The cloud says I Love Uttarakhand. She has a yellow top and an orange scarf; he is in dark blue, waving at somebody. Each piece is painted by hand and then glossed, so you may notice a slightly different smile on yours.",
+      "If you want something changed, the smallest order for that is 20 pieces, which works out for a college batch or a trek group.",
     ],
-    goodFor: ["Travel souvenirs from Uttarakhand", "Couples, friends and family", "Group orders of 20 or more, customised"],
   },
   "lord-hanuman-keychain": {
-    title: "A Hanuman ji keychain for every day",
+    title: "Hanuman ji in orange, black and red",
     paragraphs: [
-      "Hanuman ji, Bajrangbali or Balaji: whichever name you use at home, this MDF keychain keeps him with your keys. It also hangs neatly from a school or office bag.",
-      "It is a small gift for someone with a new bike, a first car or an exam ahead. Bulk orders get a special price that depends on quantity, so tell Sneha how many you need and when.",
+      "It is a square piece with Hanuman ji’s face in bold orange on black and red, with a white tilak on his forehead.",
+      "Sneha made it with gifting in mind: something small that a person will use every day. For a large number the price comes down, so give her the count first.",
     ],
-    goodFor: ["Bike, car and house keys", "Hanuman Jayanti and bhandara gifts", "New vehicle and birthday gifts"],
   },
   "guardian-bell-keychain": {
-    title: "A bell and evil eye charm for bike keys",
+    title: "A bell for the bike, a nazar for the rest",
     paragraphs: [
-      "This guardian bell keychain comes with a blue evil eye, or nazar, charm and a metal key ring. It suits a bike or car key, and it looks just as good on a handbag.",
-      "It comes in Antique Gold and Antique Copper. Compare the photographs, because an antique finish is darker than plain gold or copper, and tell Sneha your choice when you order. The bell can tap against the tank or steering column, so hang it on a bag instead if that would bother you.",
+      "The bell is patterned metal, with a blue evil eye beside it on the same ring. The first photograph is Antique Gold, which has a greenish look, and the second is Antique Copper, which is a darker brown. Go by the pictures and not the names.",
+      "Tell Sneha which finish you want. If a bell knocking against the bike would bother you, put it on a bag.",
     ],
-    goodFor: ["Bike, car and scooter keys", "A good luck gift for a rider", "Handbags and backpacks"],
   },
 
   // Magnets
   "gloss-fridge-magnet": {
-    title: "Om Parvat, Adi Kailash and Chholiya magnets",
+    title: "Three from our side of Uttarakhand",
     paragraphs: [
-      "These Uttarakhand fridge magnets show places and traditions from the Pithoragarh side of Kumaon, including Om Parvat, Adi Kailash and Chholiya (also spelt Choliya) dancers. Each is 3 inches, printed in high gloss on MDF with a 30 mm magnet behind.",
-      "The magnet also holds on a steel almirah, a filing cabinet or a magnetic board. Tell Sneha the design by name when you order. If you have done the Adi Kailash yatra, one of each design makes an easy gift for the people you travelled with.",
+      "Om Parvat and Adi Kailash are both in Pithoragarh district, where KumaonRang is from, and the Chholiya drummer, drum and stick in the air, belongs to Kumaoni weddings. The two mountains are round magnets. The drummer’s has a shaped edge.",
+      "Each is 3 inches with a 30 mm magnet, and holds on a steel almirah as well as a fridge. Order by name. After an Adi Kailash yatra, one makes a small gift for someone at home.",
     ],
-    goodFor: ["Adi Kailash and Om Parvat travellers", "Uttarakhand souvenirs for friends", "Fridges, almirahs and magnetic boards"],
   },
   "i-uttarakhand-fridge-magnet": {
-    title: "An ‘I love Uttarakhand’ fridge magnet",
+    title: "The same couple, for the fridge",
     paragraphs: [
-      "A Pahadi couple stands above the words I love Uttarakhand on this MDF magnet. It is a cheerful souvenir for the fridge in a city flat, or for a friend who keeps saying they will visit the mountains.",
-      "It goes well with the I love Uttarakhand couple keychain if you want a small gift set. Delivery is available across India. Ask Sneha for the size if you are matching it with other magnets.",
+      "You may recognise them from our keychain: the two of them on a blue cloud that says I Love Uttarakhand, his hand in the air. This one goes on the fridge or a steel almirah.",
+      "The listing doesn’t give a size. Ask if you need one, or take the keychain as well and give the two together.",
     ],
-    goodFor: ["Souvenirs of a trip to the hills", "Pahadi friends living in the city", "Small gifts and bulk orders"],
   },
   "pahadi-happy-couple-fridge-magnet": {
-    title: "A Pahadi couple for the fridge",
+    title: "We owe you a photograph of this one",
     paragraphs: [
-      "A pahadi and pahadan pair as a handmade fridge magnet, on MDF with a glossy face and a strong magnet at the back. It is a light-hearted gift for a couple setting up their first kitchen.",
-      "Ask Sneha for a current photo and the size before you order. She can also show you the Pahadi couple keychain if you would like the two together.",
+      "There is no picture on this page yet, and we would rather say so than let you guess. It is a Pahadi couple on MDF with a glossy finish and a magnet at the back.",
+      "Message Sneha and she can send a photo and the size of the one she has. If you would like to see something first, the I love Uttarakhand magnet has a couple on it too.",
     ],
-    goodFor: ["Wedding and anniversary gifts", "A new kitchen or first home", "An Uttarakhand souvenir for a couple"],
+  },
+  "personalized-arcylic-fridge-magnet-with-stand": {
+    title: "Your photo on the desk, or on the fridge",
+    paragraphs: [
+      "The picture sits between clear acrylic, held at the four corners, and the stand is a simple clear cross at the back. The sample in the photograph is a painting and not a photo, so drawings work too.",
+      "It is 3 × 4 inches, the same shape as an ordinary phone photo. A screenshot or a full-screen picture is longer, so the top or bottom will be cut. Sneha will confirm the crop with you before you order.",
+    ],
+  },
+  "personalized-arcylic-fridge-magnet-without-stand": {
+    title: "Crazy Friends, Roomies, Family, Batch 2021–2025",
+    paragraphs: [
+      "Those are headings from the magnets in our photographs. You can have your picture alone or with a line like that above it, upright or sideways.",
+      "Each is 3 × 4 inches and holds to the fridge by magnet. Before you send a group photo, zoom in and check the faces at the edges, because they are the first to go when it is cropped.",
+    ],
+  },
+
+  // Photo frames
+  "customised-a4-photo-frame": {
+    title: "One photo, or a whole collage",
+    paragraphs: [
+      "The frame we photographed has a collage in it: several small pictures behind and one large cut-out in front. If you want something like that, send all the photos together on WhatsApp and say which one should be the big one.",
+      "It is A4, and the frame comes in black, white, light brown or dark brown. The best print comes from the original file, sent as a document so that WhatsApp doesn’t shrink it.",
+    ],
+  },
+  "customized-black-photo-frame": {
+    title: "Four inches, for one good picture",
+    paragraphs: [
+      "Ours has a trekker in the snow with a line of text above. It is a sample, and yours will have your own photo.",
+      "The picture is square, so choose one with some space around the person. It is a small frame for a table. For a wall or a group photo, take the A4.",
+    ],
+  },
+
+  // Weddings
+  "barati-badge": {
+    title: "A baraati in a Kumaoni topi and dark glasses",
+    paragraphs: [
+      "बाराती is written across the top, and below it is a boy in a patterned Kumaoni topi, a blue waistcoat and sunglasses. The idea was to give the baraat a little Pahadi swag.",
+      "You get five badges, each 48 mm across with a pin at the back. There is a matching one for the women in the baraat. Count your baraatis and order in fives.",
+    ],
+  },
+  "barati-badge-female-design": {
+    title: "For the women in the baraat",
+    paragraphs: [
+      "Same maroon, same बाराती, but this one is a woman in a red-bordered orange dupatta, maang tika and sunglasses. A set has five.",
+      "It has a safety pin at the back. On a silk saree, pin it at the shoulder pleats, where the cloth is folded and thicker.",
+    ],
+  },
+  "bride-squad-badge-brooch": {
+    title: "Pink, white and a small crown",
+    paragraphs: [
+      "The bride is on the left with her bouquet, Bride Squad is in pink and black beside her, and there is a crown on top. Unlike our बाराती badges, the background is white, so it shows up on dark clothes.",
+      "Each badge is packed in its own clear sleeve, which makes it easy to drop one into every girl’s mehendi bag. Five in a set, 48 mm, pin at the back.",
+    ],
+  },
+  "dulhe-ke-jijaji-weeding-badge": {
+    title: "How can we forget jijaji?",
+    paragraphs: [
+      "That was how this badge started. Every wedding has its teasing, and jijaji deserves a little spotlight too. So he gets a title, दूल्हे के जीजाजी, along with a topi and dark glasses.",
+      "It is sold singly, so you can buy just the one. The second photograph shows it beside the दूल्हे की बहन badge, and the two together are the obvious pair to give a couple.",
+    ],
+  },
+  "dulhe-ki-bhn-weeding-badge": {
+    title: "For the groom’s sister",
+    paragraphs: [
+      "She isn’t just attending the wedding, as Sneha puts it. The badge says दूल्हे की बहन in white on maroon, over a girl with an orange dupatta, a nath and sunglasses.",
+      "One badge, sold on its own. If the groom has more than one sister, order one for each.",
+    ],
+  },
+  "dulhe-ki-cute-bhanji-wedding-badge": {
+    title: "The smallest baraati gets one too",
+    paragraphs: [
+      "दूल्हे की क्यूट भांजी, it says, with a grinning girl in two plaits, a maang tika and sunglasses. In the photographs it nearly covers a palm, so on a small child it will look big.",
+      "Let an adult pin it on. If you want a different title, for a bhanja or a chachi, that is made to order and costs a little more. Ask Sneha.",
+    ],
+  },
+  "wedding-brooch-collection": {
+    title: "A moustache for the baraat, pearls for the ladkiwale",
+    paragraphs: [
+      "The बाराती brooch is a red safa with a black moustache swinging below it on two chains. The Ladkiwale one is a magenta oval edged with stones, with two strings of pearl beads.",
+      "They are cut from MDF and light on the clothes. The smallest order is two. When you message Sneha, give her two numbers, one for each side of the wedding.",
+    ],
+  },
+  "customised-chocolate-cover-for-gifting-set-of-25": {
+    title: "KitKat inside, the two of you outside",
+    paragraphs: [
+      "The sample has a pale pink wrapper with dark flowers in the corners, a thank-you line and the couple’s picture. Yours can have your own names, photo and message.",
+      "The chocolate is included. Sets are 25, 50, 100 or 200. Have the photo and the exact spelling of both names ready, and order 15 to 20 days before the wedding. In the hot months, ask how they will travel.",
+    ],
+  },
+  "dry-fruit-potli-set-of-25": {
+    title: "Net outside, gold inside, tied with jute string",
+    paragraphs: [
+      "The dry fruit is wrapped in gold foil, gathered in white net and tied with a thin jute string, and a small card with the couple’s names hangs from it.",
+      "Sets are 25, 50, 100 or 200. Ask which dry fruits go in and how much is in each, because the listing doesn’t say. Order 15 to 20 days ahead so the cards can be printed and every potli tied.",
+    ],
+  },
+  "sauf-cones-set-of-25": {
+    title: "Three layers in a clear cone",
+    paragraphs: [
+      "Colourful saunf at the tip, white mishri in the middle, green saunf on top, and a gold ribbon to close it. Laid out in a circle they look like a chakri, which is how we photographed them.",
+      "The last picture shows cones with name stickers. If you want those, send the names when you order. Sets are 25, 50, 100 or 200, and 15 to 20 days’ notice is needed before a wedding.",
+    ],
+  },
+
+  // Hampers and gifts
+  "blush-bloom-gift-box": {
+    title: "What you see when the lid opens",
+    paragraphs: [
+      "A white teddy looks out from the corner. Beside it are a pendant on a card, jhumka-style earrings, a blue flower clutcher, a bracelet in its own case, a lipstick, a perfume, a Dairy Milk, and a dozen bangles with a dark teal scrunchie on top.",
+      "It is the fullest of our boxes, and it can be customised. If she wears more silver than gold, or never wears lipstick, tell Sneha. Your message goes on the card, so write it yourself.",
+    ],
+  },
+  "curated-hamper": {
+    title: "Start small and change what you like",
+    paragraphs: [
+      "The same white box, with different things inside: a lilac one, a pink one, a sea-green one and a black one. Each has a pendant, earrings, a bracelet in a clear case, a flower clutcher and a satin scrunchie, with a string of lights around the lid.",
+      "This is the one to pick if you want to choose the contents. Tell Sneha your budget and her favourite colour and go from there. The price moves with what you add or remove, and Sneha will confirm the total before you order.",
+    ],
+  },
+  "elegant-glow-gift-box": {
+    title: "A checked fabric-look box that she can keep",
+    paragraphs: [
+      "The box is the difference here. It is a checked one with a lift-up lid, and she can keep her bangles in it afterwards. Inside are two scrunchies, two flower clutchers, a pendant, earrings, a bracelet, a lipstick, a Crispello and a stack of coloured bangles.",
+      "Earrings and colours differ from box to box. The finger counter in the first photograph isn’t on the list. If there is a colour she never wears, say so, and send her bangle size along with the order.",
+    ],
+  },
+  "grace-gift-bag": {
+    title: "No wrapping needed",
+    paragraphs: [
+      "The bag is clear with a black edge and a big maroon bow, so everything can be seen from outside: the bangles on one side, the pendant and jhumkas in front, and the bracelet in its case behind.",
+      "It also has two scrunchies, a lipstick and a string of lights. Before ordering, find out her bangle size. If you can’t ask her, measure one she already wears.",
+    ],
+  },
+  "the-happiness-box": {
+    title: "The teddy is a keychain",
+    paragraphs: [
+      "The small white bear with a brown ribbon is a keychain, so it can go on her bag. With it in the box are a pendant, a pair of earrings, a flower clutcher and a satin scrunchie, sitting on yellow paper shreds with lights.",
+      "There are no bangles or lipstick in this one, so you don’t need to know a size or a shade. That makes it the simplest box to send to a friend.",
+    ],
+  },
+  "pichwai-jar-gift-combo": {
+    title: "A white cow on red",
+    paragraphs: [
+      "Two red jars, each with a white cow in the Pichwai style, a white rim and a lid with a clear, crystal-like knob. They come in a see-through bag with a handle.",
+      "Only this design is available. The listing doesn’t say whether they are meant for food, so check that before you fill them with mishri or elaichi.",
+    ],
+  },
+  "premium-ittar": {
+    title: "Four boxes, four colours",
+    paragraphs: [
+      "Ante Hayati is in the orange box, Shanaya in blue, Magnetic in gold and Maruf Pink in pink. The boxes say roll-on, so there is no spray.",
+      "Each bottle is 5 ml and has no alcohol. A smell is hard to describe on a page, so tell Sneha what the person usually wears and ask which one is closest. The price is for one bottle.",
+    ],
+  },
+  "rakhii-hamper": {
+    title: "For a brother who is far away",
+    paragraphs: [
+      "If you can’t be there, send Sneha your message, and it goes into the box as a note and straight to your brother’s address. The box has a couple rakhi, ittar, a scented candle, roli, chawal and a string of lights.",
+      "The rakhi and the candle change from box to box, so ask for a picture of what is available this year. Order early. Couriers get slow in the week before Raksha Bandhan.",
+    ],
+  },
+  "heart-harmony-couple-mug-hamper": {
+    title: "Even the handle is a heart",
+    paragraphs: [
+      "The two pink mugs are heart-shaped when you look in from the top, and so is the handle. The third photograph shows them as they arrive, lying in shredded paper in a box with a string of lights.",
+      "They are ceramic, so wash them by hand. Capacity and microwave use aren’t in the listing, so ask if either matters to you.",
+    ],
   },
 
   // Personalised, wearable and festive
   "customised-aipan-nameplate": {
-    title: "Ordering a name plate for your home",
+    title: "Your name, seven bells and a Pahadi couple",
     paragraphs: [
-      "This Aipan name plate is made for the wall beside your front door. It is 10 × 11 inches on 4 mm MDF, with mirror work, small bells and a Pahadi couple cutout. Your name is the only part that changes.",
-      "Type the name on WhatsApp exactly as it should appear, ask Sneha which script she can paint it in, Hindi or English, and read it back before she starts. A surname, or a surname with ‘Niwas’, reads better from a distance than a long list of names. MDF doesn’t like rain, so choose a covered spot.",
+      "The name is painted in white on red. Around it are a line of six-sided mirrors and an Aipan border in yellow and white, and seven small bells hang below. A Pahadi couple stands at the side, and he has one hand out as if he is calling you in.",
+      "Only the name changes. Type it exactly as you want it painted, and ask if you want English letters, because the one shown is in Hindi. Put the plate where rain can’t reach. One nameplate customer wrote to us, “Way better then expected”.",
     ],
-    goodFor: ["A covered home entrance or flat door", "Housewarming and wedding gifts", "Pahadi families settled in the city"],
   },
   "handmade-aipan-canvas-bag": {
-    title: "An Aipan tote bag for daily use",
+    title: "Red circle, off-white cloth, rope handles",
     paragraphs: [
-      "This canvas tote carries a red and white Aipan design on a 10 × 11 inch bag. It suits small daily things such as a purse, a diary and light shopping. Check the size against anything larger you carry.",
-      "Several designs are available, so send Sneha a screenshot of the one you like. Wash it in normal or lukewarm water, and don’t scrub the artwork with a hard brush.",
+      "Every bag in the photographs has a different design in the circle: leaves, loops, a star, fine rings. The border changes too. Send a screenshot of the one you want, because ‘the red one’ is all of them.",
+      "It is 10 × 11 inches, enough for a purse, a bottle and some vegetables. Most laptops won’t go in. Wash it in cool or lukewarm water and don’t brush the design.",
     ],
-    goodFor: ["College, office and the market", "Return gifts guests will use again", "Friends who like handmade Kumaoni art"],
   },
   "traditional-pahadi-topi": {
-    title: "Wearing a Kumaoni topi",
+    title: "Black topi, Aipan band, one bright strip",
     paragraphs: [
-      "You may know it as a Pahadi topi, a Kumaoni topi, an Uttarakhandi cap or, in Hindi, पहाड़ी टोपी. Ours is cotton with a red and white Aipan band, in a universal fit for men, and designs change with availability.",
-      "It goes with a kurta pajama and waistcoat at a wedding, and just as well with a plain jacket at a mela. If a baraat, dance group or school team needs matching topis, send the number and date early so Sneha can check one design is available for everyone.",
+      "The cap is black cotton. A red and white Aipan band goes around it, and a bright checked strip crosses it at an angle with a small gold emblem. The band is different on each one we photographed: triangles, fans, leaves, arches.",
+      "It is one size, meant for men. If you need the same band on ten heads for a baraat, ask first, because designs run out.",
     ],
-    goodFor: ["Weddings, baraats and festivals", "Cultural programmes and photo shoots", "A souvenir from Uttarakhand for men"],
   },
   "handmade-rakhi": {
-    title: "A light MDF rakhi for your brother",
+    title: "दाज्यू, भैजी, ददा, भैया or just ब्रो",
     paragraphs: [
-      "This handmade rakhi is cut from MDF, so it is light on the wrist and flat enough to post. Pick a design from the photographs, then check with Sneha which ones are in stock.",
-      "Sending it to a bhai or bhaiya in another city? Order well ahead of Raksha Bandhan to leave time for the courier, and add a roli-chawal pack so he has everything for the tilak. Shops and offices can order in bulk.",
+      "Our rakhis say what you actually call him. दाज्यू is the Kumaoni word for elder brother, and भैजी is the Garhwali one. There are also ददा, भैया, भाई, BHAI in English letters, and ब्रो.",
+      "The word sits on a small MDF piece, mostly red and white, with pearl beads on both sides. Tell Sneha the word when you order. It is light and flat, so it goes easily into an envelope. Add a pair of roli-chawal bottles if you are posting it.",
     ],
-    goodFor: ["Raksha Bandhan by post", "Brothers, cousins and nephews", "Bulk orders for shops and offices"],
-  },
-  "rakhii-hamper": {
-    title: "A rakhi hamper for bhaiya and bhabhi",
-    paragraphs: [
-      "This Rakhi gift hamper is built around a couple rakhi, one for your brother and one for bhabhi. With it come ittar, a scented candle, roli chawal, a cork light and a note with your own words.",
-      "It saves you putting a rakhi combo together from different shops. Send Sneha the message for the note along with the delivery address. The rakhi design can vary a little with what is available, so ask for a photo if you have a favourite.",
-    ],
-    goodFor: ["Married brothers", "Sisters sending Rakhi from another city", "Raksha Bandhan gifts with a note"],
-  },
-  "heart-harmony-couple-mug-hamper": {
-    title: "A couple mug set, packed as a gift",
-    paragraphs: [
-      "Two pink ceramic mugs with a heart-shaped design, packed in a box with a cork light. It is a gift for two people who start the day together, and it needs no extra wrapping.",
-      "Wash the mugs by hand with a soft sponge. Ask Sneha about capacity, and about microwave use, before you order. If it is for an anniversary or wedding, tell her the date so it can leave in time.",
-    ],
-    goodFor: ["Anniversaries and Valentine’s Day", "Wedding and bridal shower gifts", "Couples who love their chai"],
   },
 
   // Candles
   "big-t-light-candle": {
-    title: "A rose tealight in the shape of a flower",
+    title: "A magenta flower with a pink centre",
     paragraphs: [
-      "This is the larger of our flower tea lights, handcrafted in wax with a rose fragrance. A few of them on a tray make an easy table centre for a haldi, a dinner or Diwali.",
-      "Burn it on a flat, heat-safe plate, away from curtains and children, and put it out before you leave the room. Ask Sneha about size and burning time. She can add a customised gift card if you want to give it as a favour.",
+      "The petals are deep magenta and the middle is pale pink, set on a white base.",
+      "It smells of rose. It is the bigger of our two flower tea lights. Burn it on a plate, away from curtains.",
     ],
-    goodFor: ["Diwali and wedding decoration", "Gift hampers and favours", "Anyone who likes rose-scented candles"],
   },
   "tea-light-candle": {
-    title: "A lavender candle in soy wax",
+    title: "A white flower on lavender wax",
     paragraphs: [
-      "A white flower on a purple base, scented with lavender and made by hand in 100% soya wax, also written soy wax. It is small enough for a bedside table or a bathroom shelf.",
-      "Keep the wick short, stand it on a heat-safe plate and never leave it burning alone. For a hamper, it sits well beside our rose tea light and blue flower candle. Check the size with Sneha if you already have a holder.",
+      "Purple soya wax in a small clear cup, with a cream-white flower on top. It is scented with lavender, to match the colour.",
+      "Keep it on something that can take the heat, and put it out before you sleep.",
     ],
-    goodFor: ["A quiet evening at home", "Gift hampers and return gifts", "Diwali and party tables"],
   },
   "handmade-flower-scented-candle": {
-    title: "A blue flower candle to decorate with",
+    title: "From sky blue to almost navy",
     paragraphs: [
-      "This handmade scented candle is shaped like a flower and listed in blue. It suits a coffee table, or a birthday with a blue and white theme.",
-      "Other colours may be possible, so share a picture of what you have in mind. Ask Sneha about the fragrance and size before ordering, and burn it on a heat-safe plate where you can see it.",
+      "These flowers come out in different blues, all with a white centre. They can also come tied in net with a ribbon and our thank-you sticker.",
+      "If you like that packing for a birthday or a function, ask for it. Other colours may be possible. The fragrance isn’t written in the listing, so ask about that too.",
     ],
-    goodFor: ["Home decor and party tables", "Festive hampers", "Custom colours for an event"],
   },
 };

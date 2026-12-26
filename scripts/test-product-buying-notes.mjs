@@ -15,7 +15,7 @@ const notes = Object.entries(loaded.exports.productBuyingNotes);
 test('every buying note is complete and written for one piece', () => {
   const seen = new Map();
   for (const [slug, note] of notes) {
-    assert.ok(note.title && note.paragraphs.length >= 2 && note.goodFor.length >= 3, `${slug} is complete`);
+    assert.ok(note.title && note.paragraphs.length >= 1, `${slug} is complete`);
     for (const text of [note.title, ...note.paragraphs]) {
       assert.ok(!seen.has(text), `${slug} repeats text from ${seen.get(text)}`);
       seen.set(text, slug);
@@ -25,6 +25,18 @@ test('every buying note is complete and written for one piece', () => {
 
 test('buying notes quote no price, which would go stale', () => {
   for (const [slug, note] of notes) assert.doesNotMatch(JSON.stringify(note), /₹|\bRs\b/, slug);
+});
+
+test('buying notes avoid stock praise and lists of search terms', () => {
+  const filler = /perfect for|ideal for|good for|thoughtfully|curated|elevate|timeless|elegan|seamless|cherish|unforgettable|memorable|divine|whether you|touch of|not just|look no further|—/i;
+  for (const [slug, note] of notes) assert.doesNotMatch([note.title, ...note.paragraphs].join(' '), filler, slug);
+});
+
+test('customer words in a note match the approved customer notes', () => {
+  const approved = readFileSync(resolve(root, 'src/data/customer-notes.ts'), 'utf8');
+  for (const [slug, note] of notes) {
+    for (const [, quote] of note.paragraphs.join(' ').matchAll(/“([^”]+)”/g)) assert.ok(approved.includes(quote.replace(/\.$/, '')), `${slug} quotes: ${quote}`);
+  }
 });
 
 test('the product page renders the note on the server', () => {
