@@ -1504,5 +1504,447 @@
       "avifSrc": "/images/responsive/rakhii-hamper-b2b11cfa9ede-600.avif",
       "avifBytes": 25652
     }
+  ],
+  "https://psqdrmdyucsyiuugvitd.supabase.co/storage/v1/object/public/product-images/optimized/v2/meri-pahadan-keychain-pahadi-keychain-f01e3daa-12b7-4a61-850c-f8b19fa60b69-card.webp": [
+    {
+      "src": "/images/responsive/meri-pahadan-keychain-pahadi-keychain-f01e3daa-12b7-4a61-850c-f8b19fa6-efad682d1cb2-256.webp",
+      "width": 256,
+      "height": 341,
+      "bytes": 11924,
+      "avifSrc": "/images/responsive/meri-pahadan-keychain-pahadi-keychain-f01e3daa-12b7-4a61-850c-f8b19fa6-0acac7ae192a-256.avif",
+      "avifBytes": 8738
+    },
+    {
+      "src": "/images/responsive/meri-pahadan-keychain-pahadi-keychain-f01e3daa-12b7-4a61-850c-f8b19fa6-b2977f519377-384.webp",
+      "width": 384,
+      "height": 512,
+      "bytes": 20174,
+      "avifSrc": "/images/responsive/meri-pahadan-keychain-pahadi-keychain-f01e3daa-12b7-4a61-850c-f8b19fa6-d6f682b3ff6c-384.avif",
+      "avifBytes": 13351
+    },
+    {
+      "src": "/images/responsive/meri-pahadan-keychain-pahadi-keychain-f01e3daa-12b7-4a61-850c-f8b19fa6-778b8916407d-600.webp",
+      "width": 600,
+      "height": 800,
+      "bytes": 41260,
+      "avifSrc": "/images/responsive/meri-pahadan-keychain-pahadi-keychain-f01e3daa-12b7-4a61-850c-f8b19fa6-70a99a4427db-600.avif",
+      "avifBytes": 25122
+    }
+  ],
+  "https://psqdrmdyucsyiuugvitd.supabase.co/storage/v1/object/public/product-images/optimized/v2/lord-hanuman-keychain-f343da63-90fd-44ac-adff-db9ca9b2b99f-card.webp": [
+    {
+      "src": "/images/responsive/lord-hanuman-keychain-f343da63-90fd-44ac-adff-db9ca9b2b99f-cardwebp-4880b3f69c61-256.webp",
+      "width": 256,
+      "height": 341,
+      "bytes": 10400,
+      "avifSrc": "/images/responsive/lord-hanuman-keychain-f343da63-90fd-44ac-adff-db9ca9b2b99f-cardwebp-b5c135ddf0c8-256.avif",
+      "avifBytes": 7777
+    },
+    {
+      "src": "/images/responsive/lord-hanuman-keychain-f343da63-90fd-44ac-adff-db9ca9b2b99f-cardwebp-339ee36df5a3-384.webp",
+      "width": 384,
+      "height": 512,
+      "bytes": 17450,
+      "avifSrc": "/images/responsive/lord-hanuman-keychain-f343da63-90fd-44ac-adff-db9ca9b2b99f-cardwebp-cc5524f0426e-384.avif",
+      "avifBytes": 11572
+    },
+    {
+      "src": "/images/responsive/lord-hanuman-keychain-f343da63-90fd-44ac-adff-db9ca9b2b99f-cardwebp-500bbe738660-600.webp",
+      "width": 600,
+      "height": 800,
+      "bytes": 34304,
+      "avifSrc": "/images/responsive/lord-hanuman-keychain-f343da63-90fd-44ac-adff-db9ca9b2b99f-cardwebp-55cb1812b0c3-600.avif",
+      "avifBytes": 21666
+    }
+  ],
+  "https://psqdrmdyucsyiuugvitd.supabase.co/storage/v1/object/public/product-images/optimized/v2/pahadi-keychain-37cd8ccb-4337-486f-a9c7-fb20007fa9b2-card.webp": [
+    {
+      "src": "/images/responsive/pahadi-keychain-37cd8ccb-4337-486f-a9c7-fb20007fa9b2-cardwebp-d577749d4b0c-256.webp",
+      "width": 256,
+      "height": 341,
+      "bytes": 11892,
+      "avifSrc": "/images/responsive/pahadi-keychain-37cd8ccb-4337-486f-a9c7-fb20007fa9b2-cardwebp-354311dc279c-256.avif",
+      "avifBytes": 8880
+    },
+    {
+      "src": "/images/responsive/pahadi-keychain-37cd8ccb-4337-486f-a9c7-fb20007fa9b2-cardwebp-49c12e27fb99-384.webp",
+      "width": 384,
+      "height": 512,
+      "bytes": 20004,
+      "avifSrc": "/images/responsive/pahadi-keychain-37cd8ccb-4337-486f-a9c7-fb20007fa9b2-cardwebp-e55464988948-384.avif",
+      "avifBytes": 13478
+    },
+    {
+      "src": "/images/responsive/pahadi-keychain-37cd8ccb-4337-486f-a9c7-fb20007fa9b2-cardwebp-20be5d491976-600.webp",
+      "width": 600,
+      "height": 800,
+      "bytes": 41272,
+      "avifSrc": "/images/responsive/pahadi-keychain-37cd8ccb-4337-486f-a9c7-fb20007fa9b2-cardwebp-1ced11f7435d-600.avif",
+      "avifBytes": 25896
+    }
+  ],
+  "https://psqdrmdyucsyiuugvitd.supabase.co/storage/v1/object/public/product-images/optimized/v2/handmade-pahadi-keychain-576fdfb7-1e1d-4d3a-8b72-bbe09855143b-card.webp": [
+    {
+      "src": "/images/responsive/handmade-pahadi-keychain-576fdfb7-1e1d-4d3a-8b72-bbe09855143b-cardwebp-deaede39f303-256.webp",
+      "width": 256,
+      "height": 341,
+      "bytes": 11136,
+      "avifSrc": "/images/responsive/handmade-pahadi-keychain-576fdfb7-1e1d-4d3a-8b72-bbe09855143b-cardwebp-3aec9c6c1162-256.avif",
+      "avifBytes": 8176
+    },
+    {
+      "src": "/images/responsive/handmade-pahadi-keychain-576fdfb7-1e1d-4d3a-8b72-bbe09855143b-cardwebp-3546439a41b9-384.webp",
+      "width": 384,
+      "height": 512,
+      "bytes": 19404,
+      "avifSrc": "/images/responsive/handmade-pahadi-keychain-576fdfb7-1e1d-4d3a-8b72-bbe09855143b-cardwebp-13831193b233-384.avif",
+      "avifBytes": 12971
+    },
+    {
+      "src": "/images/responsive/handmade-pahadi-keychain-576fdfb7-1e1d-4d3a-8b72-bbe09855143b-cardwebp-21d35133f680-640.webp",
+      "width": 640,
+      "height": 853,
+      "bytes": 40524,
+      "avifSrc": "/images/responsive/handmade-pahadi-keychain-576fdfb7-1e1d-4d3a-8b72-bbe09855143b-cardwebp-42d2f3fe5fac-640.avif",
+      "avifBytes": 23544
+    }
+  ],
+  "https://psqdrmdyucsyiuugvitd.supabase.co/storage/v1/object/public/product-images/optimized/v2/maa-durga-aipan-frame-6d665fc1-188d-4516-b6c4-08904bd3a73e-card.webp": [
+    {
+      "src": "/images/responsive/maa-durga-aipan-frame-6d665fc1-188d-4516-b6c4-08904bd3a73e-cardwebp-ca6780c724da-256.webp",
+      "width": 256,
+      "height": 341,
+      "bytes": 21800,
+      "avifSrc": "/images/responsive/maa-durga-aipan-frame-6d665fc1-188d-4516-b6c4-08904bd3a73e-cardwebp-1bd76d377c27-256.avif",
+      "avifBytes": 16702
+    },
+    {
+      "src": "/images/responsive/maa-durga-aipan-frame-6d665fc1-188d-4516-b6c4-08904bd3a73e-cardwebp-92f6c1db1793-384.webp",
+      "width": 384,
+      "height": 512,
+      "bytes": 49322,
+      "avifSrc": "/images/responsive/maa-durga-aipan-frame-6d665fc1-188d-4516-b6c4-08904bd3a73e-cardwebp-6a2ececa2175-384.avif",
+      "avifBytes": 36657
+    },
+    {
+      "src": "/images/responsive/maa-durga-aipan-frame-6d665fc1-188d-4516-b6c4-08904bd3a73e-cardwebp-6597fd8d5ad4-612.webp",
+      "width": 612,
+      "height": 816,
+      "bytes": 150798,
+      "avifSrc": "/images/responsive/maa-durga-aipan-frame-6d665fc1-188d-4516-b6c4-08904bd3a73e-cardwebp-738f01d84bf4-612.avif",
+      "avifBytes": 119777
+    }
+  ],
+  "https://psqdrmdyucsyiuugvitd.supabase.co/storage/v1/object/public/product-images/optimized/v2/pahadi-happy-couple-fridge-magnet-026911ee-6bc2-491a-b28b-f793e95600b6-card.webp": [
+    {
+      "src": "/images/responsive/pahadi-happy-couple-fridge-magnet-026911ee-6bc2-491a-b28b-f793e95600b6-10a77b278da3-256.webp",
+      "width": 256,
+      "height": 341,
+      "bytes": 14916,
+      "avifSrc": "/images/responsive/pahadi-happy-couple-fridge-magnet-026911ee-6bc2-491a-b28b-f793e95600b6-0ec02134c460-256.avif",
+      "avifBytes": 13153
+    },
+    {
+      "src": "/images/responsive/pahadi-happy-couple-fridge-magnet-026911ee-6bc2-491a-b28b-f793e95600b6-19e6502eb74e-384.webp",
+      "width": 384,
+      "height": 512,
+      "bytes": 28928,
+      "avifSrc": "/images/responsive/pahadi-happy-couple-fridge-magnet-026911ee-6bc2-491a-b28b-f793e95600b6-48fae437c321-384.avif",
+      "avifBytes": 23005
+    },
+    {
+      "src": "/images/responsive/pahadi-happy-couple-fridge-magnet-026911ee-6bc2-491a-b28b-f793e95600b6-4776795d5060-600.webp",
+      "width": 600,
+      "height": 800,
+      "bytes": 68234,
+      "avifSrc": "/images/responsive/pahadi-happy-couple-fridge-magnet-026911ee-6bc2-491a-b28b-f793e95600b6-5a182c95cd3f-600.avif",
+      "avifBytes": 51450
+    }
+  ],
+  "https://psqdrmdyucsyiuugvitd.supabase.co/storage/v1/object/public/product-images/optimized/v2/steel-pooja-thali-63c61805-2b60-4543-b5de-f4aee5c0181f-card.webp": [
+    {
+      "src": "/images/responsive/steel-pooja-thali-63c61805-2b60-4543-b5de-f4aee5c0181f-cardwebp-29a77ec98d75-256.webp",
+      "width": 256,
+      "height": 341,
+      "bytes": 20178,
+      "avifSrc": "/images/responsive/steel-pooja-thali-63c61805-2b60-4543-b5de-f4aee5c0181f-cardwebp-5d1dc669c6be-256.avif",
+      "avifBytes": 16925
+    },
+    {
+      "src": "/images/responsive/steel-pooja-thali-63c61805-2b60-4543-b5de-f4aee5c0181f-cardwebp-4aa0ad3e0df4-384.webp",
+      "width": 384,
+      "height": 512,
+      "bytes": 36456,
+      "avifSrc": "/images/responsive/steel-pooja-thali-63c61805-2b60-4543-b5de-f4aee5c0181f-cardwebp-fb497485b071-384.avif",
+      "avifBytes": 28670
+    },
+    {
+      "src": "/images/responsive/steel-pooja-thali-63c61805-2b60-4543-b5de-f4aee5c0181f-cardwebp-cb368871c653-600.webp",
+      "width": 600,
+      "height": 800,
+      "bytes": 75208,
+      "avifSrc": "/images/responsive/steel-pooja-thali-63c61805-2b60-4543-b5de-f4aee5c0181f-cardwebp-bcb29703f9da-600.avif",
+      "avifBytes": 56509
+    }
+  ],
+  "https://psqdrmdyucsyiuugvitd.supabase.co/storage/v1/object/public/product-images/optimized/v2/karwa-chauth-pooja-set-87d78318-c990-40e9-b542-fb0b07a12c59-card.webp": [
+    {
+      "src": "/images/responsive/karwa-chauth-pooja-set-87d78318-c990-40e9-b542-fb0b07a12c59-cardwebp-4ffb6552c102-256.webp",
+      "width": 256,
+      "height": 341,
+      "bytes": 26956,
+      "avifSrc": "/images/responsive/karwa-chauth-pooja-set-87d78318-c990-40e9-b542-fb0b07a12c59-cardwebp-ef57a06bd285-256.avif",
+      "avifBytes": 21778
+    },
+    {
+      "src": "/images/responsive/karwa-chauth-pooja-set-87d78318-c990-40e9-b542-fb0b07a12c59-cardwebp-c9ea6f9279b6-384.webp",
+      "width": 384,
+      "height": 512,
+      "bytes": 54642,
+      "avifSrc": "/images/responsive/karwa-chauth-pooja-set-87d78318-c990-40e9-b542-fb0b07a12c59-cardwebp-ebf16cbb0efa-384.avif",
+      "avifBytes": 42053
+    },
+    {
+      "src": "/images/responsive/karwa-chauth-pooja-set-87d78318-c990-40e9-b542-fb0b07a12c59-cardwebp-b4132e7a4c4f-510.webp",
+      "width": 510,
+      "height": 680,
+      "bytes": 105334,
+      "avifSrc": "/images/responsive/karwa-chauth-pooja-set-87d78318-c990-40e9-b542-fb0b07a12c59-cardwebp-82ca50c7b69d-510.avif",
+      "avifBytes": 82392
+    }
+  ],
+  "https://psqdrmdyucsyiuugvitd.supabase.co/storage/v1/object/public/product-images/optimized/v2/dulhe-ki-cute-bhanji-wedding-badge-4350f4f3-2d6e-4018-ab98-50290c1d6b7a-card.webp": [
+    {
+      "src": "/images/responsive/dulhe-ki-cute-bhanji-wedding-badge-4350f4f3-2d6e-4018-ab98-50290c1d6b7-d4a13e8c3200-256.webp",
+      "width": 256,
+      "height": 341,
+      "bytes": 8518,
+      "avifSrc": "/images/responsive/dulhe-ki-cute-bhanji-wedding-badge-4350f4f3-2d6e-4018-ab98-50290c1d6b7-b0e9f7c2993f-256.avif",
+      "avifBytes": 5615
+    },
+    {
+      "src": "/images/responsive/dulhe-ki-cute-bhanji-wedding-badge-4350f4f3-2d6e-4018-ab98-50290c1d6b7-edb2009ddde4-384.webp",
+      "width": 384,
+      "height": 512,
+      "bytes": 14230,
+      "avifSrc": "/images/responsive/dulhe-ki-cute-bhanji-wedding-badge-4350f4f3-2d6e-4018-ab98-50290c1d6b7-c8726047f738-384.avif",
+      "avifBytes": 8804
+    },
+    {
+      "src": "/images/responsive/dulhe-ki-cute-bhanji-wedding-badge-4350f4f3-2d6e-4018-ab98-50290c1d6b7-691baa50a4db-600.webp",
+      "width": 600,
+      "height": 800,
+      "bytes": 27126,
+      "avifSrc": "/images/responsive/dulhe-ki-cute-bhanji-wedding-badge-4350f4f3-2d6e-4018-ab98-50290c1d6b7-57a59305e0aa-600.avif",
+      "avifBytes": 15714
+    }
+  ],
+  "https://psqdrmdyucsyiuugvitd.supabase.co/storage/v1/object/public/product-images/optimized/v2/dulhe-ki-bhn-39387d45-f809-4a3d-8d34-273e45ae6152-card.webp": [
+    {
+      "src": "/images/responsive/dulhe-ki-bhn-39387d45-f809-4a3d-8d34-273e45ae6152-cardwebp-14c09cf51639-256.webp",
+      "width": 256,
+      "height": 341,
+      "bytes": 6924,
+      "avifSrc": "/images/responsive/dulhe-ki-bhn-39387d45-f809-4a3d-8d34-273e45ae6152-cardwebp-ada49cf9fbea-256.avif",
+      "avifBytes": 4796
+    },
+    {
+      "src": "/images/responsive/dulhe-ki-bhn-39387d45-f809-4a3d-8d34-273e45ae6152-cardwebp-488a63d09802-384.webp",
+      "width": 384,
+      "height": 512,
+      "bytes": 11762,
+      "avifSrc": "/images/responsive/dulhe-ki-bhn-39387d45-f809-4a3d-8d34-273e45ae6152-cardwebp-5d2ce90d8a4e-384.avif",
+      "avifBytes": 7495
+    },
+    {
+      "src": "/images/responsive/dulhe-ki-bhn-39387d45-f809-4a3d-8d34-273e45ae6152-cardwebp-a5fbb620e80b-600.webp",
+      "width": 600,
+      "height": 800,
+      "bytes": 24318,
+      "avifSrc": "/images/responsive/dulhe-ki-bhn-39387d45-f809-4a3d-8d34-273e45ae6152-cardwebp-7e95b5d5ce71-600.avif",
+      "avifBytes": 14398
+    }
+  ],
+  "https://psqdrmdyucsyiuugvitd.supabase.co/storage/v1/object/public/product-images/optimized/v2/dulhe-ke-jijaji-badge-7c334df4-be0b-499f-a4ca-0a69bfea5438-card.webp": [
+    {
+      "src": "/images/responsive/dulhe-ke-jijaji-badge-7c334df4-be0b-499f-a4ca-0a69bfea5438-cardwebp-4b6f0f7d31fe-256.webp",
+      "width": 256,
+      "height": 341,
+      "bytes": 6808,
+      "avifSrc": "/images/responsive/dulhe-ke-jijaji-badge-7c334df4-be0b-499f-a4ca-0a69bfea5438-cardwebp-6f21a29f65cc-256.avif",
+      "avifBytes": 4728
+    },
+    {
+      "src": "/images/responsive/dulhe-ke-jijaji-badge-7c334df4-be0b-499f-a4ca-0a69bfea5438-cardwebp-a7efb8b5a8f3-384.webp",
+      "width": 384,
+      "height": 512,
+      "bytes": 11484,
+      "avifSrc": "/images/responsive/dulhe-ke-jijaji-badge-7c334df4-be0b-499f-a4ca-0a69bfea5438-cardwebp-134009049d7e-384.avif",
+      "avifBytes": 7259
+    },
+    {
+      "src": "/images/responsive/dulhe-ke-jijaji-badge-7c334df4-be0b-499f-a4ca-0a69bfea5438-cardwebp-7961e7534738-600.webp",
+      "width": 600,
+      "height": 800,
+      "bytes": 23488,
+      "avifSrc": "/images/responsive/dulhe-ke-jijaji-badge-7c334df4-be0b-499f-a4ca-0a69bfea5438-cardwebp-e6b3f30a0096-600.avif",
+      "avifBytes": 13701
+    }
+  ],
+  "https://psqdrmdyucsyiuugvitd.supabase.co/storage/v1/object/public/product-images/optimized/v2/customised-chocolate-cover-for-gifting-b42c3b7d-b99e-49db-8123-914c39e3d3f6-card.webp": [
+    {
+      "src": "/images/responsive/customised-chocolate-cover-for-gifting-b42c3b7d-b99e-49db-8123-914c39e-3567ddef471d-256.webp",
+      "width": 256,
+      "height": 341,
+      "bytes": 19540,
+      "avifSrc": "/images/responsive/customised-chocolate-cover-for-gifting-b42c3b7d-b99e-49db-8123-914c39e-e6adfc09db8f-256.avif",
+      "avifBytes": 15478
+    },
+    {
+      "src": "/images/responsive/customised-chocolate-cover-for-gifting-b42c3b7d-b99e-49db-8123-914c39e-829c59ba4a23-384.webp",
+      "width": 384,
+      "height": 512,
+      "bytes": 37924,
+      "avifSrc": "/images/responsive/customised-chocolate-cover-for-gifting-b42c3b7d-b99e-49db-8123-914c39e-6daa1054e15e-384.avif",
+      "avifBytes": 29303
+    },
+    {
+      "src": "/images/responsive/customised-chocolate-cover-for-gifting-b42c3b7d-b99e-49db-8123-914c39e-f0812e31b9a6-510.webp",
+      "width": 510,
+      "height": 680,
+      "bytes": 75250,
+      "avifSrc": "/images/responsive/customised-chocolate-cover-for-gifting-b42c3b7d-b99e-49db-8123-914c39e-e74d9df8aa25-510.avif",
+      "avifBytes": 56764
+    }
+  ],
+  "https://psqdrmdyucsyiuugvitd.supabase.co/storage/v1/object/public/product-images/optimized/v2/dry-fruit-potli-65d136a8-ff80-4abb-b9cf-d07982ab4cdb-card.webp": [
+    {
+      "src": "/images/responsive/dry-fruit-potli-65d136a8-ff80-4abb-b9cf-d07982ab4cdb-cardwebp-92c87af25012-256.webp",
+      "width": 256,
+      "height": 341,
+      "bytes": 13680,
+      "avifSrc": "/images/responsive/dry-fruit-potli-65d136a8-ff80-4abb-b9cf-d07982ab4cdb-cardwebp-23ffbb701c12-256.avif",
+      "avifBytes": 10733
+    },
+    {
+      "src": "/images/responsive/dry-fruit-potli-65d136a8-ff80-4abb-b9cf-d07982ab4cdb-cardwebp-4bfd66db5051-384.webp",
+      "width": 384,
+      "height": 512,
+      "bytes": 24440,
+      "avifSrc": "/images/responsive/dry-fruit-potli-65d136a8-ff80-4abb-b9cf-d07982ab4cdb-cardwebp-34ba81968983-384.avif",
+      "avifBytes": 17796
+    },
+    {
+      "src": "/images/responsive/dry-fruit-potli-65d136a8-ff80-4abb-b9cf-d07982ab4cdb-cardwebp-e14b8b047944-600.webp",
+      "width": 600,
+      "height": 800,
+      "bytes": 55916,
+      "avifSrc": "/images/responsive/dry-fruit-potli-65d136a8-ff80-4abb-b9cf-d07982ab4cdb-cardwebp-54b7dddc0307-600.avif",
+      "avifBytes": 38520
+    }
+  ],
+  "https://psqdrmdyucsyiuugvitd.supabase.co/storage/v1/object/public/product-images/optimized/v2/sauf-cones-f5fa4786-1784-426c-a2d6-c501c8431308-card.webp": [
+    {
+      "src": "/images/responsive/sauf-cones-f5fa4786-1784-426c-a2d6-c501c8431308-cardwebp-29ecc9ce5880-256.webp",
+      "width": 256,
+      "height": 341,
+      "bytes": 25090,
+      "avifSrc": "/images/responsive/sauf-cones-f5fa4786-1784-426c-a2d6-c501c8431308-cardwebp-e927fc65d914-256.avif",
+      "avifBytes": 21312
+    },
+    {
+      "src": "/images/responsive/sauf-cones-f5fa4786-1784-426c-a2d6-c501c8431308-cardwebp-269fd4453f7b-384.webp",
+      "width": 384,
+      "height": 512,
+      "bytes": 49568,
+      "avifSrc": "/images/responsive/sauf-cones-f5fa4786-1784-426c-a2d6-c501c8431308-cardwebp-be0e53e8cba7-384.avif",
+      "avifBytes": 39482
+    },
+    {
+      "src": "/images/responsive/sauf-cones-f5fa4786-1784-426c-a2d6-c501c8431308-cardwebp-525d71446acc-510.webp",
+      "width": 510,
+      "height": 680,
+      "bytes": 100768,
+      "avifSrc": "/images/responsive/sauf-cones-f5fa4786-1784-426c-a2d6-c501c8431308-cardwebp-f1424c2c7f9c-510.avif",
+      "avifBytes": 80936
+    }
+  ],
+  "https://psqdrmdyucsyiuugvitd.supabase.co/storage/v1/object/public/product-images/optimized/v2/bride-squad-badge-brooch-430b818b-5987-4c56-b317-d895c34b811d-card.webp": [
+    {
+      "src": "/images/responsive/bride-squad-badge-brooch-430b818b-5987-4c56-b317-d895c34b811d-cardwebp-21d5536f290c-256.webp",
+      "width": 256,
+      "height": 341,
+      "bytes": 16052,
+      "avifSrc": "/images/responsive/bride-squad-badge-brooch-430b818b-5987-4c56-b317-d895c34b811d-cardwebp-51aa982023b5-256.avif",
+      "avifBytes": 12332
+    },
+    {
+      "src": "/images/responsive/bride-squad-badge-brooch-430b818b-5987-4c56-b317-d895c34b811d-cardwebp-cf4f4fc3a111-384.webp",
+      "width": 384,
+      "height": 512,
+      "bytes": 27856,
+      "avifSrc": "/images/responsive/bride-squad-badge-brooch-430b818b-5987-4c56-b317-d895c34b811d-cardwebp-abc39627a435-384.avif",
+      "avifBytes": 19662
+    },
+    {
+      "src": "/images/responsive/bride-squad-badge-brooch-430b818b-5987-4c56-b317-d895c34b811d-cardwebp-99371efefce4-640.webp",
+      "width": 640,
+      "height": 853,
+      "bytes": 53842,
+      "avifSrc": "/images/responsive/bride-squad-badge-brooch-430b818b-5987-4c56-b317-d895c34b811d-cardwebp-96deadb944c1-640.avif",
+      "avifBytes": 33572
+    }
+  ],
+  "https://psqdrmdyucsyiuugvitd.supabase.co/storage/v1/object/public/product-images/optimized/v2/barati-badge-female-design-1b1ad04e-37c7-4827-99d5-b18870a7f234-card.webp": [
+    {
+      "src": "/images/responsive/barati-badge-female-design-1b1ad04e-37c7-4827-99d5-b18870a7f234-cardwe-50e8cf40b9cd-256.webp",
+      "width": 256,
+      "height": 341,
+      "bytes": 20198,
+      "avifSrc": "/images/responsive/barati-badge-female-design-1b1ad04e-37c7-4827-99d5-b18870a7f234-cardwe-da3c7f3c32fc-256.avif",
+      "avifBytes": 17772
+    },
+    {
+      "src": "/images/responsive/barati-badge-female-design-1b1ad04e-37c7-4827-99d5-b18870a7f234-cardwe-b9d27072c589-384.webp",
+      "width": 384,
+      "height": 512,
+      "bytes": 40490,
+      "avifSrc": "/images/responsive/barati-badge-female-design-1b1ad04e-37c7-4827-99d5-b18870a7f234-cardwe-5e38c52b573c-384.avif",
+      "avifBytes": 33636
+    },
+    {
+      "src": "/images/responsive/barati-badge-female-design-1b1ad04e-37c7-4827-99d5-b18870a7f234-cardwe-95938d4a93ba-612.webp",
+      "width": 612,
+      "height": 816,
+      "bytes": 112490,
+      "avifSrc": "/images/responsive/barati-badge-female-design-1b1ad04e-37c7-4827-99d5-b18870a7f234-cardwe-d84536f34ef7-612.avif",
+      "avifBytes": 87491
+    }
+  ],
+  "https://psqdrmdyucsyiuugvitd.supabase.co/storage/v1/object/public/product-images/optimized/v2/barati-badge-f248e4f4-afc1-4066-b674-570aceaf1833-card.webp": [
+    {
+      "src": "/images/responsive/barati-badge-f248e4f4-afc1-4066-b674-570aceaf1833-cardwebp-c998e0053ba1-256.webp",
+      "width": 256,
+      "height": 341,
+      "bytes": 12702,
+      "avifSrc": "/images/responsive/barati-badge-f248e4f4-afc1-4066-b674-570aceaf1833-cardwebp-65a7df756b54-256.avif",
+      "avifBytes": 9759
+    },
+    {
+      "src": "/images/responsive/barati-badge-f248e4f4-afc1-4066-b674-570aceaf1833-cardwebp-8b75e4e40b07-384.webp",
+      "width": 384,
+      "height": 512,
+      "bytes": 23746,
+      "avifSrc": "/images/responsive/barati-badge-f248e4f4-afc1-4066-b674-570aceaf1833-cardwebp-f5972529cdaf-384.avif",
+      "avifBytes": 17133
+    },
+    {
+      "src": "/images/responsive/barati-badge-f248e4f4-afc1-4066-b674-570aceaf1833-cardwebp-e9ad3d65ca28-640.webp",
+      "width": 640,
+      "height": 853,
+      "bytes": 48954,
+      "avifSrc": "/images/responsive/barati-badge-f248e4f4-afc1-4066-b674-570aceaf1833-cardwebp-0180dec03f15-640.avif",
+      "avifBytes": 32910
+    }
   ]
 }

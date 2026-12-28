@@ -1,4 +1,5 @@
 import type { Product, ProductImageMetadata } from "../types/product";
+import { cleanProductName } from "./catalogue-text";
 import { productPhotoAlts } from "../data/product-photo-alts";
 
 type ImageProduct = Pick<Product, "name"> & Partial<Pick<Product, "image" | "images" | "imageMetadata">>;
@@ -87,10 +88,13 @@ const lettersOnly = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{N}
 
 /** A saved description wins; the product name repeated as alt text does not count as one. */
 function describePhoto(src: string, name: string, saved?: string): string {
-  if (saved && !lettersOnly(name).startsWith(lettersOnly(saved))) return saved;
+  // Names are tidied for display, so a name saved as alt text needs the same tidying to be recognised.
+  const own = cleanProductName(name);
+  const tidy = saved && cleanProductName(saved);
+  if (tidy && !lettersOnly(own).startsWith(lettersOnly(tidy))) return tidy;
   const file = src.split(/[?#]/)[0].split("/").pop()?.replace(/\.webp$/, "") ?? "";
   const written = Object.hasOwn(productPhotoAlts, file) ? productPhotoAlts[file] : undefined;
-  return written ?? saved ?? plainText(name, 300) ?? "Product photograph";
+  return written ?? (tidy || plainText(own, 300)) ?? "Product photograph";
 }
 
 export function getProductImage(product: ImageProduct, source?: string): ProductImageReference {

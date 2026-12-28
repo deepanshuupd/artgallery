@@ -42,7 +42,8 @@
 .highlights dl > div { display: grid; grid-template-columns: minmax(0, 100px) minmax(0, 1fr); gap: 12px; padding-block: 9px; border-bottom: 1px solid #d9e1de; }
 .highlights dt { color: #526963; }
 .highlights dd { color: #263c46; overflow-wrap: anywhere; }
-.highlights > a { display: inline-flex; align-items: center; min-height: 44px; color: #28564f; font-size: 12px; text-decoration: underline; text-underline-offset: 4px; }
+.highlightLinks { display: flex; flex-wrap: wrap; column-gap: 20px; }
+.highlightLinks a { display: inline-flex; align-items: center; min-height: 44px; color: #28564f; font-size: 12px; text-decoration: underline; text-underline-offset: 4px; }
 .purchaseBox { padding: 20px; border-radius: 10px; background: #e7eef1; }
 .purchaseHeading { margin: 0; font: 600 15px/1.4 var(--font-body),sans-serif; }
 .deliverySummary { margin-top: 12px; color: #526963; font-size: 12px; line-height: 1.6; }

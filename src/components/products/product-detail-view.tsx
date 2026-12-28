@@ -25,7 +25,7 @@ import { orderUnit } from "@/lib/whatsapp";
 import { ParivaarDetailPrice } from "@/components/parivaar/parivaar-price";
 import { parivaarPrice, useParivaar } from "@/lib/parivaar";
 
-export function ProductDetailView({ product, children }: { product: Product; children?: ReactNode }) {
+export function ProductDetailView({ product, sizeDrawing, children }: { product: Product; /** Rendered on the server; absent when the listing gives no one clear size. */ sizeDrawing?: ReactNode; children?: ReactNode }) {
   const images = getProductImageUrls(product).map(src => getProductImage(product, src));
   const needsPhoto = images.length === 0;
   const discount = shownDiscount(product);
@@ -124,7 +124,7 @@ export function ProductDetailView({ product, children }: { product: Product; chi
             {highlights.length > 0 && <div className={styles.highlights}>
               <h2>At a glance</h2>
               <dl>{highlights.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>
-              <a href="#product-information">Read all product details ↓</a>
+              <p className={styles.highlightLinks}><a href="#product-information">Read all product details ↓</a>{sizeDrawing && <a href="#size-to-scale">See the size to scale ↓</a>}</p>
             </div>}
             <div className={styles.purchaseBox}>
               <h2 id="product-order-title" className={styles.purchaseHeading}>{needsPhoto ? "A closer look, first" : "Order details"}</h2>
@@ -155,9 +155,9 @@ export function ProductDetailView({ product, children }: { product: Product; chi
         </div>
       </div>
 
-      {(description || product.details.length > 0) && <section id="product-information" className={styles.information} aria-label="Product information">
+      {(description || product.details.length > 0 || sizeDrawing) && <section id="product-information" className={styles.information} aria-label="Product information">
         {description && <div><h2>About this piece</h2><p className={styles.copy}>{description}</p></div>}
-        {product.details.length > 0 && <div><h2>Product details</h2><ul className={styles.detailsList}>{product.details.map((detail, index) => <li key={`${detail}-${index}`}><span aria-hidden="true">◇</span>{detail}</li>)}</ul></div>}
+        {(product.details.length > 0 || sizeDrawing) && <div><h2>Product details</h2>{product.details.length > 0 && <ul className={styles.detailsList}>{product.details.map((detail, index) => <li key={`${detail}-${index}`}><span aria-hidden="true">◇</span>{detail}</li>)}</ul>}{sizeDrawing}</div>}
       </section>}
       <ProductStory story={product.story} />
       {children}

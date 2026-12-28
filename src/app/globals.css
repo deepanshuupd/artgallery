@@ -18,6 +18,19 @@
   --color-whatsapp-dark: #20ba5a;
   --color-error: #b3423a;
   --color-error-dark: #8c3630;
+
+  /* Short names for the cart, footer and chowki, set to the same palette. */
+  --kr-geru: #a84530;
+  --kr-geru-ground: #7f2a1c;
+  --kr-geru-deep: #6b2216;
+  --kr-biswar: #fffaf1;
+  --kr-wash: #f3eadb;
+  --kr-line: #ddcfb9;
+  --kr-ink: #2f241d;
+  --kr-muted: #67594e;
+  --kr-pichora: #f0b541;
+  --kr-deodar: #28564f;
+  --kr-deodar-deep: #1c443b;
 }
 
 html {

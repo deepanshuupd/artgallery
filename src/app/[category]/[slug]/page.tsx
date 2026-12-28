@@ -24,6 +24,9 @@ import { productHeritage } from "@/data/product-heritage";
 import { ProductHeritage } from "@/components/products/product-heritage";
 import { productBuyingNotes } from "@/data/product-buying-notes";
 import { ProductBuyingNotes } from "@/components/products/product-buying-notes";
+import { getListingSize, isDrawable } from "@/lib/product-size";
+import { productShapes } from "@/data/product-shapes";
+import { ScaleDrawing } from "@/components/products/scale-drawing";
 
 export const dynamic = "force-dynamic";
 
@@ -69,6 +72,10 @@ export default async function ProductDetailsPage(props: ProductDetailsPageProps)
   const isRegional = isAipan || isGolu || /pahadi|kumaon|uttarakhand/i.test(product.name);
   const heritage = product.slug ? productHeritage[product.slug] : undefined;
   const buyingNote = product.slug ? productBuyingNotes[product.slug] : undefined;
+  const size = getListingSize(product);
+  const sizeDrawing = isDrawable(size)
+    ? <ScaleDrawing size={size} shape={product.slug ? productShapes[product.slug] : undefined} ofSet={/\bset of \d/i.test(product.name)} />
+    : undefined;
   const heritageRelated = (heritage?.related ?? []).filter(slug => slug !== product.slug).flatMap(slug => {
     const piece = products.find(item => item.slug === slug && item.published !== false);
     return piece ? [{ name: piece.name.trim(), href: getProductPath(piece) }] : [];
@@ -99,7 +106,7 @@ export default async function ProductDetailsPage(props: ProductDetailsPageProps)
       url, name: product.name.trim(), mainEntity: { "@id": `${url}#product` },
       ...(images.length ? { primaryImageOfPage: images[0] } : {}),
     }} />
-    <ProductDetailView key={product.id} product={product}>
+    <ProductDetailView key={product.id} product={product} sizeDrawing={sizeDrawing}>
       {buyingNote && <ProductBuyingNotes note={buyingNote} />}
       {heritage && <ProductHeritage guide={heritage} related={heritageRelated} />}
       {related.length > 0 && <section className={forest.related} aria-labelledby="related-products-title">

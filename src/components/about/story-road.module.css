@@ -18,7 +18,7 @@
 }
 
 /* The road runs down its own lane at the left edge, over every ground. */
-.roadSvg { position: absolute; z-index: 3; top: 0; left: var(--gutter); width: var(--lane); height: 100%; overflow: visible; pointer-events: none; }
+.roadSvg { position: absolute; z-index: 3; top: 0; left: var(--gutter); width: var(--lane); height: 100%; overflow: visible; clip-path: inset(0 -60px); pointer-events: none; }
 /* Widths in the SVG's own units (1 unit = 1px), set per breakpoint. */
 .roadSvg path { fill: none; stroke-linecap: butt; stroke-linejoin: round; }
 .ghost { stroke: var(--road-asphalt); stroke-width: calc(var(--road-width) * 1px); opacity: .2; }

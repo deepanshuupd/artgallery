@@ -1,0 +1,14 @@
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; margin-top: 18px; padding: 0; list-style: none; }
+.piece { display: grid; align-content: start; color: var(--kr-ink); }
+.photo { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 6px; background: var(--kr-wash); }
+.photo img { object-fit: cover; }
+.name { margin-top: 12px; font: 600 20px/1.2 var(--font-heading), serif; overflow-wrap: anywhere; }
+.price { margin-top: 5px; font-size: 14px; font-weight: 600; line-height: 1.45; }
+
+@media (hover: hover) {
+  .piece:hover .name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+}
+@media (min-width: 768px) {
+  .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 24px; }
+}
+@media (min-width: 1000px) { .name { font-size: 22px; } .price { font-size: 15px; } }

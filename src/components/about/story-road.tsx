@@ -174,7 +174,7 @@ export function StoryRoad() {
       if (label + here !== shown) { altitude.textContent = label; town.textContent = here; shown = label + here; }
       const rect = section.getBoundingClientRect();
       // The corner altimeter appears once the Tanakpur sign has scrolled past.
-      hud.dataset.on = String(y > (anchors[0]?.y ?? 0) && rect.bottom > window.innerHeight * 0.6);
+      hud.dataset.on = String(y > (anchors[0]?.y ?? 0) && rect.bottom > window.innerHeight);
     };
     const schedule = () => { if (!frame && near) frame = requestAnimationFrame(render); };
     const measure = () => {

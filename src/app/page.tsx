@@ -3,18 +3,19 @@ import { defaultShareImage, homeTitle, homeDescription } from "@/lib/seo";
 import { getSiteUrl } from "@/lib/site";
 import { JsonLd } from "@/components/seo/json-ld";
 
+import { BinduChowki } from "@/components/aipan/bindu-chowki";
 import { CuratedHampersSection } from "@/components/home/curated-hampers-section";
 import { FeaturedCollections } from "@/components/home/featured-collections";
 import { HeroSection } from "@/components/home/hero-section";
 import { HeritageStory } from "@/components/home/heritage-story";
 import { CustomerNotes } from "@/components/home/customer-notes";
-import { ColoursOfKumaon } from "@/components/home/colours-of-kumaon";
 import { ShopPicks } from "@/components/home/shop-picks";
 import postcardStyles from "@/components/about/studio-postcard.module.css";
 import homeStyles from "@/components/home/home-palette.module.css";
+import { getProductPath } from "@/lib/catalog";
 import { getProducts } from "@/lib/products";
 import type { Product, ProductCategory } from "@/types/product";
-import { shownPrice } from "@/lib/keychain-delivery";
+import { shownPrice, shownPriceText } from "@/lib/keychain-delivery";
 import { getProductImage, type ProductImageReference } from "@/lib/product-image";
 
 // Sharing the homepage represents the brand, not whichever product is featured.
@@ -87,6 +88,10 @@ export default async function HomePage() {
     if (prices.length) categoryFromPrices[category] = Math.min(...prices);
   }
 
+  // The drawing is of this chowki only, so another piece must not stand in for it.
+  const chowki = products.find(product => product.slug === "aipan" && product.image);
+  const chowkiPhoto = chowki && getProductImage(chowki);
+
   // Describe a photograph actually displayed in the collection journey, rather
   // than an unrelated first catalogue record. Sharing still uses the brand icon.
   const primaryPhoto = categoryImages.Frames ?? categoryImages.Keychains;
@@ -106,9 +111,12 @@ export default async function HomePage() {
       }} />
       <HeroSection />
       <FeaturedCollections images={categoryImages} fromPrices={categoryFromPrices} />
-      <ShopPicks products={products} />
+      <BinduChowki {...(chowki && chowkiPhoto ? {
+        photo: { src: chowkiPhoto.src, cardSrc: chowkiPhoto.cardSrc, alt: chowkiPhoto.alt },
+        name: chowki.name, href: getProductPath(chowki), price: shownPriceText(chowki),
+      } : {})} />
       <CustomerNotes />
-      <ColoursOfKumaon />
+      <ShopPicks products={products} />
       <CuratedHampersSection product={products.find((product) => product.category === "Curated Hampers" && product.image)} />
       <HeritageStory />
     </main>

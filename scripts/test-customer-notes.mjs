@@ -3,7 +3,6 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { runInNewContext } from "node:vm";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import sharp from "sharp";
@@ -91,26 +90,29 @@ test("message evidence is pixel-identical to the authorized original crops", {
   }
 });
 
-test("homepage placement and lightweight, accessible enhancement stay intact", () => {
+test("homepage placement and a plain, hand-swiped, accessible row stay intact", () => {
   const homepage = read("src/app/page.tsx");
+  assert.ok(homepage.indexOf("<HeroSection") < homepage.indexOf("<FeaturedCollections"));
   assert.ok(homepage.indexOf("<FeaturedCollections") < homepage.indexOf("<CustomerNotes"));
   assert.ok(homepage.indexOf("<CustomerNotes") < homepage.indexOf("<HeritageStory"));
-  const wall = read("src/components/home/customer-notes-wall.tsx");
   const section = read("src/components/home/customer-notes.tsx");
+  const css = read("src/components/home/customer-notes.module.css");
+  const rowStyles = css.slice(0, css.indexOf("/* The fuller inbox"));
   const stories = read("src/app/customer-stories/page.tsx");
-  assert.match(wall, /children: ReactNode/, "Quotes stay server-rendered, passed through a small client island");
-  assert.match(wall, /IntersectionObserver/);
-  assert.match(wall, /visibilitychange/);
-  assert.match(wall, /aria-pressed=\{paused\}/);
+  assert.doesNotMatch(section, /"use client"/, "Quotes stay server-rendered, with no script of their own");
+  assert.match(section, /tabIndex=\{0\}/, "The row can be scrolled from the keyboard");
+  for (const { id } of notes) assert.equal(section.split(`"${id}"`).length, 2, `${id} is on the homepage once`);
+  assert.match(rowStyles, /\.row \{[^}]*overflow-x: auto/);
+  assert.match(rowStyles, /\.row:focus-visible \{[^}]*outline: 2px solid/);
+  assert.doesNotMatch(rowStyles, /@keyframes|animation|rotate\(/, "Nothing drifts or tilts");
   assert.match(section, /loading="lazy"/);
-  assert.match(section, /aria-hidden="true" inert/, "Visual repeats are not extra accessible reviews");
+  assert.match(section, /shared with permission/);
+  assert.match(section, /href="\/customer-stories"/);
   assert.doesNotMatch(section, /screenshot\.src/, "Heavy evidence images are not on the homepage");
-  assert.doesNotMatch(`${wall}\n${section}`, /<dialog|setInterval|framer-motion|from "motion|aggregateRating|reviewRating|five customer|Next customer|activeIndex/i);
+  assert.doesNotMatch(section, /<dialog|setInterval|framer-motion|from "motion|aggregateRating|reviewRating|five customer|Next customer|activeIndex|aria-hidden/i);
   assert.match(stories, /<details/);
   assert.match(stories, /loading="lazy" unoptimized/);
   assert.match(read("src/app/sitemap.ts"), /"\/customer-stories"/);
-  assert.match(read("src/components/home/customer-notes.module.css"), /prefers-reduced-motion: reduce/);
-  assert.doesNotMatch(read("src/components/home/customer-notes.module.css"), /\.wall:focus-within/, "The resume control must resume motion even while it keeps keyboard focus");
 });
 
 test("review attribution remains legible at the mobile base breakpoint", () => {
@@ -150,10 +152,8 @@ test("review attribution remains legible at the mobile base breakpoint", () => {
   const section = declaration(".section");
   const palette = read("src/components/home/home-palette.module.css").match(/\.page\s*\{([^}]+)\}/);
   assert.ok(palette, "Missing homepage palette");
-  const contexts = [
-    ["default", variables(section)],
-    ["homepage", { ...variables(palette[1]), ...variables(section) }],
-  ];
+  // The section is used only on the homepage, so it reads that page's palette directly.
+  const contexts = [["homepage", { ...variables(palette[1]), ...variables(section) }]];
   const luminance = hex => {
     const channels = hex.slice(1).match(/../g).map(channel => parseInt(channel, 16) / 255);
     const linear = channels.map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4);
@@ -161,7 +161,7 @@ test("review attribution remains legible at the mobile base breakpoint", () => {
   };
   for (const [context, tokens] of contexts) {
     const background = resolveColour(property(section, "background"), tokens);
-    for (const rule of [names, sources, declaration(".footer p"), declaration(".motionButton")]) {
+    for (const rule of [names, sources, declaration(".footer p"), declaration(".storiesLink")]) {
       const foreground = resolveColour(property(rule, "color"), tokens);
       const light = Math.max(luminance(foreground), luminance(background));
       const dark = Math.min(luminance(foreground), luminance(background));
@@ -169,54 +169,6 @@ test("review attribution remains legible at the mobile base breakpoint", () => {
       assert.ok(ratio >= 7, `${context} ${foreground} on ${background} needs at least 7:1 contrast, got ${ratio.toFixed(2)}`);
     }
   }
-});
-
-test("wall motion pauses offscreen and in background tabs; cleanup removes enhancement", () => {
-  const element = { dataset: {} };
-  const mediaListeners = new Map();
-  const documentListeners = new Map();
-  const preference = { matches: false, addEventListener: (name, fn) => mediaListeners.set(name, fn), removeEventListener: name => mediaListeners.delete(name) };
-  const document = { hidden: false, addEventListener: (name, fn) => documentListeners.set(name, fn), removeEventListener: name => documentListeners.delete(name) };
-  let observer, cleanup;
-  class Observer {
-    constructor(callback) { this.callback = callback; observer = this; }
-    observe(target) { this.target = target; }
-    disconnect() { this.target = null; }
-    emit(isIntersecting) { this.callback([{ isIntersecting }]); }
-  }
-  const output = ts.transpileModule(read("src/components/home/customer-notes-wall.tsx"), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
-  });
-  const exported = {};
-  runInNewContext(output.outputText, {
-    exports: exported,
-    require: name => {
-      if (name === "react") return { useRef: () => ({ current: element }), useState: () => [false, () => {}], useEffect: fn => { cleanup = fn(); } };
-      if (name === "react/jsx-runtime") return { jsx: () => null, jsxs: () => null };
-      if (name === "./customer-notes.module.css") return {};
-      throw new Error(`Unexpected dependency ${name}`);
-    },
-    window: { IntersectionObserver: Observer, matchMedia: () => preference },
-    IntersectionObserver: Observer, document,
-  });
-  exported.CustomerNotesWall({ children: null });
-  assert.equal(element.dataset.ready, "true");
-  assert.equal(element.dataset.motion, "on");
-  observer.emit(true);
-  assert.equal(element.dataset.visible, "true");
-  assert.equal(element.dataset.entered, "true");
-  observer.emit(false);
-  assert.equal(element.dataset.visible, "false");
-  document.hidden = true;
-  documentListeners.get("visibilitychange")();
-  assert.equal(element.dataset.background, "true");
-  preference.matches = true;
-  mediaListeners.get("change")();
-  assert.equal(element.dataset.motion, "off");
-  cleanup();
-  assert.equal(Object.keys(element.dataset).length, 0);
-  assert.equal(documentListeners.size, 0);
-  assert.equal(mediaListeners.size, 0);
 });
 
 test("storage publisher accepts only inspected derivatives and never overwrites", () => {

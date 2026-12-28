@@ -17,7 +17,7 @@ function load(file, stubs) {
     { getElementById: () => ({ focus() {} }) }, { randomUUID: () => 'test-unique-id' });
   return loadedModule.exports;
 }
-const helpers = load('src/lib/product-image.ts', { '../data/product-photo-alts': load('src/data/product-photo-alts.ts', {}) });
+const helpers = load('src/lib/product-image.ts', { './catalogue-text': load('src/lib/catalogue-text.ts', {}), '../data/product-photo-alts': load('src/data/product-photo-alts.ts', {}) });
 const prefix = 'https://example.supabase.co/storage/v1/object/public/product-images/';
 const first = `${prefix}optimized/v2/frame-a.webp`, second = `${prefix}optimized/v2/frame-b.webp`;
 const variants = { card: { name: 'card.webp' }, detail: { name: 'detail.webp' },

@@ -11,6 +11,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
 const modules = new Map();
 let catalog = [];
+let overrides = {};
 function load(file) {
   const path = resolve(root, file);
   if (modules.has(path)) return modules.get(path).exports;
@@ -21,6 +22,7 @@ function load(file) {
   const loadedModule = { exports: {} };
   modules.set(path, loadedModule);
   const localRequire = name => {
+    if (overrides[name]) return overrides[name];
     if (name === '@/lib/products') return { getProducts: async () => catalog };
     if (name === 'next/navigation') return { useRouter: () => ({refresh(){}}), notFound: () => { throw new Error('NOT_FOUND'); } };
     if (name === 'next/link') return function MockLink({ children, prefetch, ...props }) { return React.createElement('a', props, children); };
@@ -191,7 +193,7 @@ test('the cart page is private to the browser, and its server HTML has an access
   const {default:CartRoute,metadata}=load('src/app/cart/page.tsx');
   assert.equal(metadata.robots.index,false);
   const html=renderToStaticMarkup(React.createElement(CartProvider,null,await CartRoute()));
-  assert.match(html,/Loading your cart/);assert.match(html,/A few things to bring home/);
+  assert.match(html,/Loading your cart/);assert.match(html,/<h1>Your cart<\/h1>/);
 });
 
 test('keychains add one ₹80 delivery charge per order; other pieces stay quoted by Sneha',()=>{
@@ -214,4 +216,31 @@ test('keychains add one ₹80 delivery charge per order; other pieces stay quote
   const cleaned=delivery.withoutSeparateDelivery(keychain({description:'A small gift. Delivery charges are separate and depend on your location.',details:['Material: MDF','Delivery charges are applicable separately.','Note : Shipping Charges: ₹80–₹110, depending on your location.']}));
   assert.equal(cleaned.description,'A small gift.');assert.deepEqual(cleaned.details,['Material: MDF']);
   const frame=product({details:['Delivery charges are separate']});assert.equal(delivery.withoutSeparateDelivery(frame),frame);
+});
+
+test('a filled cart shows its lines and the right next step with website checkout off and on',()=>{
+  const keychain=product({id:'key',slug:'key',name:'Pahadi Girl Keychain',category:'Keychains',price:80});
+  const items=[{productId:'key',quantity:2,request:''},{productId:'frame',quantity:1,request:''},{productId:'gone',quantity:1,request:''}];
+  const render=(checkoutEnabled,lines)=>{
+    const page=resolve(root,'src/components/cart/cart-page.tsx');
+    modules.delete(page);
+    overrides={
+      '@/data/shop-ordering':{...load('src/data/shop-ordering.ts'),checkoutEnabled},
+      './cart-provider':{useCart:()=>({ready:true,items:lines,remove(){},quantity(){},request(){}})},
+      './cart-controls':{CartIcon:()=>null},
+    };
+    try { return renderToStaticMarkup(React.createElement(load('src/components/cart/cart-page.tsx').CartPage,{catalog:[keychain,product()].map(model.cartProduct)})); }
+    finally { overrides={};modules.delete(page); }
+  };
+  const off=render(false,items.slice(0,2));
+  assert.match(off,/Keychain delivery<\/dt><dd>₹80/);assert.match(off,/Total so far<\/dt><dd>₹1,440/);
+  assert.match(off,/Review my order enquiry/);assert.doesNotMatch(off,/href="\/checkout"|1,799|₹100/);
+  const on=render(true,items.slice(0,2));
+  assert.match(on,/href="\/checkout"/);assert.match(on,/Review my WhatsApp enquiry/);
+  const missing=render(false,items);
+  assert.match(missing,/This product is no longer listed/);assert.match(missing,/To be checked/);
+  assert.match(missing,/<button type="submit"[^>]*disabled=""/);
+  assert.doesNotMatch(render(true,items),/href="\/checkout"/);
+  const empty=render(false,[]);
+  assert.match(empty,/Your cart is empty/);assert.match(empty,/href="\/collection"/);
 });

@@ -5,6 +5,7 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import type { Product } from "@/types/product";
 import { getProductImageUrls, normalizeImageMetadata } from "@/lib/product-image";
 import { withoutSeparateDelivery } from "@/lib/keychain-delivery";
+import { cleanListingText, cleanProductName } from "@/lib/catalogue-text";
 
 const supabaseConfigured =
   process.env.NEXT_PUBLIC_SUPABASE_URL &&
@@ -22,9 +23,9 @@ function normalizeProduct(raw: Partial<Product> & { image?: string }): Product {
     urlCategory: raw.urlCategory,
     inStock: raw.inStock,
     published: raw.published ?? true,
-    name: raw.name ?? "",
+    name: cleanProductName(raw.name ?? ""),
     category: raw.category as Product["category"],
-    description: raw.description ?? "",
+    description: cleanListingText(raw.description ?? ""),
     story: raw.story ?? "",
     price: raw.price ?? 0,
     originalPrice: raw.originalPrice,
@@ -32,7 +33,7 @@ function normalizeProduct(raw: Partial<Product> & { image?: string }): Product {
     images,
     imageMetadata: normalizeImageMetadata(raw.imageMetadata, images),
     featured: raw.featured ?? false,
-    details: raw.details ?? [],
+    details: (raw.details ?? []).map(cleanListingText),
     whatsappMessage: raw.whatsappMessage ?? "",
   });
 }
@@ -57,9 +58,9 @@ function mapRow(row: Record<string, unknown>): Product {
     urlCategory: typeof row.url_category === "string" ? row.url_category as Product["category"] : undefined,
     inStock: typeof row.is_available === "boolean" ? row.is_available : undefined,
     published: row.is_published !== false,
-    name: row.name as string,
+    name: cleanProductName(row.name as string),
     category: row.category as Product["category"],
-    description: row.description as string,
+    description: cleanListingText((row.description as string) ?? ""),
     story: (row.story as string) ?? "",
     price: row.price as number,
     originalPrice:
@@ -68,7 +69,7 @@ function mapRow(row: Record<string, unknown>): Product {
     images: imageUrls,
     imageMetadata: normalizeImageMetadata(row.image_metadata, imageUrls),
     featured: (row.is_featured as boolean) ?? false,
-    details: (row.details as string[]) ?? [],
+    details: ((row.details as string[]) ?? []).map(cleanListingText),
     whatsappMessage: (row.whatsapp_message as string) ?? "",
     updatedAt: typeof row.updated_at === "string" ? row.updated_at : typeof row.created_at === "string" ? row.created_at : undefined,
   });
@@ -91,7 +92,7 @@ const getPublishedProducts = unstable_cache(async (): Promise<Product[]> => {
 
   if (error || !data) throw new Error("The product catalog could not be loaded.");
   return data.map(mapRow);
-}, ["public-product-catalog", "stable-urls-stock-v4"], { revalidate: 60, tags: ["public-products"] });
+}, ["public-product-catalog", "stable-urls-stock-v5"], { revalidate: 60, tags: ["public-products"] });
 
 export const getProducts = cache(async (): Promise<Product[]> => {
   if (!supabaseConfigured) return loadFallbackProducts();

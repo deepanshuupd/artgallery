@@ -14,15 +14,12 @@
   --home-chalk: #f8faf6;
   --home-sage: #e4ecdf;
   --home-gold-wash: #f7e5b8;
-  --home-berry-deep: #65384a;
-  --home-berry-light: #f7e1df;
   --home-section-border: #cad8d0;
   --home-journey-glow: #d7e6dc70;
   --home-mat-pine: #c6dcd1;
   --home-mat-gold: #f1c982;
   --home-mat-river: #bfd7df;
   --home-mat-berry: #e4c6cb;
-  --home-notes-divider: #b48494;
   --color-espresso: var(--home-ink);
   --color-charcoal-linen: var(--home-muted);
   --color-geru: var(--home-geru);
@@ -55,9 +52,6 @@
 .page :global(a:focus-visible), .page :global(button:focus-visible), .page :global(summary:focus-visible) {
   outline: 3px solid var(--home-river);
   outline-offset: 5px;
-}
-.page :global(#customer-notes a:focus-visible), .page :global(#customer-notes button:focus-visible) {
-  outline-color: var(--home-paper);
 }
 
 /* A cool, open welcome; the warm photograph frame supplies the contrast. */
@@ -99,7 +93,7 @@
   background: linear-gradient(to right, var(--home-river) 0% 25%, var(--home-marigold) 25% 50%, var(--home-buransh) 50% 75%, var(--home-pine) 75% 100%);
 }
 
-/* A sunlit gifting pause between the customer stories and the founder. */
+/* A sunlit gifting pause between the picks and the founder. */
 .page :global(.heritage-gifting) {
   margin-top: 0;
   color: var(--home-ink);
