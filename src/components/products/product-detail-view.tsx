@@ -18,7 +18,7 @@ import { shopOrdering } from "@/data/shop-ordering";
 import { getMinimumPieceQuantity, getProductHighlights } from "@/lib/product-highlights";
 import { InspectableProductPhoto } from "./inspectable-product-photo";
 import { AddToCartButton, BuyNowButton } from "@/components/cart/cart-controls";
-import { deliveryFor } from "@/lib/checkout";
+import { deliveryFor, needsWording, orderTotals } from "@/lib/checkout";
 import { checkoutEnabled, shopDelivery } from "@/data/shop-ordering";
 import { commerceEvent } from "@/lib/commerce-events";
 import { orderUnit } from "@/lib/whatsapp";
@@ -40,12 +40,16 @@ export function ProductDetailView({ product, sizeDrawing, children }: { product:
   const keychainCharge = includedDelivery(product);
   // Known delivery for this quantity; undefined while Sneha still has to quote it.
   const delivery = checkoutEnabled ? deliveryFor(total, keychainCharge > 0) : keychainCharge || undefined;
-  const deliverySummary = keychainCharge && delivery
+  // With checkout on, the shopper sees the exact amount they will pay before tapping Buy now.
+  const sums = checkoutEnabled && !needsPhoto ? orderTotals(total, keychainCharge > 0, parivaar.unlocked) : undefined;
+  const deliverySummary = sums
+    ? `${quantity > 1 ? `${quantity} × ` : ""}${formatPrice(product.price)}${sums.discount ? ` − ${formatPrice(sums.discount)} Parivaar` : ""}${sums.delivery ? ` + ${formatPrice(sums.delivery)} delivery` : ", free delivery"} = `
+    : keychainCharge && delivery
     ? `${quantity > 1 ? `${quantity} × ` : ""}${formatPrice(product.price)} + ${formatPrice(delivery)} delivery = ${formatPrice(total + delivery)}. Delivery is charged once per order, not per keychain.`
     : delivery === undefined ? "Delivery is extra, confirmed before you order."
     : delivery ? `Delivery ${formatPrice(shopDelivery.charge)} · free on orders from ${formatPrice(shopDelivery.freeFrom)}` : "Free delivery on this order";
-  const barDelivery = delivery === undefined ? "delivery extra" : !delivery ? "free delivery" : keychainCharge ? `incl. ${formatPrice(delivery)} delivery` : `+ ${formatPrice(shopDelivery.charge)} delivery`;
-  const barPrice = needsPhoto ? shownPrice(product) : (parivaar.unlocked ? parivaarPrice(total) : total) + (keychainCharge ? delivery ?? 0 : 0);
+  const barDelivery = sums ? (sums.delivery ? "delivery included" : "free delivery") : delivery === undefined ? "delivery extra" : !delivery ? "free delivery" : keychainCharge ? `incl. ${formatPrice(delivery)} delivery` : `+ ${formatPrice(shopDelivery.charge)} delivery`;
+  const barPrice = sums ? sums.total : needsPhoto ? shownPrice(product) : (parivaar.unlocked ? parivaarPrice(total) : total) + (keychainCharge ? delivery ?? 0 : 0);
   const [orderOpen, setOrderOpen] = useState(false);
   const [zoomOpen, setZoomOpen] = useState(false);
   const [inlineActionsVisible, setInlineActionsVisible] = useState(false);
@@ -128,17 +132,22 @@ export function ProductDetailView({ product, sizeDrawing, children }: { product:
             </div>}
             <div className={styles.purchaseBox}>
               <h2 id="product-order-title" className={styles.purchaseHeading}>{needsPhoto ? "A closer look, first" : "Order details"}</h2>
-              {typeof product.inStock === "boolean" && <p className={styles.availability} data-stock-state={product.inStock ? "in-stock" : "out-of-stock"}><span aria-hidden="true" />{product.inStock ? "In stock · Confirm availability for your quantity" : "Currently out of stock · Ask Sneha about availability"}</p>}
+              {typeof product.inStock === "boolean" && <p className={styles.availability} data-stock-state={product.inStock ? "in-stock" : "out-of-stock"}><span aria-hidden="true" />{product.inStock ? (!checkoutEnabled ? "In stock · Confirm availability for your quantity" : needsWording(product) ? "Made for you, with your names or wording" : "In stock · Dispatch takes 2–3 days") : "Currently out of stock · Ask Sneha about availability"}</p>}
               {!needsPhoto && <QuantityControl value={quantity} onChange={setQuantity} minimum={minimumQuantity} label={`Quantity (${unit.many})`} />}
-              <p className={styles.deliverySummary}>{deliverySummary}</p>
+              <p className={styles.deliverySummary}>{deliverySummary}{sums && <><strong>{formatPrice(sums.total)} in all.</strong>{sums.delivery > 0 && !keychainCharge && ` Delivery is free from ${formatPrice(shopDelivery.freeFrom)}.`}</>}</p>
               <div ref={actionsRef} className={styles.buyingActions}>
                 {!needsPhoto && (product.inStock === false || !checkoutEnabled ? <AddToCartButton productId={product.id} productName={product.name} quantity={quantity} unavailable={product.inStock === false} /> : <div className={styles.buyPair}><BuyNowButton productId={product.id} quantity={quantity} /><AddToCartButton productId={product.id} productName={product.name} quantity={quantity} /></div>)}
-                <button type="button" className={`${order.primary} ${styles.directOrder}`} aria-haspopup="dialog" onClick={openOrder}><WhatsAppIcon className="h-5 w-5" />{actionLabel}</button>
+                {(!sums || product.inStock === false) && <button type="button" className={`${order.primary} ${styles.directOrder}`} aria-haspopup="dialog" onClick={openOrder}><WhatsAppIcon className="h-5 w-5" />{actionLabel}</button>}
               </div>
+              {sums && product.inStock !== false ? <>
+                <p className={styles.payNote}><strong>Pay by UPI</strong> on the next step with GPay, PhonePe, Paytm or any UPI app. No card or account needed.</p>
+                <p className={styles.askFirst}><button type="button" aria-haspopup="dialog" onClick={openOrder}><WhatsAppIcon className="h-4 w-4" />Question first? Ask Sneha</button><Link prefetch={false} href="/how-to-order">How ordering works</Link></p>
+              </> : <>
               <p className={styles.orderHelp}>{needsPhoto ? "Ask to see this exact design and what’s included. There’s no need to decide on an order yet." : checkoutEnabled ? "Check out here and pay by UPI, or ask Sneha on WhatsApp first." : "Sneha confirms availability, the final total and timing on WhatsApp."} <Link prefetch={false} href="/how-to-order">How ordering works</Link></p>
               {!needsPhoto && (checkoutEnabled
                 ? <p className={styles.payNote}><strong>Pay by UPI</strong> at checkout with GPay, PhonePe, Paytm or any UPI app. No card or account needed.</p>
                 : <p className={styles.payNote}><strong>Pay by UPI</strong> GPay, PhonePe, Paytm or any UPI app, once Sneha confirms your total. <Link prefetch={false} href="/pay">See the UPI QR</Link></p>)}
+              </>}
               <details className={styles.fulfilmentDetails}>
                 <summary>Delivery &amp; order support<span aria-hidden="true">+</span></summary>
                 <div className={styles.fulfilment}>

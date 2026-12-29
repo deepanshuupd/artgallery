@@ -23,9 +23,9 @@ export function AdminNav() {
   }
 
   return (
-    <nav className="flex items-center justify-between border-b border-stone-200 bg-white px-6 py-4">
+    <nav className="flex items-center justify-between border-b border-stone-200 bg-white px-4 py-3 sm:px-6 sm:py-4">
       <div className="flex items-center gap-8">
-        <span className="font-serif text-lg text-stone-800">
+        <span className="hidden font-serif text-lg text-stone-800 sm:inline">
           Sneha Admin
         </span>
         <div className="flex gap-4">

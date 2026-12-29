@@ -14,6 +14,7 @@ test('admin visits are dropped and shop visits are kept, for both tools', () => 
   assert.deepEqual(tools.map(tool => tool.type), ['a', 's']);
   for (const { props: { beforeSend } } of tools) {
     for (const path of ['/admin', '/admin/products', '/admin?x=1']) assert.equal(beforeSend({ url: `https://www.kumaonrang.com${path}` }), null);
+    assert.equal(beforeSend({ url: 'https://www.kumaonrang.com/order/3f2b8c1e-0000-4000-8000-000000000000' }).url, 'https://www.kumaonrang.com/order/private');
     for (const path of ['/', '/cart', '/administrator', '/aipan-frames/x']) assert.ok(beforeSend({ url: `https://www.kumaonrang.com${path}` }));
   }
 });

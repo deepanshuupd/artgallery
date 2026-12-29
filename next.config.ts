@@ -25,6 +25,8 @@ const nextConfig: NextConfig = {
       "/video/pine-wind-mobile-v1.mp4", "/video/pine-wind-desktop-v1.mp4",
       "/video/pine-poster-mobile-v1.webp", "/video/pine-poster-desktop-v1.webp",
       "/images/responsive/:path*",
+      // Versioned folder: reads payment screenshots on the customer's own device.
+      "/ocr/v7/:path*",
     ].map(source => ({ source, headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] }));
     // Baseline hardening for every response; no CSP yet, as it needs a full audit of third-party scripts.
     const security = { source: "/:path*", headers: [

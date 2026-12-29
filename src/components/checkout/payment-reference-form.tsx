@@ -1,92 +1,111 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { normaliseUpiReference } from "@/lib/checkout";
+import { drawScreenshot, inspectFile, screenshotToWebp } from "@/lib/payment-screenshot";
+import { rememberScreenshot } from "@/lib/receipt-image";
+import { readReceipt } from "@/lib/receipt-reader";
+import type { ReceiptReading } from "@/lib/receipt-text";
 import { createClient } from "@/lib/supabase/client";
+import { formatOrderAmount } from "@/lib/whatsapp";
 import styles from "./checkout.module.css";
 
-const maxUpload = 5 * 1024 * 1024;
-const accepted = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
+type Shot = { picture: HTMLCanvasElement; preview: string; reading: ReceiptReading | null; fingerprint: string; editor: string };
 
-/** Phone screenshots are large PNGs; send a sharp JPEG of at most 1600 px instead. */
-async function shrink(file: File): Promise<Blob> {
-  try {
-    const bitmap = await createImageBitmap(file);
-    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-    canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    bitmap.close();
-    const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/jpeg", .85));
-    if (blob && blob.size < file.size) return blob;
-  } catch { /* A format this browser can't draw (e.g. HEIC outside Safari) is sent as it is. */ }
-  return file;
-}
-
-/** After paying, the customer uploads a screenshot or types the UPI reference, so Sneha can match the payment. */
-export function PaymentReferenceForm({ orderId }: { orderId: string }) {
+/** After paying, the customer adds the screenshot. It is read and checked here; typing the number is the way out when that fails. */
+export function PaymentReferenceForm({ orderId, total, orderedAt }: { orderId: string; total: number; orderedAt: number }) {
   const router = useRouter();
-  const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState("");
+  const [shot, setShot] = useState<Shot | null>(null);
+  const [reading, setReading] = useState(false);
+  const [typing, setTyping] = useState(false);
   const [reference, setReference] = useState("");
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
+  const latest = useRef(0);
+  const amount = formatOrderAmount(total);
+  const clear = shot?.reading?.verdict === "ok";
 
-  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+  useEffect(() => () => { if (shot) URL.revokeObjectURL(shot.preview); }, [shot]);
 
-  function choose(chosen: File | undefined) {
-    setError("");
-    if (!chosen) return;
-    if (!chosen.type.startsWith("image/")) { setError("Choose a screenshot or photo of the payment (an image file)."); return; }
-    setFile(chosen);
-    setPreview(URL.createObjectURL(chosen));
+  async function choose(file: File | undefined) {
+    if (!file) return;
+    const turn = ++latest.current;
+    setError(""); setShot(null); setReading(true);
+    const [picture, about] = await Promise.all([drawScreenshot(file), inspectFile(file)]);
+    const found = picture && await readReceipt(picture, { total, orderedAt });
+    if (turn !== latest.current) return;
+    setReading(false);
+    if (!picture) { setError("This file couldn’t be opened. Choose the payment screenshot from your gallery."); return; }
+    const refusal: Partial<Record<ReceiptReading["verdict"], string>> = {
+      "not-receipt": `This doesn’t look like a UPI payment. Open the payment in your UPI app and take a screenshot that shows ${amount}, Sneha’s name and “successful” or “completed”.`,
+      "not-paid": "This screenshot doesn’t show a finished payment. Wait until your UPI app says it was successful, then add that screenshot.",
+      "wrong-amount": `We can’t see ${amount} on this screenshot. Add the payment for this order, or a clearer screenshot that shows the full amount.`,
+      "wrong-payee": "We can’t see Sneha’s name or UPI ID on this screenshot. Open the payment’s details in your UPI app and take the screenshot there.",
+      "too-old": `This payment${found?.paidAt ? ` (${found.paidAt.split(",")[0]})` : ""} was made before this order. Add the screenshot of the payment for this order.`,
+    };
+    const refused = found && refusal[found.verdict];
+    if (refused) { setError(refused); return; }
+    setShot({ picture, preview: URL.createObjectURL(file), reading: found, ...about });
+    if (found?.verdict !== "ok") setTyping(true);
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy || reading) return;
     setError("");
+    const typed = typing && reference ? normaliseUpiReference(reference) : "";
+    if (typing && reference && !typed) { setError("A UPI reference number has 12 digits. Check it in your UPI app, or leave it empty."); return; }
+    if (!shot && !typed) { setError("Add your payment screenshot first."); return; }
+    if (shot && !clear && !typed) { setError("We couldn’t read this screenshot well enough. Add a clearer one, or type the 12-digit reference number too."); return; }
     try {
       let proof = "";
-      if (file) {
+      if (shot) {
         setBusy("Uploading your screenshot…");
-        const image = await shrink(file);
-        const type = image === file ? file.type : "image/jpeg";
-        if (!accepted.includes(type)) throw new Error("Choose a JPG, PNG or HEIC screenshot of the payment.");
-        if (image.size > maxUpload) throw new Error("This image is too large. Take a screenshot of the payment confirmation and upload that instead.");
-        const extension = type === "image/jpeg" ? "jpg" : type.split("/")[1];
-        const path = `${orderId}/${Date.now()}.${extension}`;
-        const { error: uploadError } = await createClient().storage.from("payment-proofs").upload(path, image, { contentType: type, upsert: false });
-        if (uploadError) throw new Error("Your screenshot could not be uploaded. Try again, or enter the UPI reference number instead.");
+        const image = await screenshotToWebp(shot.picture);
+        if (!image) throw new Error("This screenshot couldn’t be prepared on your phone. Try another one, or remove it and type the reference number.");
+        const path = `${orderId}/${Date.now()}.webp`;
+        const { error: uploadError } = await createClient().storage.from("payment-proofs").upload(path, image, { contentType: "image/webp", upsert: false });
+        if (uploadError) throw new Error("Your screenshot could not be uploaded. Check your connection and try again.");
         proof = path;
       }
       setBusy("Saving…");
-      const response = await fetch(`/api/orders/${orderId}/payment`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reference, proof }) });
+      const read = shot?.reading;
+      const response = await fetch(`/api/orders/${orderId}/payment`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+        reference: typed || read?.reference || "", proof, fingerprint: shot?.fingerprint ?? "",
+        reading: shot && { app: read?.app, amountSeen: read?.amountSeen, payeeSeen: read?.payeeSeen, paidAt: read?.paidAt, oddTime: read?.oddTime, editor: shot.editor, referenceRead: !typed && Boolean(read?.reference) },
+      }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Your payment details could not be saved.");
+      rememberScreenshot(orderId, shot?.picture ?? null);
       router.refresh();
-      // The payment card is replaced by the confirmation at the top; take the customer there.
+      // The payment card is replaced by the receipt at the top; take the customer there.
       window.scrollTo({ top: 0, behavior: "auto" });
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Please check your connection and try again.");
+      setError(cause instanceof Error && !(cause instanceof TypeError || cause instanceof SyntaxError) ? cause.message : "Please check your connection and try again.");
       setBusy("");
     }
   }
 
-  return <form onSubmit={submit} className={styles.proof}>
-    <h3>Paid? Show Sneha the payment</h3>
-    <p className={styles.proofHint}>Whichever is easier: a screenshot of the payment, or the UPI reference number.</p>
-    <label className={styles.upload} data-chosen={file ? "true" : undefined}>
-      <input type="file" accept="image/*" onChange={event => { choose(event.currentTarget.files?.[0]); event.currentTarget.value = ""; }} />
+  const read = shot?.reading;
+  return <form onSubmit={submit} className={styles.proof} noValidate>
+    <h3>Paid? Add the screenshot</h3>
+    <p className={styles.proofHint}>From Google Pay, PhonePe, Paytm, CRED or any UPI app. It should show {amount}, Sneha’s name and that the payment went through.</p>
+    <label className={styles.upload} data-chosen={shot ? "true" : undefined}>
+      <input type="file" accept="image/*" disabled={reading || Boolean(busy)} onChange={event => { void choose(event.currentTarget.files?.[0]); event.currentTarget.value = ""; }} />
       {/* eslint-disable-next-line @next/next/no-img-element -- a local preview of the customer's own file */}
-      {preview ? <img src={preview} alt="Your payment screenshot" /> : <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="10" r="1.8" /><path d="m21 16-5-5-8 8" strokeLinejoin="round" /></svg>}
-      <span><strong>{file ? "Screenshot added" : "Upload payment screenshot"}</strong>{file ? `${file.name} · tap to change` : "From your gallery or files"}</span>
+      {shot ? <img src={shot.preview} alt="Your payment screenshot" /> : <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="10" r="1.8" /><path d="m21 16-5-5-8 8" strokeLinejoin="round" /></svg>}
+      <span role="status"><strong>{reading ? "Checking your screenshot…" : clear ? "Screenshot checked" : shot ? "We couldn’t read this clearly" : "Add payment screenshot"}</strong>{reading ? "This takes a few seconds and happens on your phone." : clear ? "Tap to change it" : shot ? "Add a clearer one, or type the reference number below" : "Choose it from your gallery"}</span>
     </label>
-    <p className={styles.orLine}><span>or</span></p>
-    <label className={styles.reference}>UPI reference number (UTR)
-      <span>Usually 12 digits, on the payment receipt in your UPI app.{file ? " Optional with a screenshot." : ""}</span>
-      <input inputMode="text" autoComplete="off" spellCheck={false} maxLength={40} placeholder="e.g. 412345678901" value={reference} onChange={event => { setReference(event.currentTarget.value.replace(/\s/g, "")); setError(""); }} />
-    </label>
+    {clear && read && <ul className={styles.found}>
+      <li>{amount} paid to Sneha</li>
+      {(read.paidAt || read.app) && <li>{[read.app, read.paidAt].filter(Boolean).join(", ")}</li>}
+      {read.reference && <li>UPI reference {read.reference}</li>}
+    </ul>}
+    {typing ? <label className={styles.reference}>UPI reference number{clear && <span>Optional</span>}
+      <span>12 digits. Your app may call it UTR, UPI transaction ID or UPI Ref No.</span>
+      <input inputMode="numeric" autoComplete="off" spellCheck={false} maxLength={16} placeholder="12 digits" value={reference} onChange={event => { setReference(event.currentTarget.value.replace(/\D/g, "").slice(0, 12)); setError(""); }} />
+    </label> : !clear && <button type="button" className={styles.removeShot} onClick={() => setTyping(true)}>No screenshot? Type the reference number</button>}
     {error && <p role="alert" className={styles.error}>{error}</p>}
-    <button type="submit" className={styles.primary} disabled={Boolean(busy) || (!file && reference.length < 6)}>{busy || "Submit payment proof"}</button>
+    <button type="submit" className={styles.primary} disabled={Boolean(busy) || reading}>{busy || "I’ve paid, send to Sneha"}</button>
   </form>;
 }

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { InstagramIcon, WhatsAppIcon } from "@/components/icons";
 import { brand } from "@/lib/brand";
 import { collections } from "@/lib/collections";
+import { checkoutEnabled } from "@/data/shop-ordering";
 import { generateGeneralInquiryLink } from "@/lib/whatsapp";
 import styles from "./site-footer.module.css";
 
@@ -17,6 +18,8 @@ const groups = [
   ] },
   { title: "Help", links: [
     ["How to order", "/how-to-order"],
+    // Orders have their own page only when they are placed on the website.
+    ...(checkoutEnabled ? [["Track your order", "/track"]] : []),
     ["Delivery & dispatch", "/shipping-policy"],
     ["Returns & damage", "/returns-policy"],
     ["Wedding & bulk gifts", "/bulk-orders"],

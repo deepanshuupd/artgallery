@@ -1,6 +1,7 @@
 import type { Product } from "@/types/product";
 import { keychainDelivery, shopDelivery } from "@/data/shop-ordering";
 import { orderDelivery } from "./keychain-delivery";
+import { cleanParivaarHandle, parivaarSaving, validParivaarHandle } from "./parivaar-offer";
 import { CartValidationError, inputText, parseCartItems, parseOccasionDate, priceCartLines } from "./cart-quote";
 import type { CartLine } from "./cart-state";
 
@@ -13,14 +14,24 @@ export const indianStates = [
 ] as const;
 
 export type CheckoutCustomer = { name: string; phone: string; email: string; address: string; city: string; state: string; pincode: string; occasionDate: string; notes: string };
-export type CheckoutRequest = { items: CartLine[]; customer: CheckoutCustomer };
+export type CheckoutRequest = { items: CartLine[]; customer: CheckoutCustomer; /** Instagram username when the follower price is claimed, else empty. */ instagram: string; /** One per checkout attempt, so a retry returns the same order. */ requestKey: string };
 export type OrderItem = { productId: string; name: string; path: string; price: number; quantity: number; request: string };
-export type CheckoutTotals = { items: OrderItem[]; subtotal: number; delivery: number; total: number };
+export type CheckoutTotals = { items: OrderItem[]; subtotal: number; discount: number; delivery: number; total: number };
 
 /** Delivery for a product total, in rupees: free from the threshold, a flat charge below it (lower when the order is only keychains). */
 export function deliveryFor(subtotal: number, onlyKeychains = false) {
   return subtotal >= shopDelivery.freeFrom ? 0 : onlyKeychains ? keychainDelivery : shopDelivery.charge;
 }
+
+/** What the shopper pays, worked out the same way on the product page, cart, checkout and server. */
+export function orderTotals(subtotal: number, onlyKeychains: boolean, follower = false) {
+  const discount = follower ? parivaarSaving(subtotal) : 0;
+  const delivery = deliveryFor(subtotal, onlyKeychains);
+  return { subtotal, discount, delivery, total: Math.round((subtotal - discount + delivery) * 100) / 100 };
+}
+
+/** Pieces made with the shopper's own names, wording or photo, so checkout asks for them. */
+export const needsWording = (product: Pick<Product, "name">) => /customi[sz]|personali[sz]|name\s?plate/i.test(product.name);
 
 /** Indian mobile numbers, accepting +91, 0 and spaces as people type them. */
 export function normalisePhone(value: string) {
@@ -28,10 +39,10 @@ export function normalisePhone(value: string) {
   return /^[6-9]\d{9}$/.test(digits) ? digits : "";
 }
 
-/** A UPI reference (UTR) as payment apps show it: 12 digits in most apps, letters in some. */
+/** A UPI reference (UTR, RRN): always 12 digits, whichever app it was paid from. */
 export function normaliseUpiReference(value: unknown) {
   const text = typeof value === "string" ? value.replace(/\s/g, "") : "";
-  return /^[A-Za-z0-9]{6,35}$/.test(text) ? text : "";
+  return /^\d{12}$/.test(text) && !/^(\d)\1{11}$/.test(text) ? text : "";
 }
 
 const required = (value: unknown, maximum: number, minimum: number, message: string) => {
@@ -56,19 +67,21 @@ export function parseCheckoutRequest(raw: unknown): CheckoutRequest {
   if (!(indianStates as readonly string[]).includes(state)) throw new CartValidationError("Choose the state for delivery.");
   const pincode = inputText(details.pincode, 6);
   if (!/^[1-9]\d{5}$/.test(pincode)) throw new CartValidationError("Enter the 6-digit PIN code.");
-  return { items, customer: { name, phone, email, address, city, state, pincode, occasionDate: parseOccasionDate(details.occasionDate), notes: inputText(details.notes, 600) } };
+  const instagram = inputText(body.instagram, 31);
+  if (instagram && !validParivaarHandle(instagram)) throw new CartValidationError("Check your Instagram username, or remove the follower price.");
+  const requestKey = inputText(body.requestKey, 36);
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestKey)) throw new CartValidationError("Please refresh this page and try again.");
+  return { items, requestKey, instagram: cleanParivaarHandle(instagram), customer: { name, phone, email, address, city, state, pincode, occasionDate: parseOccasionDate(details.occasionDate), notes: inputText(details.notes, 600) } };
 }
 
 /** The order as charged: live catalogue prices, minimums and stock, plus delivery. */
-export function priceCheckout(items: CartLine[], products: Product[]): CheckoutTotals {
+export function priceCheckout(items: CartLine[], products: Product[], follower = false): CheckoutTotals {
   const { lines, subtotalPaise } = priceCartLines(items, products);
   const unavailable = lines.find(line => line.inStock === false);
   if (unavailable) throw new CartValidationError(`${unavailable.name} is out of stock. Remove it, or ask Sneha on WhatsApp about availability.`);
-  const subtotal = subtotalPaise / 100;
-  const delivery = deliveryFor(subtotal, !orderDelivery(lines).others);
   return {
     items: lines.map(line => ({ productId: line.id, name: line.name, path: line.path, price: line.price, quantity: line.quantity, request: line.request })),
-    subtotal, delivery, total: Math.round((subtotal + delivery) * 100) / 100,
+    ...orderTotals(subtotalPaise / 100, !orderDelivery(lines).others, follower),
   };
 }
 

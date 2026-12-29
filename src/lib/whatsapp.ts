@@ -4,6 +4,7 @@ import { getProductPath } from "@/lib/catalog";
 import { getSiteUrl } from "@/lib/site";
 import { getProductHighlights } from "@/lib/product-highlights";
 import { orderDelivery, shownPrice, includedDelivery } from "@/lib/keychain-delivery";
+import { checkoutEnabled, keychainDelivery, shopDelivery } from "@/data/shop-ordering";
 import { parivaarOffer, parivaarPrice, parivaarSaving } from "@/lib/parivaar-offer";
 
 export function getWhatsAppBusinessNumber() {
@@ -74,13 +75,21 @@ export function orderTotalLines(subtotal: number, pieces: Pick<Product, "categor
   const lines = [`*Product subtotal: ${formatOrderAmount(subtotal)}*`];
   const { charge, others } = orderDelivery(pieces);
   const follower = parivaarOrderLines(subtotal, member);
+  if (checkoutEnabled) {
+    // The same rule as checkout, so a question on WhatsApp never shows a different total.
+    const fixed = subtotal >= shopDelivery.freeFrom ? 0 : others ? shopDelivery.charge : keychainDelivery;
+    return [...lines, ...follower, `Delivery: ${fixed ? formatOrderAmount(fixed) : "free"}`,
+      `*Total on the website: ${formatOrderAmount((follower.length ? parivaarPrice(subtotal) : subtotal) + fixed)}*`];
+  }
   if (!charge) return [...lines, orderEstimateNote, ...follower];
   const total = (follower.length ? parivaarPrice(subtotal) : subtotal) + charge;
   return [...lines, ...follower, ...(follower.length ? [""] : []), `Keychain delivery: ${formatOrderAmount(charge)}`,
     ...(others ? [`*Total so far: ${formatOrderAmount(total)}*`, "Estimate only. Shipping for the other pieces and any customisation costs are extra, to be confirmed."]
       : [`*Total with delivery: ${formatOrderAmount(total)}*`, "Estimate only. Any customisation costs are extra, to be confirmed."])];
 }
-export const orderConfirmationNote = "Please confirm availability, delivery timing and the final total. I will pay by UPI.";
+export const orderConfirmationNote = checkoutEnabled
+  ? "I have a question before I order on the website."
+  : "Please confirm availability, delivery timing and the final total. I will pay by UPI.";
 
 export interface OrderDetails {
   productName: string; category: ProductCategory; customizationInterest?: string;

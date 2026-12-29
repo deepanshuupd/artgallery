@@ -1,7 +1,9 @@
 import { getProducts } from "@/lib/products";
 import { CartValidationError } from "@/lib/cart-quote";
 import { parseCheckoutRequest } from "@/lib/checkout";
-import { placeOrder } from "@/lib/orders";
+import { getFullOrder, placeOrder } from "@/lib/orders";
+import { sendOrderEmail, shopEmail, shopOrderEmail } from "@/lib/order-email";
+import { sourceHash } from "@/lib/order-secret";
 import { after } from "next/server";
 import { checkoutEnabled } from "@/data/shop-ordering";
 import { newOrderAlert, sendShopAlert } from "@/lib/order-alerts";
@@ -17,9 +19,12 @@ export async function POST(request: Request) {
     // A hidden field people never see; bots that fill every field are turned away.
     if (raw && typeof raw === "object" && (raw as Record<string,unknown>).website) return Response.json({error:"The checkout request is invalid."},{status:400,headers});
     const checkout = parseCheckoutRequest(raw);
-    const order = await placeOrder(checkout,await getProducts());
-    // Tell Sneha on WhatsApp once the customer has their answer; a slow alert never delays the order.
-    after(() => sendShopAlert(newOrderAlert({number:order.number,total:order.total,customerName:checkout.customer.name,city:checkout.customer.city,items:order.items})));
+    const order = await placeOrder(checkout,await getProducts(),sourceHash(request));
+    // Tell Sneha once the customer has their answer; a slow alert never delays the order.
+    after(() => Promise.allSettled([
+      sendShopAlert(newOrderAlert({number:order.number,total:order.total,customerName:checkout.customer.name,city:checkout.customer.city,items:order.items})),
+      getFullOrder(order.id).then(full => full && sendOrderEmail(shopEmail(),shopOrderEmail(full))),
+    ]));
     return Response.json({id:order.id,number:order.number,total:order.total},{headers});
   } catch (error) {
     const known = error instanceof CartValidationError;

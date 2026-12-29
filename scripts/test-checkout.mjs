@@ -32,7 +32,7 @@ function load(file) {
 }
 
 const checkout = load('src/lib/checkout.ts');
-const { shopDelivery } = load('src/data/shop-ordering.ts');
+const { shopDelivery, keychainDelivery } = load('src/data/shop-ordering.ts');
 const product = (overrides = {}) => ({ id: 'frame', slug: 'golu-frame', name: 'Golu Devta Aipan Frame', category: 'Frames', price: 1400, image: '', images: [], details: [], published: true, inStock: true, ...overrides });
 const customer = (overrides = {}) => ({ name: 'Asha Joshi', phone: '+91 98765 43210', address: 'House 4, Station Road', city: 'Pithoragarh', state: 'Uttarakhand', pincode: '262501', ...overrides });
 
@@ -48,10 +48,14 @@ test('delivery is the flat charge below the threshold and free from it', () => {
 test('the database charges the same delivery as the website', () => {
   const dir = resolve(root, 'supabase/migrations');
   const sql = readdirSync(dir).filter(file => /order/.test(file)).map(file => readFileSync(resolve(dir, file), 'utf8')).join('\n');
-  const rule = sql.match(/delivery := case when subtotal >= (\d+) then 0 else (\d+) end;/);
+  // The newest place_order is the one in use.
+  const rule = [...sql.matchAll(/delivery := case when subtotal >= (\d+) then 0(?: when only_keychains then (\d+))? else (\d+) end;/g)].at(-1);
   assert.ok(rule, 'place_order sets delivery');
   assert.equal(Number(rule[1]), shopDelivery.freeFrom);
-  assert.equal(Number(rule[2]), shopDelivery.charge);
+  assert.equal(Number(rule[2]), keychainDelivery);
+  assert.equal(Number(rule[3]), shopDelivery.charge);
+  const percent = sql.match(/discount := subtotal - round\(subtotal \* (\d+) \/ 100\)/);
+  assert.equal(100 - Number(percent[1]), load('src/lib/parivaar-offer.ts').parivaarOffer.percent);
 });
 
 test('phone numbers and UPI references are accepted as people type them', () => {
@@ -60,18 +64,18 @@ test('phone numbers and UPI references are accepted as people type them', () => 
   assert.equal(checkout.normalisePhone('5876543210'), '');
   assert.equal(checkout.normalisePhone('98765'), '');
   assert.equal(checkout.normaliseUpiReference(' 4123 4567 8901 '), '412345678901');
-  assert.equal(checkout.normaliseUpiReference('T2311141234567890'), 'T2311141234567890');
+  for (const wrong of ['T2311141234567890', '12345', '4123456789012', '000000000000', 412345678901]) assert.equal(checkout.normaliseUpiReference(wrong), '');
   assert.equal(checkout.normaliseUpiReference('12-34'), '');
 });
 
 test('checkout needs a full Indian delivery address', () => {
-  const parsed = checkout.parseCheckoutRequest({ items: [{ productId: 'frame', quantity: 1 }], customer: customer() });
+  const parsed = checkout.parseCheckoutRequest({ items: [{ productId: 'frame', quantity: 1 }], requestKey: '3f2b8c1e-0000-4000-8000-000000000000', customer: customer() });
   assert.equal(parsed.customer.phone, '9876543210');
   assert.equal(parsed.items[0].request, '');
-  assert.throws(() => checkout.parseCheckoutRequest({ items: [{ productId: 'frame', quantity: 1 }], customer: customer({ pincode: '062501' }) }), /PIN code/);
-  assert.throws(() => checkout.parseCheckoutRequest({ items: [{ productId: 'frame', quantity: 1 }], customer: customer({ state: 'Atlantis' }) }), /state/);
-  assert.throws(() => checkout.parseCheckoutRequest({ items: [{ productId: 'frame', quantity: 1 }], customer: customer({ phone: '12345' }) }), /mobile/);
-  assert.throws(() => checkout.parseCheckoutRequest({ items: [], customer: customer() }), /Add products/);
+  assert.throws(() => checkout.parseCheckoutRequest({ items: [{ productId: 'frame', quantity: 1 }], requestKey: '3f2b8c1e-0000-4000-8000-000000000000', customer: customer({ pincode: '062501' }) }), /PIN code/);
+  assert.throws(() => checkout.parseCheckoutRequest({ items: [{ productId: 'frame', quantity: 1 }], requestKey: '3f2b8c1e-0000-4000-8000-000000000000', customer: customer({ state: 'Atlantis' }) }), /state/);
+  assert.throws(() => checkout.parseCheckoutRequest({ items: [{ productId: 'frame', quantity: 1 }], requestKey: '3f2b8c1e-0000-4000-8000-000000000000', customer: customer({ phone: '12345' }) }), /mobile/);
+  assert.throws(() => checkout.parseCheckoutRequest({ items: [], requestKey: '3f2b8c1e-0000-4000-8000-000000000000', customer: customer() }), /Add products/);
 });
 
 test('orders are priced from the catalogue, never from the browser', () => {
@@ -103,7 +107,7 @@ test('WhatsApp alerts tell Sneha what she needs without the customer’s phone o
   assert.match(message, /New order KR-1001\* · ₹1,500/);
   assert.match(message, /Asha, Pithoragarh/);
   assert.match(message, /• 1 × Golu Devta Aipan Frame\n/);
-  assert.match(message, /\/admin\/orders\?show=awaiting_payment$/);
+  assert.match(message, /\/admin\/orders\?show=unpaid$/);
   assert.doesNotMatch(message, /Joshi|98765|Station Road/);
   const paid = alerts.paymentAlert({ number: 1001, total: 1500, customerName: 'Asha Joshi' }, { screenshot: true, reference: '412345678901' });
   assert.match(paid, /Payment sent for KR-1001\* · ₹1,500/);
@@ -114,4 +118,135 @@ test('WhatsApp alerts tell Sneha what she needs without the customer’s phone o
   assert.equal(await alerts.sendShopAlert('hello'), false);
   if (saved.phone) process.env.CALLMEBOT_PHONE = saved.phone;
   if (saved.key) process.env.CALLMEBOT_APIKEY = saved.key;
+});
+
+test('the follower price comes off the products, never off delivery', () => {
+  assert.deepEqual(checkout.orderTotals(1400, false, true), { subtotal: 1400, discount: 140, delivery: 100, total: 1360 });
+  assert.deepEqual(checkout.orderTotals(80, true, true), { subtotal: 80, discount: 8, delivery: 80, total: 152 });
+  // Free delivery is decided before the discount, so following never adds a delivery charge.
+  assert.deepEqual(checkout.orderTotals(1800, false, true), { subtotal: 1800, discount: 180, delivery: 0, total: 1620 });
+  assert.equal(checkout.priceCheckout([{ productId: 'frame', quantity: 1, request: '' }], [product()], true).total, 1360);
+  const parsed = checkout.parseCheckoutRequest({ items: [{ productId: 'frame', quantity: 1 }], requestKey: '3f2b8c1e-0000-4000-8000-000000000000', customer: customer(), instagram: '@asha.joshi' });
+  assert.equal(parsed.instagram, 'asha.joshi');
+  assert.throws(() => checkout.parseCheckoutRequest({ items: [{ productId: 'frame', quantity: 1 }], requestKey: '3f2b8c1e-0000-4000-8000-000000000000', customer: customer(), instagram: 'a b' }), /Instagram/);
+});
+
+test('a PIN code fills in the state only where it is certain', () => {
+  const { stateForPincode } = load('src/lib/pincode-state.ts');
+  for (const [pin, state] of [['262501', 'Uttarakhand'], ['263601', 'Uttarakhand'], ['248001', 'Uttarakhand'], ['110001', 'Delhi'], ['400001', 'Maharashtra'], ['403001', 'Goa'], ['226001', 'Uttar Pradesh'], ['560001', 'Karnataka'], ['700001', 'West Bengal'], ['800001', 'Bihar'], ['834001', 'Jharkhand']])
+    assert.equal(stateForPincode(pin), state, pin);
+  for (const pin of ['262001', '160017', '244713', '26250', '', 'abcdef']) assert.equal(stateForPincode(pin), '', pin);
+  for (let n = 11; n < 100; n++) { const state = stateForPincode(`${n}0001`); assert.ok(state === '' || checkout.indianStates.includes(state)); }
+});
+
+test('pieces made with the shopper’s own words ask for them', () => {
+  assert.equal(checkout.needsWording({ name: 'Customised Aipan Nameplate' }), true);
+  assert.equal(checkout.needsWording({ name: 'Customized Black Photo Frame' }), true);
+  assert.equal(checkout.needsWording({ name: 'Golu Devta Aipan Frame' }), false);
+});
+
+test('an unpaid order is remembered for a week, without personal details', () => {
+  const { readPendingOrder } = load('src/lib/pending-order.ts');
+  const now = Date.now(), saved = { id: '3f2b8c1e-0000-4000-8000-000000000000', label: 'KR-1001', total: 1500, at: now - 1000, sent: false };
+  assert.deepEqual(readPendingOrder(JSON.stringify({ ...saved, phone: '9876543210' }), now), saved);
+  assert.equal(readPendingOrder(JSON.stringify({ ...saved, at: now - 8 * 864e5 }), now), null);
+  assert.equal(readPendingOrder(JSON.stringify({ ...saved, sent: true, at: now - 30 * 864e5 }), now).sent, true);
+  assert.equal(readPendingOrder(JSON.stringify({ ...saved, id: '../admin' }), now), null);
+  assert.equal(readPendingOrder('not json', now), null);
+});
+
+test('Sneha’s ready messages carry the total and the payment link', () => {
+  const { orderMessage, newsFor, nextStep } = load('src/lib/order-messages.ts');
+  const order = { id: 'abc', number: 1001, total: 1500, customerName: 'Asha Joshi', status: 'awaiting_payment' };
+  assert.match(orderMessage(order).text, /^Hi Asha, .*KR-1001 is saved\. The total is ₹1,500, delivery included\..*\/order\/abc/);
+  const confirmed = orderMessage({ ...order, status: 'confirmed', items: [{ name: 'Golu Devta Aipan Frame', quantity: 1 }], upiReference: '636312345678' });
+  for (const part of ['received your payment of ₹1,500', '*KR-1001* is confirmed', '1 × Golu Devta Aipan Frame', '636312345678', '/order/abc']) assert.ok(confirmed.text.includes(part), part);
+  // Nothing is left blank when the screenshot had no number and the parcel no tracking.
+  assert.doesNotMatch(orderMessage({ ...order, status: 'confirmed' }).text, /undefined|UPI reference/);
+  assert.match(orderMessage({ ...order, status: 'dispatched', courier: 'DTDC', trackingNumber: 'D123' }).text, /with DTDC\.[\s\S]*Tracking number: D123/);
+  assert.doesNotMatch(orderMessage({ ...order, status: 'dispatched' }).text, /undefined|Tracking/);
+  assert.match(orderMessage({ ...order, paymentProblem: true }).text, /don’t pay again/);
+  assert.equal(newsFor({ status: 'awaiting_payment', paymentProblem: true }), 'not_found');
+  assert.equal(newsFor({ status: 'payment_submitted' }), '');
+  assert.equal(nextStep.payment_submitted.status, 'confirmed');
+  assert.equal(nextStep.delivered, undefined);
+});
+
+test('a payment screenshot is read, and wrong pictures are refused', () => {
+  const { readReceiptText, rupeesInWords } = load('src/lib/receipt-text.ts');
+  const orderedAt = Date.parse('2026-12-29T21:30:00+05:30');
+  const read = (text, total = 599) => readReceiptText(text, { total, orderedAt });
+  const verdict = (text, total) => read(text, total).verdict;
+  // One of each app, with the small mistakes a phone makes when reading a picture.
+  assert.deepEqual(read('To Sneha Upadhyaya 21,700 Completed 29 Dec 2026, 10:15 pm UPI transaction ID 6363 1234 5678 Google transaction ID CICAgKDx9_abc', 1700),
+    { verdict: 'ok', app: 'Google Pay', reference: '636312345678', amountSeen: true, payeeSeen: true, paidAt: '29 Dec 2026, 10:15 pm', oddTime: false });
+  const phonepe = read('Transaction Successful 09:45 pm on 29 Dec 2026 Paid to 5neha Upadhyava ₹599 Transaction ID T2612292215123456789012 Debited from XXXX1234 UTR: 636387654321 Contact PhonePe Support');
+  assert.deepEqual([phonepe.verdict, phonepe.app, phonepe.reference], ['ok', 'PhonePe', '636387654321']);
+  assert.equal(verdict('Paytm Paid Successfully Rupees One Thousand Seven Hundred Only To: Sneha Upadhyaya UPI Ref No: 636311112222', 1700), 'ok');
+  assert.equal(read('CRED payment successful ₹599 paid to SNEHA UPADHYAYA 29 Dec 2026, 9:40 pm').app, 'CRED');
+  // The reference number is a bonus: a screenshot without one is still good.
+  assert.deepEqual([verdict('To Sneha Upadhyaya ₹599 Completed 29 Dec 2026, 10:15 pm Google transaction ID CICAg'), read('To Sneha Upadhyaya ₹599 Completed 29 Dec 2026, 10:15 pm Google transaction ID CICAg').reference], ['ok', '']);
+  assert.equal(verdict('Payment failed ₹599 To Sneha Upadhyaya UPI Ref No 636312345678'), 'not-paid');
+  assert.equal(verdict('To Sneha Upadhyaya ₹599 Pending 29 Dec 2026 UPI transaction ID 636312345678'), 'not-paid');
+  assert.equal(verdict('Paying Sneha Upadhyaya ₹599 ENTER UPI PIN State Bank'), 'not-paid');
+  assert.equal(verdict('Paid to Ramesh Stores ₹599 Completed UPI transaction ID 636300000123'), 'wrong-payee');
+  for (const amount of ['₹59', '₹5,990', '₹1599.50', '₹598']) assert.equal(verdict(`Paid to Sneha Upadhyaya ${amount} Completed UPI transaction ID 636300000123`), 'wrong-amount', amount);
+  assert.equal(verdict('Paid to Sneha Upadhyaya ₹599 Completed 28 Dec 2026, 9:00 pm UPI transaction ID 636300000123'), 'too-old');
+  // Earlier the same day is possible (an order placed twice), so Sneha is told instead.
+  const early = read('Paid to Sneha Upadhyaya ₹599 Completed 29 Dec 2026, 9:00 am UPI transaction ID 636300000123');
+  assert.deepEqual([early.verdict, early.oddTime], ['ok', true]);
+  for (const text of ['', 'Hi, how are you? Call me on 919811122233 tomorrow', 'Happy birthday Asha 599', 'Hi Sneha I have paid 599 Paid to Sneha Upadhyaya please send my frame',
+    'Order receipt KR-1001 Payment being checked UPI reference 636312345678 Total ₹599 Sneha Upadhyaya payment successful', 'Pay by UPI Copy the UPI ID 8266064457@ibl Pay exactly ₹599']) assert.equal(verdict(text), 'not-receipt', text);
+  // Two possible numbers are never guessed between, and a phone number is never taken for one.
+  assert.equal(read('Paid to Sneha ₹599 Completed UPI 636312345678 636312345679').reference, '');
+  assert.equal(read('Paid to Sneha ₹599 Completed UPI 919811122233').reference, '');
+  // ₹599 is not found inside a longer number.
+  assert.equal(read('Paid to Sneha Completed UPI Ref No 636315995678').amountSeen, false);
+  assert.equal(rupeesInWords(1700), 'one thousand seven hundred');
+});
+
+test('what the browser says about a screenshot is cut down to plain, known facts', () => {
+  const { parsePaymentReading: parse } = load('src/lib/payment-reading.ts');
+  assert.equal(parse('x'), null);
+  const value = parse({ app: '<script>alert(1)</script>'.repeat(9), amountSeen: 'yes', payeeSeen: true, paidAt: '29 Dec 2026, 10:15 pm', status: 'confirmed' });
+  assert.ok(value.app.length <= 20 && !/[<>]/.test(value.app));
+  assert.deepEqual([value.amountSeen, value.payeeSeen, value.paidAt, value.status], [false, true, '29 Dec 2026, 10:15 pm', undefined]);
+});
+
+test('every page in src/app is published through the app folder', () => {
+  const walk = dir => readdirSync(resolve(root, dir), { withFileTypes: true }).flatMap(entry => entry.isDirectory() ? walk(`${dir}/${entry.name}`) : [`${dir}/${entry.name}`]);
+  for (const file of walk('src/app').filter(file => /\/(page|route)\.tsx?$/.test(file))) assert.ok(existsSync(resolve(root, file.replace(/^src\//, ''))), `${file} has no file in app/`);
+});
+
+test('order emails give Sneha everything, and the customer nothing they could misuse', async () => {
+  const email = load('src/lib/order-email.ts');
+  const order = { id: '3f2b8c1e-0000-4000-8000-000000000000', number: 1001, status: 'payment_submitted', customerName: '<b>Asha</b>', phone: '9876543210', email: 'a@example.com', address: 'House 4, Station Road', city: 'Pithoragarh', state: 'Uttarakhand', pincode: '262501',
+    items: [{ name: 'Golu Devta Aipan Frame', price: 1600, quantity: 1, request: 'Write <Asha>' }], subtotal: 1600, discount: 160, delivery: 100, total: 1540, occasionDate: '', notes: '', instagram: 'asha.joshi', upiReference: '636312345678', paymentProof: '' };
+  const shop = email.shopOrderEmail(order);
+  assert.match(shop.subject, /KR-1001, ₹1,540/);
+  for (const part of ['+91 9876543210', 'Station Road', '636312345678', 'Write <Asha>', '@asha.joshi']) assert.ok(shop.text.includes(part), part);
+  assert.doesNotMatch(shop.html, /<b>Asha|<Asha>/);
+  const customer = email.customerOrderEmail(order);
+  assert.doesNotMatch(customer.text + customer.html, /Asha|Station Road|9876543210/);
+  assert.match(customer.text, /will check that ₹1,540 has reached the shop/);
+  assert.equal(email.customerOrderEmail({ ...order, status: 'awaiting_payment' }), null);
+  assert.match(email.customerOrderEmail({ ...order, status: 'awaiting_payment', paymentProblem: true }).text, /don’t pay again/);
+  assert.equal(await email.sendOrderEmail('a@example.com', shop), false);
+});
+
+test('orders are taken only with the server’s secret, which never reaches the browser', () => {
+  const sql = readFileSync(resolve(root, 'supabase/migrations/20261229200000_secure_orders_and_match_totals.sql'), 'utf8');
+  for (const name of ['place_order', 'submit_order_payment', 'find_order', 'get_order_for_messages']) {
+    const body = sql.slice(sql.indexOf(`create function public.${name}(`)).split('$$;')[0];
+    assert.match(body, /begin\s+perform private\.check_order_secret\(p_secret\);/, name);
+  }
+  assert.match(sql, /drop function public\.place_order\(jsonb, jsonb\);/);
+  assert.match(sql, /drop function public\.submit_order_payment\(uuid, text, text\);/);
+  assert.match(sql, /create unique index orders_upi_reference_key/);
+  const walk = dir => readdirSync(dir, { withFileTypes: true }).flatMap(entry => entry.isDirectory() ? walk(resolve(dir, entry.name)) : [resolve(dir, entry.name)]);
+  for (const file of walk(resolve(root, 'src')).filter(file => /\.tsx?$/.test(file))) {
+    const text = readFileSync(file, 'utf8');
+    assert.doesNotMatch(text, /NEXT_PUBLIC_ORDER/, file);
+    if (/^"use client"/.test(text)) assert.doesNotMatch(text, /from "(@\/lib|\.)\/(order-secret|order-email|orders)"/, file);
+  }
 });

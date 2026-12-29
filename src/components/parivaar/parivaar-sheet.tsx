@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { InstagramIcon } from "@/components/icons";
 import { parivaarOffer, parivaarOpenEvent, updateParivaar, useParivaar } from "@/lib/parivaar";
 import { cleanParivaarHandle, validParivaarHandle } from "@/lib/parivaar-offer";
+import { checkoutEnabled } from "@/data/shop-ordering";
 import { ParivaarStamp, ProfileAvatar } from "./parivaar-marks";
 import { drawParivaarStory, shareParivaarStory } from "./story-card";
 import styles from "./parivaar.module.css";
@@ -74,7 +75,7 @@ export function ParivaarSheet() {
         <div className={styles.ticketStub}><span>{parivaarOffer.percent}%</span><small>off</small></div>
         <div className={styles.ticketBody}>
           <h2 id={titleId}>{unlocked ? "Your ticket is stamped." : needsHandle ? "One last thing." : "The follower price."}</h2>
-          <p>{unlocked ? `Every price on the site now shows your Parivaar price. Sneha checks @${parivaar.handle} when you order on WhatsApp.` : needsHandle ? "Tell us your Instagram username so Sneha can find you among her followers. Then we stamp your ticket." : "Follow Sneha’s studio on Instagram and every order you place is 10% less. Not just this one."}</p>
+          <p>{unlocked ? `Every price on the site now shows your Parivaar price. Sneha checks @${parivaar.handle} when you order${checkoutEnabled ? "" : " on WhatsApp"}.` : needsHandle ? "Tell us your Instagram username so Sneha can find you among her followers. Then we stamp your ticket." : "Follow Sneha’s studio on Instagram and every order you place is 10% less. Not just this one."}</p>
         </div>
         {unlocked && <ParivaarStamp size={104} landing={landing} className={styles.ticketStamp} />}
       </div>
@@ -101,7 +102,7 @@ export function ParivaarSheet() {
         </button>
         <p className={styles.howto}>{waiting ? "Followed? Come back to this tab and your ticket gets stamped." : "Opens Instagram. Follow, come back here, and we stamp your ticket."}</p>
         <button type="button" className={styles.textLink} onClick={followed}>{waiting ? "I’ve followed" : "I already follow Sneha"}</button>
-        <p className={styles.fine}>Instagram doesn’t show websites who follows whom, so Sneha checks your username on WhatsApp before applying it.</p>
+        <p className={styles.fine}>Instagram doesn’t show websites who follows whom, so Sneha checks your username {checkoutEnabled ? "when she confirms your order" : "on WhatsApp before applying it"}.</p>
       </>}
     </div>
   </dialog>;

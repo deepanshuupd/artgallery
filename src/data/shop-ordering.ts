@@ -24,7 +24,7 @@ export const shopOrdering = {
   damage: "If your piece arrives damaged, please contact Sneha within 7 days of receiving it, with your order details and clear photos of the item and packaging.",
   // Updated 14 November 2026: checkout on the website, paid by UPI with no payment gateway.
   payment: checkoutEnabled
-    ? "Pay by UPI at checkout: scan the QR code or open your UPI app with the exact total, then upload a screenshot or enter the UPI reference number. Sneha checks the payment and confirms your order. You can also ask her on WhatsApp first and pay once she confirms."
+    ? "Pay by UPI at checkout: pay the exact total to the shop’s UPI ID or QR code from any UPI app, then upload a screenshot or enter the UPI reference number. Sneha checks the payment and confirms your order."
     : "Pay by UPI once Sneha has confirmed your order total, including delivery, on WhatsApp. Scan the QR code or pay to the UPI ID she shares, then send her the UPI reference number.",
   // Confirmed by the owner on 14 November 2026.
   personalisation: "If a personalisation request needs extra cost, Sneha messages you before making it. You can pay the difference or cancel for a full refund.",
@@ -32,4 +32,7 @@ export const shopOrdering = {
 } as const;
 
 // Read from Sneha's PhonePe QR on 31 October 2026. UPI works from any UPI app, not only PhonePe.
-export const shopUpi = { id: "8266064457@ibl", name: "Sneha Upadhyaya" } as const;
+// `merchant` is for a business UPI ID (PhonePe Business, Paytm for Business or similar). UPI apps
+// may refuse "open your app" links and saved QR codes above ₹2,000 for personal IDs, so while it
+// is false the order page leads with copying the ID instead.
+export const shopUpi: { id: string; name: string; merchant: boolean } = { id: "8266064457@ibl", name: "Sneha Upadhyaya", merchant: false };

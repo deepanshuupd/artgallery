@@ -35,7 +35,8 @@ function load(react = React, observer) {
     './use-product-dialog': { useProductDialog: () => ({ current: null }) },
     './product-story': { ProductStory: () => null },
     '@/data/shop-ordering': { shopOrdering: { dispatch: 'If your requested quantity is in stock, dispatch takes 2–3 days.', shipping: 'Delivery is ₹100 on orders below ₹1,799.', payment: 'Pay by UPI at checkout.' }, shopDelivery: { charge: 100, freeFrom: 1799 }, checkoutEnabled: checkoutOn },
-    '@/lib/checkout': { deliveryFor: subtotal => subtotal >= 1799 ? 0 : 100 },
+    '@/lib/checkout': { deliveryFor: subtotal => subtotal >= 1799 ? 0 : 100, needsWording: p => /customised/i.test(p.name),
+      orderTotals: subtotal => ({ subtotal, discount: 0, delivery: subtotal >= 1799 ? 0 : 100, total: subtotal + (subtotal >= 1799 ? 0 : 100) }) },
     '@/lib/product-highlights': { getMinimumPieceQuantity: p => p.minimum ?? 1, getProductHighlights: () => [{ label: 'Material', value: 'MDF' }] },
     './inspectable-product-photo': { InspectableProductPhoto: () => null },
     '@/components/parivaar/parivaar-price': { ParivaarDetailPrice: () => null },
@@ -55,9 +56,13 @@ test('quick purchase is available in initial HTML, with subtotal and the deliver
   const html = render();
   assert.match(html, /<aside class="mobileBar" aria-label="Quick purchase">/);
   assert.match(html, /INR 1400/);
-  assert.match(html, /1 item · \+ INR 100 delivery/);
+  assert.match(html, /<strong>INR 1500<\/strong><span>1 item · delivery included/);
   assert.match(html, /<button data-quantity="1">Buy now<\/button><\/aside>/);
-  assert.match(html, /Delivery INR 100 · free on orders from INR 1799/);
+  assert.match(html, /INR 1400 \+ INR 100 delivery = <strong>INR 1500 in all\.<\/strong> Delivery is free from INR 1799/);
+  // One clear way to buy: WhatsApp is a question link, not a second order button.
+  assert.match(html, /Question first\? Ask Sneha/);
+  assert.doesNotMatch(html, /Order via WhatsApp|Ask on WhatsApp|Confirm availability/);
+  assert.match(render({ name: 'Customised Aipan Nameplate' }), /Made for you, with your names or wording/);
   assert.doesNotMatch(html, /<aside[^>]*hidden/);
 });
 test('concise factual highlights precede buying, while fulfilment remains expandable', () => {
@@ -75,7 +80,7 @@ test('quick purchase respects minimum quantities and out-of-stock enquiries', ()
   const html = render({ minimum: 10 });
   assert.match(html, /INR 14000/);
   assert.match(html, /10 items · free delivery/);
-  assert.match(html, /Free delivery on this order/);
+  assert.match(html, /10 × INR 1400, free delivery = <strong>INR 14000 in all/);
   assert.match(html, /data-quantity="10"/);
   const out = render({ inStock: false });
   assert.match(out, /<button disabled="" data-quantity="1">Add to cart/);
@@ -92,7 +97,7 @@ test('an unphotographed piece offers a photo enquiry before a purchase', () => {
   assert.doesNotMatch(html, /Buy now/);
 });
 test('the mobile subtotal identifies a ready-made hamper rather than an individual piece', () => {
-  assert.match(render({ category: 'Curated Hampers' }), /1 hamper · \+ INR 100 delivery/);
+  assert.match(render({ category: 'Curated Hampers' }), /1 hamper · delivery included/);
 });
 test('one observer hides only the duplicate bar and disconnects on unmount', () => {
   const effects = [], updates = [];

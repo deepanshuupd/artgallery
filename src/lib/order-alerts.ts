@@ -38,7 +38,7 @@ export function newOrderAlert(order: { number: number; total: number; customerNa
     `${firstName(order.customerName)}, ${order.city}`,
     ...itemLines(order.items),
     "Waiting for payment.",
-    `${getSiteUrl()}/admin/orders?show=awaiting_payment`,
+    `${getSiteUrl()}/admin/orders?show=unpaid`,
   ].join("\n");
 }
 

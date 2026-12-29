@@ -48,7 +48,13 @@
 .purchaseHeading { margin: 0; font: 600 15px/1.4 var(--font-body),sans-serif; }
 .deliverySummary { margin-top: 12px; color: #526963; font-size: 12px; line-height: 1.6; }
 .buyingActions { display: grid; gap: 10px; margin-top: 16px; }
-.buyPair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+.buyPair { display: grid; gap: 10px; align-items: start; }
+.buyPair > :first-child button { min-height: 54px; font-size: 16px; }
+.buyPair > :last-child > button { background: transparent; color: #28564f; border-color: #82958e; }
+.buyPair > :last-child > button:hover { background: #28564f0d; }
+.deliverySummary strong { color: #263c46; font-weight: 600; }
+.askFirst { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 18px; margin-top: 8px; font-size: 12px; }
+.askFirst :where(a, button) { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; color: #28564f; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .fulfilmentDetails { margin-top: 14px; border-top: 1px solid #cbd7d7; }
 .fulfilmentDetails summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; padding-block: 10px; color: #28564f; font-size: 12px; font-weight: 600; cursor: pointer; list-style: none; }
 .fulfilmentDetails summary::-webkit-details-marker { display: none; }

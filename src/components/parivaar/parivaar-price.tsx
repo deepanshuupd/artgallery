@@ -1,6 +1,7 @@
 "use client";
 import { formatPrice } from "@/lib/pricing";
 import { openParivaar, parivaarOffer, parivaarPrice, parivaarSaving, useParivaar } from "@/lib/parivaar";
+import { checkoutEnabled } from "@/data/shop-ordering";
 import { ParivaarStamp, ProfileAvatar } from "./parivaar-marks";
 import styles from "./parivaar.module.css";
 
@@ -25,7 +26,7 @@ export function ParivaarDetailPrice({ price, quantity, delivery = 0 }: { price: 
   const withDelivery = delivery ? ", delivery included" : "";
   if (unlocked) return <div className={styles.strip} data-unlocked>
     <ParivaarStamp size={46} className={styles.stripStamp} />
-    <p><span><strong>{formatPrice(parivaarPrice(total) + delivery)}</strong> your Parivaar price{forQuantity}{withDelivery}</span><small>You save {formatPrice(parivaarSaving(total))} · applied on WhatsApp</small></p>
+    <p><span><strong>{formatPrice(parivaarPrice(total) + delivery)}</strong> your Parivaar price{forQuantity}{withDelivery}</span><small>You save {formatPrice(parivaarSaving(total))} · {checkoutEnabled ? "taken off at checkout" : "applied on WhatsApp"}</small></p>
   </div>;
   return <button type="button" className={styles.strip} aria-haspopup="dialog" onClick={openParivaar}>
     <ProfileAvatar size={42} />
@@ -43,7 +44,7 @@ export function ParivaarCartNudge({ subtotal }: { subtotal: number }) {
     <div className={styles.cartStub}><strong key={saving} className={styles.bump}>{formatPrice(saving)}</strong><small>off</small></div>
     {unlocked ? <div className={styles.cartBody}>
       <p className={styles.cartTitle}>Parivaar price applied</p>
-      <p>Sneha will match @{handle} on WhatsApp.</p>
+      <p>{checkoutEnabled ? <>Sneha checks @{handle} when she confirms your order.</> : <>Sneha will match @{handle} on WhatsApp.</>}</p>
       <ParivaarStamp size={58} className={styles.cartStamp} />
     </div> : <div className={styles.cartBody}>
       <p className={styles.cartTitle}>This much is waiting for you</p>
