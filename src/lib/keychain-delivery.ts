@@ -25,20 +25,14 @@ export function shownDiscount(product: Priced & Pick<Product, "originalPrice">) 
 /** "₹160 including delivery" for a keychain, "₹1,400" for anything else. */
 export const shownPriceText = (product: Priced) => `${formatPrice(shownPrice(product))}${includedDelivery(product) ? " including delivery" : ""}`;
 
-/** One keychain charge per order, however many keychains; other pieces are quoted by Sneha. */
-export function orderDelivery(lines: Priced[]) {
-  const charge = Math.max(0, ...lines.map(includedDelivery));
-  return { charge, others: lines.some(line => !includedDelivery(line)) };
-}
-
 const separateDeliveryDetail = /^\s*(?:note\s*:\s*)?(?:delivery|shipping) charges?\b/i;
-const separateDeliverySentence = /\s*\b(?:delivery|shipping) charges are (?:separate|not included|applicable separately)[^.\n]*\.?/gi;
+// Whole sentences only, so "Bulk orders are accepted and delivery charges are separate" stays readable.
+const separateDeliverySentence = /(^|[.!?\n])[^\S\n]*(?:(?:delivery|shipping) charges (?:are (?:separate|not included|applicable|additional|quoted)|will|extra|apply)|confirm delivery charges with)[^.\n]*\.?/gi;
 
-/** Older keychain listings say delivery is separate; the shown price now includes it. */
+/** Older listings say delivery is quoted by location; the shop now shows each order's charge itself. */
 export function withoutSeparateDelivery(product: Product): Product {
-  if (!isKeychain(product)) return product;
   return { ...product,
-    description: (product.description ?? "").replace(separateDeliverySentence, "").trim(),
+    description: (product.description ?? "").replace(separateDeliverySentence, "$1").trim(),
     details: product.details.filter(detail => !separateDeliveryDetail.test(detail)),
   };
 }

@@ -26,7 +26,7 @@ function load(react = React, observer) {
     'next/link': ({ prefetch, ...props }) => element('a', props),
     '@/lib/product-image': { getProductImageUrls: p => p.image ? [p.image] : [], getProductImage: (p, src) => ({ src, cardSrc: src, alt: p.name }) },
     '@/lib/pricing': { formatPrice: value => `INR ${value}`, getDiscount: () => null },
-    '@/lib/keychain-delivery': { includedDelivery: p => p.category === 'Keychains' ? 80 : 0, shownPrice: p => p.price + (p.category === 'Keychains' ? 80 : 0), shownDiscount: () => null },
+    '@/lib/keychain-delivery': { includedDelivery: p => p.category === 'Keychains' ? 100 : 0, shownPrice: p => p.price + (p.category === 'Keychains' ? 100 : 0), shownDiscount: () => null },
     '@/lib/commerce-events': { commerceEvent() {} },
     '@/lib/whatsapp': { orderUnit: (_name, category) => category === 'Curated Hampers' ? { one: 'hamper', many: 'hampers' } : { one: 'item', many: 'items' } },
     '@/components/icons': { WhatsAppIcon: () => null, CameraIcon: () => null },
@@ -34,9 +34,10 @@ function load(react = React, observer) {
     './quantity-control': { QuantityControl: ({ value, minimum }) => element('input', { 'aria-label': 'Quantity', value, min: minimum, readOnly: true }) },
     './use-product-dialog': { useProductDialog: () => ({ current: null }) },
     './product-story': { ProductStory: () => null },
-    '@/data/shop-ordering': { shopOrdering: { dispatch: 'If your requested quantity is in stock, dispatch takes 2–3 days.', shipping: 'Delivery is ₹100 on orders below ₹1,799.', payment: 'Pay by UPI at checkout.' }, shopDelivery: { charge: 100, freeFrom: 1799 }, checkoutEnabled: checkoutOn },
-    '@/lib/checkout': { deliveryFor: subtotal => subtotal >= 1799 ? 0 : 100, needsWording: p => /customised/i.test(p.name),
-      orderTotals: subtotal => ({ subtotal, discount: 0, delivery: subtotal >= 1799 ? 0 : 100, total: subtotal + (subtotal >= 1799 ? 0 : 100) }) },
+    '@/data/shop-ordering': { shopOrdering: { dispatch: 'If your requested quantity is in stock, dispatch takes 2–3 days.', shipping: 'Delivery goes by packed size.', payment: 'Pay by UPI at checkout.' }, shopDelivery: { freeAbove: 1999 }, checkoutEnabled: checkoutOn },
+    '@/lib/checkout': { needsWording: p => /customised/i.test(p.name),
+      orderTotals: subtotal => ({ subtotal, discount: 0, delivery: subtotal > 1999 ? 0 : 100, total: subtotal + (subtotal > 1999 ? 0 : 100) }) },
+    '@/lib/delivery': { parcelTotal: () => 400 },
     '@/lib/product-highlights': { getMinimumPieceQuantity: p => p.minimum ?? 1, getProductHighlights: () => [{ label: 'Material', value: 'MDF' }] },
     './inspectable-product-photo': { InspectableProductPhoto: () => null },
     '@/components/parivaar/parivaar-price': { ParivaarDetailPrice: () => null },
@@ -58,7 +59,7 @@ test('quick purchase is available in initial HTML, with subtotal and the deliver
   assert.match(html, /INR 1400/);
   assert.match(html, /<strong>INR 1500<\/strong><span>1 item · delivery included/);
   assert.match(html, /<button data-quantity="1">Buy now<\/button><\/aside>/);
-  assert.match(html, /INR 1400 \+ INR 100 delivery = <strong>INR 1500 in all\.<\/strong> Delivery is free from INR 1799/);
+  assert.match(html, /INR 1400 \+ INR 100 delivery = <strong>INR 1500 in all\.<\/strong> One delivery charge per order, free above INR 1999/);
   // One clear way to buy: WhatsApp is a question link, not a second order button.
   assert.match(html, /Question first\? Ask Sneha/);
   assert.doesNotMatch(html, /Order via WhatsApp|Ask on WhatsApp|Confirm availability/);
@@ -124,17 +125,17 @@ test('one observer hides only the duplicate bar and disconnects on unmount', () 
   assert.equal(instance.disconnected, true);
 });
 
-test('with checkout switched off, product pages keep WhatsApp ordering and quoted delivery', () => {
+test('with checkout switched off, product pages keep WhatsApp ordering and show the same total', () => {
   checkoutOn = false;
   try {
     const Off = load();
     const html = renderToStaticMarkup(element(Off, { product }));
-    assert.match(html, /Delivery is extra, confirmed before you order\./);
+    assert.match(html, /INR 1400 \+ INR 100 delivery = <strong>INR 1500 in all/);
     assert.match(html, /Order via WhatsApp/);
-    assert.match(html, /Sneha confirms availability, the final total and timing on WhatsApp\./);
-    assert.match(html, /1 item · delivery extra/);
+    assert.match(html, /Sneha confirms availability, your total and timing on WhatsApp\./);
+    assert.match(html, /1 item · delivery included/);
     assert.match(html, /href="\/pay"/);
-    assert.doesNotMatch(html, /Buy now|free on orders from|at checkout with/);
+    assert.doesNotMatch(html, /Buy now|Delivery is extra|delivery extra|at checkout with/);
   } finally { checkoutOn = true; }
 });
 
@@ -144,10 +145,10 @@ test('a keychain shows its price with delivery included, charged once for any qu
     const Off = load();
     const page = overrides => renderToStaticMarkup(element(Off, { product: { ...product, category: 'Keychains', price: 80, ...overrides } }));
     const one = page();
-    assert.match(one, /INR 160<\/p>/);
-    assert.match(one, /Includes INR 80 delivery/);
-    assert.match(one, /<strong>INR 160<\/strong><span>1 item · incl\. INR 80 delivery/);
+    assert.match(one, /INR 180<\/p>/);
+    assert.match(one, /Includes INR 100 delivery/);
+    assert.match(one, /<strong>INR 180<\/strong><span>1 item · delivery included/);
     assert.doesNotMatch(one, /Delivery is extra|delivery extra/);
-    assert.match(page({ minimum: 3 }), /3 × INR 80 \+ INR 80 delivery = INR 320\./);
+    assert.match(page({ minimum: 3 }), /3 × INR 80 \+ INR 100 delivery = <strong>INR 340 in all/);
   } finally { checkoutOn = true; }
 });

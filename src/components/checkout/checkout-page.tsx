@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import type { CartProduct } from "@/lib/cart-quote";
 import { indianStates, needsWording, orderLabel, orderTotals, type CheckoutCustomer } from "@/lib/checkout";
-import { orderDelivery } from "@/lib/keychain-delivery";
+import { parcelTotal } from "@/lib/delivery";
 import { useParivaar } from "@/lib/parivaar";
 import { savePendingOrder } from "@/lib/pending-order";
 import { stateForPincode } from "@/lib/pincode-state";
@@ -62,7 +62,7 @@ function CheckoutForm({ catalog, catalogFailed = false, onPlaced }: Props & { on
   const lines = cart.items.map(line => ({ line, product: products.get(line.productId) }));
   const blocked = lines.find(({ line, product }) => !product || product.inStock === false || line.quantity < product.minimum);
   const subtotal = lines.reduce((sum, { line, product }) => sum + Math.round((product?.price || 0) * 100) * line.quantity, 0) / 100;
-  const { discount, delivery, total } = orderTotals(subtotal, !orderDelivery(lines.flatMap(({ product }) => product ? [product] : [])).others, parivaar.unlocked);
+  const { discount, delivery, total } = orderTotals(subtotal, parcelTotal(lines.map(({ line, product }) => ({ parcelGrams: product?.parcelGrams, quantity: line.quantity }))), parivaar.unlocked);
   // Fixed on arrival, so a field doesn't disappear while its text is being retyped.
   const [written] = useState(() => new Set(cart.items.filter(line => line.request).map(line => line.productId)));
   const wording = lines.filter(({ line, product }) => product && (needsWording(product) || written.has(line.productId)));
@@ -115,7 +115,7 @@ function CheckoutForm({ catalog, catalogFailed = false, onPlaced }: Props & { on
           <div><dt>Delivery</dt><dd>{delivery ? formatOrderAmount(delivery) : "Free"}</dd></div>
           <div className={styles.total}><dt>Total to pay</dt><dd>{formatOrderAmount(total)}</dd></div>
         </dl>
-        {delivery > 0 && <p className={styles.note}>Delivery is free from {formatOrderAmount(shopDelivery.freeFrom)}.</p>}
+        {delivery > 0 && <p className={styles.note}>Delivery goes by the packed size of your order. It is free above {formatOrderAmount(shopDelivery.freeAbove)}.</p>}
         {discount > 0 && <p className={styles.note}>Sneha checks @{parivaar.handle} among her followers when she confirms your order.</p>}
       </aside>
 

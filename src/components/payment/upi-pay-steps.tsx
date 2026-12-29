@@ -17,7 +17,7 @@ export function UpiPaySteps({ qrSvg }: { qrSvg?: string }) {
       <div className={styles.qrBody}>
         <div className={styles.code} role="img" aria-label={`UPI QR code for ${shopUpi.name}`} dangerouslySetInnerHTML={{ __html: qrSvg }} />
         <p>Paying <strong>{shopUpi.name}</strong><br />UPI ID <strong>{shopUpi.id}</strong></p>
-        <p className={styles.note}>Enter the total Sneha confirms; delivery is added to the product subtotal.</p>
+        <p className={styles.note}>Enter the total Sneha confirms, with delivery.</p>
       </div>
     </details>}
     <Link prefetch={false} href="/pay" className={styles.link}>Open the payment page →</Link>

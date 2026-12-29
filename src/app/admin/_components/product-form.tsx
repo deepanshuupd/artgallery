@@ -8,6 +8,7 @@ import { prepareProductImages } from "@/lib/product-image-upload";
 import { createProductImageStem, getProductImageUrls, normalizeImageMetadata, productCardImage, PRODUCT_IMAGE_UPLOAD_OPTIONS } from "@/lib/product-image";
 import { refreshPublicCatalog } from "@/app/admin/actions";
 import { ProductStory } from "@/components/products/product-story";
+import { deliveryFor } from "@/lib/delivery";
 import type { Product, ProductCategory } from "@/types/product";
 
 const CATEGORIES: ProductCategory[] = [
@@ -28,6 +29,7 @@ interface FormValues {
   category: ProductCategory;
   price: string;
   original_price: string;
+  parcel_grams: string;
   description: string;
   story: string;
   whatsapp_message: string;
@@ -59,6 +61,7 @@ export function ProductForm({ mode, productId, initial }: ProductFormProps) {
     category: initial?.category ?? "Keychains",
     price: initial?.price ?? "",
     original_price: initial?.original_price ?? "",
+    parcel_grams: initial?.parcel_grams ?? "",
     description: initial?.description ?? "",
     story: initial?.story ?? "",
     whatsapp_message: initial?.whatsapp_message ?? "",
@@ -227,6 +230,7 @@ export function ProductForm({ mode, productId, initial }: ProductFormProps) {
       original_price: values.original_price
         ? parseFloat(values.original_price)
         : null,
+      parcel_grams: parseInt(values.parcel_grams, 10),
       description: values.description,
       story: values.story,
       whatsapp_message: values.whatsapp_message,
@@ -468,6 +472,37 @@ export function ProductForm({ mode, productId, initial }: ProductFormProps) {
           <p className="mt-1 text-xs text-stone-500">
             Leave blank if the product isn&apos;t on sale. Must be higher than the
             price to show a discount.
+          </p>
+        </div>
+
+        <div className="sm:col-span-2">
+          <label
+            className="mb-1 block text-sm font-medium text-stone-700"
+            htmlFor={id("parcel_grams")}
+          >
+            Packed weight for delivery (grams) *
+          </label>
+          <input
+            id={id("parcel_grams")}
+            required
+            type="number"
+            inputMode="numeric"
+            min="1"
+            max="50000"
+            step="1"
+            value={values.parcel_grams}
+            onChange={(e) => set("parcel_grams", e.target.value)}
+            aria-describedby={id("parcel_grams-help")}
+            className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-stone-400"
+          />
+          <p id={id("parcel_grams-help")} className="mt-1 text-xs text-stone-500">
+            {Number(values.parcel_grams) > 0 && (
+              <strong className="text-stone-700">
+                One piece pays ₹{deliveryFor(0, Number(values.parcel_grams))} delivery.{" "}
+              </strong>
+            )}
+            Use the chargeable weight Shiprocket shows, or the bigger of the packed
+            weight and length × breadth × height in cm ÷ 5. A 34 × 34 × 4 cm box is 925.
           </p>
         </div>
       </div>

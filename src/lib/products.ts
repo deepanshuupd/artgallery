@@ -5,6 +5,7 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import type { Product } from "@/types/product";
 import { getProductImageUrls, normalizeImageMetadata } from "@/lib/product-image";
 import { withoutSeparateDelivery } from "@/lib/keychain-delivery";
+import { parcelGramsFor } from "@/lib/delivery";
 import { cleanListingText, cleanProductName } from "@/lib/catalogue-text";
 
 const supabaseConfigured =
@@ -29,6 +30,7 @@ function normalizeProduct(raw: Partial<Product> & { image?: string }): Product {
     story: raw.story ?? "",
     price: raw.price ?? 0,
     originalPrice: raw.originalPrice,
+    parcelGrams: parcelGramsFor(raw.parcelGrams, raw.slug),
     image: images[0] || "",
     images,
     imageMetadata: normalizeImageMetadata(raw.imageMetadata, images),
@@ -65,6 +67,7 @@ function mapRow(row: Record<string, unknown>): Product {
     price: row.price as number,
     originalPrice:
       row.original_price != null ? Number(row.original_price) : undefined,
+    parcelGrams: parcelGramsFor(row.parcel_grams, typeof row.slug === "string" ? row.slug : ""),
     image: imageUrls[0] || "",
     images: imageUrls,
     imageMetadata: normalizeImageMetadata(row.image_metadata, imageUrls),
@@ -92,7 +95,7 @@ const getPublishedProducts = unstable_cache(async (): Promise<Product[]> => {
 
   if (error || !data) throw new Error("The product catalog could not be loaded.");
   return data.map(mapRow);
-}, ["public-product-catalog", "stable-urls-stock-v5"], { revalidate: 60, tags: ["public-products"] });
+}, ["public-product-catalog", "stable-urls-stock-v6"], { revalidate: 60, tags: ["public-products"] });
 
 export const getProducts = cache(async (): Promise<Product[]> => {
   if (!supabaseConfigured) return loadFallbackProducts();

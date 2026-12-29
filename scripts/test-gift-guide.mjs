@@ -85,7 +85,7 @@ const keychainHtml = renderToStaticMarkup(React.createElement(KeychainBuyingGuid
   product('Keychains', 'group-design', 120, { details: ['Minimum order quantity = 2pc'] }),
   unrelated,
 ] }));
-assert.match(keychainHtml, /range from ₹160 to ₹200, including ₹80 delivery/);
+assert.match(keychainHtml, /range from ₹180 to ₹220, including ₹100 delivery/);
 assert.match(keychainHtml, /minimum 2 pieces/);
 assert.match(keychainHtml, /party return gifts/);
 assert.match(keychainHtml, /not automatically an Aipan design/);
@@ -144,7 +144,7 @@ for (const [category, expected] of [
   assert.equal(result.alternates.canonical, `https://www.kumaonrang.com/${category}`);
 }
 catalogue = fixtures.map(item => item.id === girl.id ? { ...item, price: 95 } : item);
-assert.match(renderToStaticMarkup(await GiftGuide()), /₹175 incl. delivery/, 'Prices follow current data, not editorial copy');
+assert.match(renderToStaticMarkup(await GiftGuide()), /₹195 incl. delivery/, 'Prices follow current data, not editorial copy');
 catalogue = fixtures.map(item => ({ ...item, published: false }));
 const emptyHtml = renderToStaticMarkup(await GiftGuide());
 assert.equal((emptyHtml.match(/<img\b/g) || []).length, 0);

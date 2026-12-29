@@ -13,7 +13,9 @@ import { getMinimumPieceQuantity, getProductHighlights } from "@/lib/product-hig
 import styles from "./order-sheet.module.css";
 import { OrderMessagePreview } from "./order-message-preview";
 import { commerceEvent } from "@/lib/commerce-events";
-import { parivaarPrice, useParivaar } from "@/lib/parivaar";
+import { useParivaar } from "@/lib/parivaar";
+import { orderTotals } from "@/lib/checkout";
+import { parcelTotal } from "@/lib/delivery";
 export function WhatsAppOrderSheet({ product, open, onClose, quantity, onQuantityChange }: {
   product: Product; open: boolean; onClose: () => void; quantity: number; onQuantityChange: (quantity: number) => void;
 }) {
@@ -31,8 +33,9 @@ export function WhatsAppOrderSheet({ product, open, onClose, quantity, onQuantit
   const unit = orderUnit(product.name,product.category);
   const minimumOrder = getProductHighlights(product).find(fact => fact.label === "Minimum order");
   const parivaar = useParivaar();
-  const delivery = includedDelivery(product);
-  const total = product.price * quantity + delivery;
+  const included = includedDelivery(product);
+  const subtotal = product.price * quantity, grams = parcelTotal([{ parcelGrams: product.parcelGrams, quantity }]);
+  const full = orderTotals(subtotal, grams), delivery = full.delivery;
   const member = parivaar.unlocked && product.price > 0 ? { handle: parivaar.handle } : undefined;
   const message = needsPhoto ? generateProductPhotoRequest(product, request.trim()) : generateProductOrderMessage(product,request.trim(),quantity,deliveryPincode,occasionDate,member);
   return <dialog ref={ref} className={styles.dialog} aria-labelledby={titleId} onCancel={event => { event.preventDefault(); onClose(); }}
@@ -54,7 +57,7 @@ export function WhatsAppOrderSheet({ product, open, onClose, quantity, onQuantit
       <div className={styles.sheetBody}>
         <div className={styles.productSummary}>
           <div className={styles.summaryImage}>{image.src && !imageFailed ? <Image src={image.cardSrc} alt={image.alt} fill sizes="72px" onError={() => setImageFailed(true)} /> : <CameraIcon className="h-6 w-6" />}</div>
-          <div><p>{product.category}</p><h3>{product.name}</h3><span>{formatPrice(shownPrice(product))} <small>{delivery ? `incl. ${formatPrice(delivery)} delivery` : `per ${unit.one}`}</small></span></div>
+          <div><p>{product.category}</p><h3>{product.name}</h3><span>{formatPrice(shownPrice(product))} <small>{included ? `incl. ${formatPrice(included)} delivery` : `per ${unit.one}`}</small></span></div>
         </div>
         {needsPhoto ? <p className={styles.help}>Ask Sneha for a current photograph of this exact design, its dimensions and what’s included. This is a photo enquiry, with no order commitment.</p> : <>
         {minimumOrder && <p className={styles.help}>Minimum order: {minimumOrder.value}</p>}
@@ -72,13 +75,13 @@ export function WhatsAppOrderSheet({ product, open, onClose, quantity, onQuantit
         </>}
         {needsPhoto && <><label className={styles.requestLabel} htmlFor={requestId}>Anything you’d like to see or ask? <span>Optional</span></label>
         <textarea id={requestId} className={styles.request} rows={3} maxLength={1000} placeholder="For example, the back of the magnet or a photo showing its size…" value={request} onChange={event => setRequest(event.currentTarget.value)} /></>}
-        {!needsPhoto && <p className={styles.help}>{product.inStock === false ? "Availability and preparation time are confirmed with Sneha." : "In-stock quantities dispatch in 2–3 days. Made-to-order pieces and larger quantities may take longer."} {delivery ? `Delivery is ${formatPrice(delivery)} for the whole order, however many keychains you choose` : "Delivery is extra"}; pay by UPI once Sneha confirms the total.</p>}
+        {!needsPhoto && <p className={styles.help}>{product.inStock === false ? "Availability and preparation time are confirmed with Sneha." : "In-stock quantities dispatch in 2–3 days. Made-to-order pieces and larger quantities may take longer."} {delivery ? `Delivery for this order is ${formatPrice(delivery)}` : "Delivery is free on this order"}; pay by UPI once Sneha confirms the total.</p>}
         <OrderMessagePreview message={message} />
       </div>
       <footer className={styles.sheetFooter}>
-        <div className={styles.subtotal}><span>{needsPhoto ? (delivery ? "Listed price · delivery included" : "Listed price · delivery extra") : delivery ? (member ? "Parivaar total with delivery" : "Total with delivery") : member ? "Parivaar subtotal" : "Product subtotal"}</span><strong>{member && !needsPhoto ? <>{formatPrice(parivaarPrice(product.price * quantity) + delivery)} <del>{formatPrice(total)}</del></> : formatPrice(needsPhoto ? shownPrice(product) : total)}</strong></div>
+        <div className={styles.subtotal}><span>{needsPhoto ? (included ? "Listed price · delivery included" : "Listed price") : `${member ? "Parivaar total" : "Total"} ${delivery ? "with" : "· free"} delivery`}</span><strong>{member && !needsPhoto ? <>{formatPrice(orderTotals(subtotal, grams, true).total)} <del>{formatPrice(full.total)}</del></> : formatPrice(needsPhoto ? shownPrice(product) : full.total)}</strong></div>
         <button className={styles.primary} type="submit"><WhatsAppIcon className="h-5 w-5" />Continue to WhatsApp</button>
-        <p>{needsPhoto ? "Review the photo request and press send in WhatsApp. Nothing is sent automatically." : "Review the draft and press send in WhatsApp. Nothing is sent automatically; Sneha confirms the final total and delivery."}</p>
+        <p>{needsPhoto ? "Review the photo request and press send in WhatsApp. Nothing is sent automatically." : "Review the draft and press send in WhatsApp. Nothing is sent automatically; Sneha confirms the total before you pay."}</p>
       </footer>
     </form>
   </dialog>;

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { parcelGramsFor } from "@/lib/delivery";
 import { notFound } from "next/navigation";
 import { requireAdminUser } from "@/lib/admin";
 import { ProductForm } from "../../../_components/product-form";
@@ -52,6 +53,7 @@ export default async function EditProductPage({
               product.original_price != null
                 ? String(product.original_price)
                 : "",
+            parcel_grams: String(parcelGramsFor(product.parcel_grams, product.slug)),
             description: product.description,
             story: product.story,
             whatsapp_message: product.whatsapp_message,

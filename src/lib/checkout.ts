@@ -1,6 +1,5 @@
 import type { Product } from "@/types/product";
-import { keychainDelivery, shopDelivery } from "@/data/shop-ordering";
-import { orderDelivery } from "./keychain-delivery";
+import { deliveryFor, parcelTotal } from "./delivery";
 import { cleanParivaarHandle, parivaarSaving, validParivaarHandle } from "./parivaar-offer";
 import { CartValidationError, inputText, parseCartItems, parseOccasionDate, priceCartLines } from "./cart-quote";
 import type { CartLine } from "./cart-state";
@@ -18,15 +17,10 @@ export type CheckoutRequest = { items: CartLine[]; customer: CheckoutCustomer; /
 export type OrderItem = { productId: string; name: string; path: string; price: number; quantity: number; request: string };
 export type CheckoutTotals = { items: OrderItem[]; subtotal: number; discount: number; delivery: number; total: number };
 
-/** Delivery for a product total, in rupees: free from the threshold, a flat charge below it (lower when the order is only keychains). */
-export function deliveryFor(subtotal: number, onlyKeychains = false) {
-  return subtotal >= shopDelivery.freeFrom ? 0 : onlyKeychains ? keychainDelivery : shopDelivery.charge;
-}
-
 /** What the shopper pays, worked out the same way on the product page, cart, checkout and server. */
-export function orderTotals(subtotal: number, onlyKeychains: boolean, follower = false) {
+export function orderTotals(subtotal: number, parcelGrams: number, follower = false) {
   const discount = follower ? parivaarSaving(subtotal) : 0;
-  const delivery = deliveryFor(subtotal, onlyKeychains);
+  const delivery = deliveryFor(subtotal, parcelGrams);
   return { subtotal, discount, delivery, total: Math.round((subtotal - discount + delivery) * 100) / 100 };
 }
 
@@ -81,7 +75,7 @@ export function priceCheckout(items: CartLine[], products: Product[], follower =
   if (unavailable) throw new CartValidationError(`${unavailable.name} is out of stock. Remove it, or ask Sneha on WhatsApp about availability.`);
   return {
     items: lines.map(line => ({ productId: line.id, name: line.name, path: line.path, price: line.price, quantity: line.quantity, request: line.request })),
-    ...orderTotals(subtotalPaise / 100, !orderDelivery(lines).others, follower),
+    ...orderTotals(subtotalPaise / 100, parcelTotal(lines), follower),
   };
 }
 

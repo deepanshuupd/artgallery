@@ -116,7 +116,7 @@ export default async function UttarakhandGiftsPage() {
           <p className="craft-eyebrow">Five ways to give</p>
           <h2 id="gift-ideas">Choose by the way they will enjoy it.</h2>
         </div>
-        <p className={styles.priceNote}>Keychain prices include {formatPrice(keychainDelivery)} delivery; delivery is extra on other pieces. Check each piece’s contents, custom options and minimum order.</p>
+        <p className={styles.priceNote}>Keychain prices include {formatPrice(keychainDelivery)} delivery; other pieces show theirs on the product page. Check each piece’s contents, custom options and minimum order.</p>
         <div className={`${styles.giftGrid} ${styles.visualGrid}`}>
           {ideas.map((idea) => {
             const product = idea.product;

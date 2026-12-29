@@ -47,6 +47,7 @@ function harness(initial = {}, options = {}) {
     'next/image': 'mock-image', 'next/navigation': { useRouter: () => ({
       push: path => calls.navigation.push(path), refresh() {},
     }) }, '@/lib/product-image': helpers,
+    '@/lib/delivery': { deliveryFor: () => 100 },
     '@/lib/supabase/client': { createClient: () => db },
     '@/lib/product-image-upload': { prepareProductImages: options.prepare || (async () => variants) },
     '@/app/admin/actions': { refreshPublicCatalog: async () => {} },

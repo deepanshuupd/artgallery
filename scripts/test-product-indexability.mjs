@@ -51,7 +51,7 @@ const { default: ProductPage, generateMetadata } = load('src/app/[category]/[slu
 const piece = overrides => ({
   id: 'one', slug: 'om-aipan-wall-decor', urlCategory: 'Frames', name: 'Om Aipan Wall Decor – Design 1',
   category: 'Frames', description: 'A 12-inch MDF wall decor with Aipan artwork.', story: '',
-  price: 800, image: '', images: [], featured: false, details: ['MDF', '12 inches'],
+  price: 800, parcelGrams: 950, image: '', images: [], featured: false, details: ['MDF', '12 inches'],
   whatsappMessage: '', published: true, inStock: true, ...overrides,
 });
 const original = piece();
@@ -133,8 +133,8 @@ for (const stock of [true, false, undefined]) {
   const product = schemas.find(item => item['@type'] === 'Product');
   assert.equal(product.offers.price, 800);
   assert.equal(product.offers.priceCurrency, 'INR');
-  // Checkout is off unless NEXT_PUBLIC_CHECKOUT_ENABLED=true, so no fixed delivery rate is claimed.
-  assert.equal(product.offers.shippingDetails, undefined);
+  // The same charge the page shows for one of this 12-inch piece.
+  assert.equal(product.offers.shippingDetails.shippingRate.value, 150);
   assert.equal(product.offers.availability, stock === undefined ? undefined : `https://schema.org/${stock ? 'InStock' : 'OutOfStock'}`);
   assert.ok(html.includes('MDF'), 'Specifications must be present in server HTML');
   if (stock === false) {

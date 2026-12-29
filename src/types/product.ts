@@ -30,6 +30,8 @@ export interface Product {
   story: string;
   price: number;
   originalPrice?: number;
+  /** What a courier charges for when one piece is packed, in grams (see parcel-weights.ts). */
+  parcelGrams?: number;
   image: string;
   images: string[];
   imageMetadata?: Record<string, ProductImageMetadata>;

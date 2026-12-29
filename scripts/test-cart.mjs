@@ -138,7 +138,7 @@ test('single and cart messages use the same factual item block, with requests di
     assert.ok(message.includes(block));
     assert.match(message,/Size: 14 inch\nMaterial: MDF\nIncluded: Frame and stand/);
     assert.match(message,/> Name: Riya & Aman\n> Please use blue 💙/);
-    assert.match(message,/Estimate only/);assert.match(message,/I will pay by UPI/);
+    assert.match(message,/Delivery: free/);assert.match(message,/I will pay by UPI/);
     assert.doesNotMatch(message,/Marketing copy|Legacy greeting/);
   }
   assert.match(quote.message,/\*Notes for the whole order\*\n> Gift wrap the whole order/);
@@ -196,30 +196,31 @@ test('the cart page is private to the browser, and its server HTML has an access
   assert.match(html,/Loading your cart/);assert.match(html,/<h1>Your cart<\/h1>/);
 });
 
-test('keychains add one ₹80 delivery charge per order; other pieces stay quoted by Sneha',()=>{
+test('every enquiry shows one delivery charge by packed size, and keychains show theirs in the price',()=>{
   const delivery=load('src/lib/keychain-delivery.ts');
-  const keychain=(overrides={})=>product({id:'key',slug:'key',name:'Pahadi Girl Keychain',category:'Keychains',price:80,originalPrice:120,...overrides});
-  assert.equal(delivery.shownPrice(keychain()),160);assert.equal(delivery.shownPrice(product()),1200);
-  assert.deepEqual(delivery.shownDiscount(keychain()),{percent:20,originalPrice:200});
+  const keychain=(overrides={})=>product({id:'key',slug:'key',name:'Pahadi Girl Keychain',category:'Keychains',price:80,parcelGrams:30,originalPrice:120,...overrides});
+  assert.equal(delivery.shownPrice(keychain()),180);assert.equal(delivery.shownPrice(product()),1200);
+  assert.deepEqual(delivery.shownDiscount(keychain()),{percent:18,originalPrice:220});
   assert.equal(delivery.shownDiscount(keychain({originalPrice:undefined})),null);
   const direct=whatsapp.generateProductOrderMessage(keychain(),undefined,2);
-  assert.match(direct,/Product subtotal: ₹160\*\nKeychain delivery: ₹80\n\*Total with delivery: ₹240\*/);
+  assert.match(direct,/Product subtotal: ₹160\*\nDelivery: ₹100\n\*Total with delivery: ₹260\*/);
   assert.doesNotMatch(direct,/Shipping/);
   const member=whatsapp.generateProductOrderMessage(keychain(),undefined,1,undefined,undefined,{handle:'riya'});
-  assert.match(member,/Parivaar subtotal: ₹72 \(save ₹8\)\n\nKeychain delivery: ₹80\n\*Total with delivery: ₹152\*/);
+  assert.match(member,/Parivaar subtotal: ₹72 \(save ₹8\)\n\nDelivery: ₹100\n\*Total with delivery: ₹172\*/);
   const items=[{productId:'key',quantity:1},{productId:'bell',quantity:2}];
   const only=model.prepareCartQuote(request(items),[keychain(),keychain({id:'bell',slug:'bell',price:100})]).message;
-  assert.match(only,/Keychain delivery: ₹80\n\*Total with delivery: ₹360\*/);
-  const mixed=model.prepareCartQuote(request([items[0],{productId:'frame',quantity:1}]),[keychain(),product()]).message;
-  assert.match(mixed,/Keychain delivery: ₹80\n\*Total so far: ₹1,360\*\nEstimate only\. Shipping for the other pieces/);
-  assert.doesNotMatch(whatsapp.generateProductOrderMessage(product()),/Keychain delivery|Total with delivery/);
+  assert.match(only,/Delivery: ₹100\n\*Total with delivery: ₹380\*/);
+  const mixed=model.prepareCartQuote(request([items[0],{productId:'frame',quantity:1}]),[keychain(),product({parcelGrams:1900})]).message;
+  assert.match(mixed,/Delivery: ₹200\n\*Total with delivery: ₹1,480\*\nAny customisation costs are extra/);
+  assert.match(whatsapp.generateProductOrderMessage(product({parcelGrams:1900}),undefined,2),/Delivery: free\n\*Total with delivery: ₹2,400\*/);
   const cleaned=delivery.withoutSeparateDelivery(keychain({description:'A small gift. Delivery charges are separate and depend on your location.',details:['Material: MDF','Delivery charges are applicable separately.','Note : Shipping Charges: ₹80–₹110, depending on your location.']}));
   assert.equal(cleaned.description,'A small gift.');assert.deepEqual(cleaned.details,['Material: MDF']);
-  const frame=product({details:['Delivery charges are separate']});assert.equal(delivery.withoutSeparateDelivery(frame),frame);
+  const frame=delivery.withoutSeparateDelivery(product({description:'A frame.\nDelivery charges are quoted separately.\nBulk orders are accepted and delivery charges are separate.',details:['Delivery charges are separate','Shipping : PAN India delivery available']}));
+  assert.equal(frame.description,'A frame.\n\nBulk orders are accepted and delivery charges are separate.');assert.deepEqual(frame.details,['Shipping : PAN India delivery available']);
 });
 
 test('a filled cart shows its lines and the right next step with website checkout off and on',()=>{
-  const keychain=product({id:'key',slug:'key',name:'Pahadi Girl Keychain',category:'Keychains',price:80});
+  const keychain=product({id:'key',slug:'key',name:'Pahadi Girl Keychain',category:'Keychains',price:80,parcelGrams:30});
   const items=[{productId:'key',quantity:2,request:''},{productId:'frame',quantity:1,request:''},{productId:'gone',quantity:1,request:''}];
   const render=(checkoutEnabled,lines)=>{
     const page=resolve(root,'src/components/cart/cart-page.tsx');
@@ -229,12 +230,12 @@ test('a filled cart shows its lines and the right next step with website checkou
       './cart-provider':{useCart:()=>({ready:true,items:lines,remove(){},quantity(){},request(){}})},
       './cart-controls':{CartIcon:()=>null},
     };
-    try { return renderToStaticMarkup(React.createElement(load('src/components/cart/cart-page.tsx').CartPage,{catalog:[keychain,product()].map(model.cartProduct)})); }
+    try { return renderToStaticMarkup(React.createElement(load('src/components/cart/cart-page.tsx').CartPage,{catalog:[keychain,product({parcelGrams:400})].map(model.cartProduct)})); }
     finally { overrides={};modules.delete(page); }
   };
   const off=render(false,items.slice(0,2));
-  assert.match(off,/Keychain delivery<\/dt><dd>₹80/);assert.match(off,/Total so far<\/dt><dd>₹1,440/);
-  assert.match(off,/Review my order enquiry/);assert.doesNotMatch(off,/href="\/checkout"|1,799|₹100/);
+  assert.match(off,/Delivery<\/dt><dd>₹100/);assert.match(off,/Total with delivery<\/dt><dd>₹1,460/);
+  assert.match(off,/Review my order enquiry/);assert.doesNotMatch(off,/href="\/checkout"|1,799|Confirmed by Sneha/);
   const on=render(true,items.slice(0,2));
   assert.match(on,/href="\/checkout"/);assert.match(on,/Review my WhatsApp enquiry/);
   const missing=render(false,items);

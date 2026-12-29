@@ -6,16 +6,17 @@ import { getProductPath } from "./catalog";
 import { getProductImage } from "./product-image";
 import { getSiteUrl } from "./site";
 import { createWhatsAppLink, orderEnquiryHeading, orderItemLines, productOrderFacts, orderDeliveryLines, quoteOrderRequest, orderTotalLines, orderConfirmationNote, type ParivaarMember } from "./whatsapp";
+import { parcelTotal } from "./delivery";
 import { validParivaarHandle } from "./parivaar-offer";
 
-export type CartProduct = { id: string; name: string; category: Product["category"]; path: string; price: number; image: string; alt: string; minimum: number; inStock?: boolean };
+export type CartProduct = { id: string; name: string; category: Product["category"]; path: string; price: number; parcelGrams?: number; image: string; alt: string; minimum: number; inStock?: boolean };
 export type CartDetails = { deliveryPincode: string; occasionDate: string; request: string };
 export type CartRequest = CartDetails & { items: CartLine[]; parivaar?: ParivaarMember };
 export type CartQuote = { message: string; url: string; subtotal: number; lines: (CartLine & CartProduct)[] };
 export class CartValidationError extends Error {}
 export const cartProduct = (product: Product): CartProduct => {
   const image = getProductImage(product);
-  return { id:product.id, name:product.name.trim(), category:product.category, path:getProductPath(product), price:product.price, image:image.cardSrc, alt:image.alt, minimum:getMinimumPieceQuantity(product), inStock:product.inStock };
+  return { id:product.id, name:product.name.trim(), category:product.category, path:getProductPath(product), price:product.price, parcelGrams:product.parcelGrams, image:image.cardSrc, alt:image.alt, minimum:getMinimumPieceQuantity(product), inStock:product.inStock };
 };
 export const inputText = (value: unknown, maximum: number) => {
   if (value === undefined || value === null) return "";
@@ -73,7 +74,7 @@ export function prepareCartQuote(request: CartRequest, products: Product[]): Car
     text.push(...orderItemLines({ productName:line.name, category:product.category, quantity:line.quantity, price:line.price,
       inStock:line.inStock, customizationInterest:line.request, facts:productOrderFacts(product), productUrl:`${getSiteUrl()}${line.path}` }, index+1), "");
   });
-  text.push(...orderTotalLines(subtotalPaise/100, lines, request.parivaar),
+  text.push(...orderTotalLines(subtotalPaise/100, parcelTotal(lines), request.parivaar),
     ...orderDeliveryLines(request.deliveryPincode, request.occasionDate));
   if (request.request) text.push("", "*Notes for the whole order*", quoteOrderRequest(request.request));
   text.push("", orderConfirmationNote);

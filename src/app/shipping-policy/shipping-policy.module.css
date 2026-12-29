@@ -1,0 +1,5 @@
+.charges { margin-top: 16px; padding: 0; list-style: none; border-top: 1px solid #d9c4ad; }
+.charges li { display: grid; grid-template-columns: 64px 1fr; gap: 2px 14px; padding: 12px 0; border-bottom: 1px solid #d9c4ad; }
+.charges strong { grid-row: span 2; font-size: 19px; line-height: 1.3; }
+.charges span { font-size: 15px; line-height: 1.5; }
+.charges small { grid-column: 2; font-size: 13px; line-height: 1.5; color: #67594e; }

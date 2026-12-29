@@ -32,28 +32,42 @@ function load(file) {
 }
 
 const checkout = load('src/lib/checkout.ts');
+const delivery = load('src/lib/delivery.ts');
 const { shopDelivery, keychainDelivery } = load('src/data/shop-ordering.ts');
 const product = (overrides = {}) => ({ id: 'frame', slug: 'golu-frame', name: 'Golu Devta Aipan Frame', category: 'Frames', price: 1400, image: '', images: [], details: [], published: true, inStock: true, ...overrides });
 const customer = (overrides = {}) => ({ name: 'Asha Joshi', phone: '+91 98765 43210', address: 'House 4, Station Road', city: 'Pithoragarh', state: 'Uttarakhand', pincode: '262501', ...overrides });
 
-test('delivery is the flat charge below the threshold and free from it', () => {
-  assert.equal(checkout.deliveryFor(0), shopDelivery.charge);
-  assert.equal(checkout.deliveryFor(shopDelivery.freeFrom - 0.01), shopDelivery.charge);
-  assert.equal(checkout.deliveryFor(shopDelivery.freeFrom), 0);
-  assert.equal(checkout.deliveryFor(160, true), 80);
-  assert.equal(checkout.deliveryFor(shopDelivery.freeFrom, true), 0);
-  assert.deepEqual({ ...shopDelivery }, { charge: 100, freeFrom: 1799 });
+test('delivery goes by packed weight, once per order, and is free above ₹1,999', () => {
+  for (const [grams, charge] of [[25, 100], [500, 100], [501, 150], [1000, 150], [1001, 200], [2000, 200], [2001, 250], [3000, 250], [3001, 300], [5000, 300], [5001, 450], [40000, 450]])
+    assert.equal(checkout.orderTotals(800, grams).delivery, charge, `${grams} g`);
+  assert.equal(delivery.deliveryFor(1999, 950), 150);
+  assert.equal(delivery.deliveryFor(1999.01, 950), 0);
+  assert.equal(delivery.deliveryFor(2000, 40000), 0);
+  assert.equal(keychainDelivery, 100);
+  // Pieces are added up; a follower's 10% never comes off delivery or moves the free limit.
+  assert.equal(delivery.parcelTotal([{ parcelGrams: 30, quantity: 3 }, { parcelGrams: 950 }]), 1040);
+  assert.deepEqual(checkout.orderTotals(2000, 950, true), { subtotal: 2000, discount: 200, delivery: 0, total: 1800 });
+  // The saved weight wins, then the estimate for the piece, then the default.
+  assert.equal(delivery.parcelGramsFor(700, 'maa-durga-aipan-frame'), 700);
+  assert.equal(delivery.parcelGramsFor(undefined, 'maa-durga-aipan-frame'), 1750);
+  // Two keychains go in the same box as a larger piece, at no extra delivery.
+  const { parcelWeights } = load('src/data/parcel-weights.ts');
+  for (const [slug, grams] of Object.entries(parcelWeights)) if (grams > 500) assert.equal(delivery.deliveryFor(0, grams + 60), delivery.deliveryFor(0, grams), slug);
+  for (const wrong of [null, 0, -5, 'x', 1.5]) assert.equal(delivery.parcelGramsFor(wrong, 'new-piece'), delivery.defaultParcelGrams);
 });
 
 test('the database charges the same delivery as the website', () => {
   const dir = resolve(root, 'supabase/migrations');
-  const sql = readdirSync(dir).filter(file => /order/.test(file)).map(file => readFileSync(resolve(dir, file), 'utf8')).join('\n');
+  const sql = readdirSync(dir).filter(file => /order/.test(file)).sort().map(file => readFileSync(resolve(dir, file), 'utf8')).join('\n');
   // The newest place_order is the one in use.
-  const rule = [...sql.matchAll(/delivery := case when subtotal >= (\d+) then 0(?: when only_keychains then (\d+))? else (\d+) end;/g)].at(-1);
-  assert.ok(rule, 'place_order sets delivery');
-  assert.equal(Number(rule[1]), shopDelivery.freeFrom);
-  assert.equal(Number(rule[2]), keychainDelivery);
-  assert.equal(Number(rule[3]), shopDelivery.charge);
+  const rule = [...sql.matchAll(/delivery := case[\s\S]*?end;/g)].at(-1)[0];
+  assert.equal(Number(rule.match(/when subtotal > (\d+) then 0/)[1]), shopDelivery.freeAbove);
+  assert.deepEqual([...rule.matchAll(/when grams <= (\d+) then (\d+)/g)].map(step => ({ upTo: Number(step[1]), charge: Number(step[2]) })), shopDelivery.steps.map(step => ({ ...step })));
+  assert.equal(Number(rule.match(/else (\d+) end/)[1]), shopDelivery.heavier);
+  // The migration starts every product from the website's estimates.
+  const seeded = Object.fromEntries([...sql.matchAll(/^  \('([a-z0-9-]+)', (\d+)\)/gm)].map(row => [row[1], Number(row[2])]));
+  assert.deepEqual(seeded, { ...load('src/data/parcel-weights.ts').parcelWeights });
+  assert.equal(Number(sql.match(/parcel_grams integer not null default (\d+)/)[1]), delivery.defaultParcelGrams);
   const percent = sql.match(/discount := subtotal - round\(subtotal \* (\d+) \/ 100\)/);
   assert.equal(100 - Number(percent[1]), load('src/lib/parivaar-offer.ts').parivaarOffer.percent);
 });
@@ -121,10 +135,10 @@ test('WhatsApp alerts tell Sneha what she needs without the customer’s phone o
 });
 
 test('the follower price comes off the products, never off delivery', () => {
-  assert.deepEqual(checkout.orderTotals(1400, false, true), { subtotal: 1400, discount: 140, delivery: 100, total: 1360 });
-  assert.deepEqual(checkout.orderTotals(80, true, true), { subtotal: 80, discount: 8, delivery: 80, total: 152 });
+  assert.deepEqual(checkout.orderTotals(1400, 1900, true), { subtotal: 1400, discount: 140, delivery: 200, total: 1460 });
+  assert.deepEqual(checkout.orderTotals(80, 30, true), { subtotal: 80, discount: 8, delivery: 100, total: 172 });
   // Free delivery is decided before the discount, so following never adds a delivery charge.
-  assert.deepEqual(checkout.orderTotals(1800, false, true), { subtotal: 1800, discount: 180, delivery: 0, total: 1620 });
+  assert.deepEqual(checkout.orderTotals(2100, 3400, true), { subtotal: 2100, discount: 210, delivery: 0, total: 1890 });
   assert.equal(checkout.priceCheckout([{ productId: 'frame', quantity: 1, request: '' }], [product()], true).total, 1360);
   const parsed = checkout.parseCheckoutRequest({ items: [{ productId: 'frame', quantity: 1 }], requestKey: '3f2b8c1e-0000-4000-8000-000000000000', customer: customer(), instagram: '@asha.joshi' });
   assert.equal(parsed.instagram, 'asha.joshi');
