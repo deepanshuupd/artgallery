@@ -21,7 +21,8 @@ sources.push("/brand/kumaonrang-logo-v3.webp");
 const notes = JSON.parse(await readFile("src/data/customer-note-assets.json", "utf8"));
 sources.push(notes["phone-cover-photo"].src);
 await mkdir("public/images/responsive", { recursive: true });
-const manifest = {};
+// Decorative pictures come from prepare-home-images.mjs; keep them, as this report only covers photographs.
+const manifest = Object.fromEntries(Object.entries(previous).filter(([src]) => /^\/(images|video)\//.test(src)));
 for (const src of sources) {
   const local = src.startsWith("/") ? `public${src}` : Object.values(notes).find(note => note.src === src)?.localSrc;
   const input = local ? await readFile(local.startsWith("public") ? local : `public${local}`)

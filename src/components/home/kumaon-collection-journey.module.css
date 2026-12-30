@@ -51,7 +51,8 @@
 .journey[data-motion="active"] .tag { opacity: var(--labels); transform: translateY(calc(-10px * (1 - var(--labels)))) rotate(calc(var(--swing) * (2 - var(--labels)))); }
 .journey[data-motion="active"] .captions { display: grid; width: 100%; text-align: center; font: italic 22px/1.2 var(--font-heading), serif; color: var(--home-muted, #714330); min-height: 28px; }
 .captions span { grid-area: 1/1; }.opening { opacity: var(--opening); }.middle { opacity: var(--middle); }.closing { opacity: var(--closing); }
-.journey[data-motion="active"] .skip { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border: 0; padding: 0 4px; background: transparent; font-size: 10px; color: var(--home-muted, #5e4b3e); cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+/* Above the folded cards, so a polaroid never covers part of the button. */
+.journey[data-motion="active"] .skip { position: relative; z-index: 6; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border: 0; padding: 0 4px; background: transparent; font-size: 10px; color: var(--home-muted, #5e4b3e); cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
 .journey[data-motion="active"] .scrollHint { display: flex; align-items: center; gap: 8px; font-size: 10px; letter-spacing: .08em; color: var(--home-muted, #714330); opacity: calc(1 - var(--closing)); }
 .scrollHint > span { font-size: 20px; }
 .journey[data-motion="active"] .progress { display: block; position: absolute; bottom: 0; inset-inline: 0; height: 3px; background: #a8453020; }

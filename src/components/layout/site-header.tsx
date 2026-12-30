@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { Fragment, useEffect, useRef, useState } from "react";
 
 import { AipanMenuIcon, SparkleIcon } from "@/components/icons";
 import { navigationItems } from "@/lib/navigation";
+import { useSitePath } from "@/lib/site-path";
 import { collections } from "@/lib/collections";
 import { BrandMark } from "@/components/layout/brand-mark";
 import { StudioPostcard } from "@/components/about/studio-postcard";
@@ -29,7 +29,7 @@ function isActivePath(currentPath: string, href: string) {
 }
 
 export function SiteHeader() {
-  const pathname = usePathname();
+  const pathname = useSitePath();
   const [isOpen, setIsOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);

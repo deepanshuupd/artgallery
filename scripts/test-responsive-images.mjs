@@ -95,3 +95,23 @@ test("small review photos and logo variants materially reduce transfer size", ()
     assert.ok(mobile.bytes < full.bytes * 0.6, src);
   }
 });
+
+test("a picture shown on one screen size is neither preloaded nor downloaded on the others", () => {
+  const html = renderToStaticMarkup(jsx.jsx(ResponsiveImage, {
+    src: "/video/pine-poster-mobile-v1.webp", alt: "", sizes: "100vw", media: "(max-width: 767px)", priority: true,
+  }));
+  assert.match(html, /<link rel="preload"[^>]*media="\(max-width: 767px\)"/);
+  const sources = html.match(/<source[^>]*>/g);
+  assert.equal(sources.length, 2);
+  assert.ok(sources.every(source => source.includes('media="(max-width: 767px)"')));
+  assert.match(html, /<img[^>]*src="data:image\/gif/);
+  assert.doesNotMatch(html.match(/<img[^>]*>/)[0], /srcSet/i);
+});
+
+test("homepage hero layers stay light enough for a phone", () => {
+  const phone = { "/video/pine-poster-mobile-v1.webp": [640, 30000], "/images/culture/kumaon-village-v1.webp": [828, 90000], "/images/culture/kumaoni-welcome-v1.webp": [384, 40000] };
+  for (const [src, [width, limit]] of Object.entries(phone)) {
+    const variant = manifest[src].find(item => item.width === width);
+    assert.ok(variant.avifBytes < limit, `${src} ${width}w is ${variant.avifBytes} bytes`);
+  }
+});

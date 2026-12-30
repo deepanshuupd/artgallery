@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { usePathname } from "next/navigation";
+import { useSitePath } from "@/lib/site-path";
 import { RocketBottleArt } from "./rocket-bottle-art";
 import { createRocketShow } from "./rocket-show";
 import styles from "./diwali-rocket-bottle.module.css";
 
-// Diwali 2026 falls on 8 November; the bottle retires itself after Bhai Dooj.
-// Remove this component (and its use in the root layout) once the season has passed.
+// Diwali 2026 fell on 8 November. The season has passed, so the root layout no longer
+// loads this; for next Diwali, update the date and add <DiwaliRocketBottle /> back there.
 const seasonEnds = Date.parse("2026-11-12T00:00:00+05:30");
 const helloKey = "kumaonrang-rocket-hello";
 const comboWindow = 450;
@@ -23,7 +23,7 @@ const artClasses = { rocket: styles.rocket, ember: styles.ember, liquid: styles.
 /** A rocket in a bottle on the homepage: the first tap lights its fuse, each tap launches and
  * tops up the whisky, and a full bottle sets off a shower with a शुभ दीपावली greeting. */
 export function DiwaliRocketBottle() {
-  const onHome = usePathname() === "/";
+  const onHome = useSitePath() === "/";
   const buttonRef = useRef<HTMLButtonElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const helloRef = useRef<HTMLSpanElement>(null);

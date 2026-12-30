@@ -381,22 +381,36 @@
   ],
   "/images/culture/kumaoni-welcome-v1.webp": [
     {
+      "src": "/images/responsive/cc642aef2404-256.webp",
+      "width": 256,
+      "height": 384,
+      "bytes": 25678,
+      "avifSrc": "/images/responsive/49913303c17c-256.avif",
+      "avifBytes": 14314
+    },
+    {
       "src": "/images/responsive/519aa6fb9f37-384.webp",
       "width": 384,
       "height": 576,
-      "bytes": 56600
+      "bytes": 56600,
+      "avifSrc": "/images/responsive/eeba70b1adee-384.avif",
+      "avifBytes": 26104
     },
     {
       "src": "/images/responsive/569ebd4f1c61-640.webp",
       "width": 640,
       "height": 960,
-      "bytes": 120792
+      "bytes": 120792,
+      "avifSrc": "/images/responsive/64b6ccd4d3c9-640.avif",
+      "avifBytes": 53833
     },
     {
       "src": "/images/responsive/bf8a74146815-960.webp",
       "width": 960,
       "height": 1440,
-      "bytes": 214040
+      "bytes": 214040,
+      "avifSrc": "/images/responsive/e78a909beb2e-960.avif",
+      "avifBytes": 99926
     }
   ],
   "/images/culture/kumaon-village-v1.webp": [
@@ -404,19 +418,41 @@
       "src": "/images/responsive/edba811f2be1-384.webp",
       "width": 384,
       "height": 216,
-      "bytes": 28598
+      "bytes": 28598,
+      "avifSrc": "/images/responsive/3a155553018c-384.avif",
+      "avifBytes": 11238
     },
     {
       "src": "/images/responsive/7a513d22055d-640.webp",
       "width": 640,
       "height": 360,
-      "bytes": 75884
+      "bytes": 75884,
+      "avifSrc": "/images/responsive/36acc2941903-640.avif",
+      "avifBytes": 27526
+    },
+    {
+      "src": "/images/responsive/f738386eae9c-828.webp",
+      "width": 828,
+      "height": 466,
+      "bytes": 81030,
+      "avifSrc": "/images/responsive/c62a585e32d8-828.avif",
+      "avifBytes": 42832
+    },
+    {
+      "src": "/images/responsive/75bfc54f320a-1120.webp",
+      "width": 1120,
+      "height": 630,
+      "bytes": 129014,
+      "avifSrc": "/images/responsive/41cc4a6e0982-1120.avif",
+      "avifBytes": 68666
     },
     {
       "src": "/images/responsive/0343536a3b9d-1440.webp",
       "width": 1440,
       "height": 810,
-      "bytes": 303664
+      "bytes": 303664,
+      "avifSrc": "/images/responsive/f8b21380a03b-1440.avif",
+      "avifBytes": 119714
     }
   ],
   "/images/culture/studio-note-decoration-v1.webp": [
@@ -1945,6 +1981,66 @@
       "bytes": 48954,
       "avifSrc": "/images/responsive/barati-badge-f248e4f4-afc1-4066-b674-570aceaf1833-cardwebp-0180dec03f15-640.avif",
       "avifBytes": 32910
+    }
+  ],
+  "/video/pine-poster-mobile-v1.webp": [
+    {
+      "src": "/images/responsive/32d485acc2e5-384.webp",
+      "width": 384,
+      "height": 216,
+      "bytes": 15670,
+      "avifSrc": "/images/responsive/fe3ff1c69601-384.avif",
+      "avifBytes": 9520
+    },
+    {
+      "src": "/images/responsive/ba1ef0c7e223-640.webp",
+      "width": 640,
+      "height": 360,
+      "bytes": 41754,
+      "avifSrc": "/images/responsive/6916f648fd29-640.avif",
+      "avifBytes": 23671
+    }
+  ],
+  "https://psqdrmdyucsyiuugvitd.supabase.co/storage/v1/object/public/product-images/optimized/v2/lakshmi-chowki-b9398f7c-08e4-44d1-b3d4-b1f637ae97c1-card.webp": [
+    {
+      "src": "/images/responsive/26765be3b12c-128.webp",
+      "width": 128,
+      "height": 129,
+      "bytes": 6640,
+      "avifSrc": "/images/responsive/f72be0d8aa45-128.avif",
+      "avifBytes": 4182
+    },
+    {
+      "src": "/images/responsive/ef0714256ca0-256.webp",
+      "width": 256,
+      "height": 257,
+      "bytes": 23352,
+      "avifSrc": "/images/responsive/5a04576871bd-256.avif",
+      "avifBytes": 13750
+    },
+    {
+      "src": "/images/responsive/4371fd9bfef8-384.webp",
+      "width": 384,
+      "height": 386,
+      "bytes": 44494,
+      "avifSrc": "/images/responsive/3d62993fd562-384.avif",
+      "avifBytes": 23646
+    },
+    {
+      "src": "/images/responsive/c46fb6811685-540.webp",
+      "width": 540,
+      "height": 542,
+      "bytes": 72766,
+      "avifSrc": "/images/responsive/303d5511fab5-540.avif",
+      "avifBytes": 38075
+    },
+    {
+      "src": "/images/responsive/d6416c9e9165-640.webp",
+      "width": 640,
+      "height": 643,
+      "bytes": 91278,
+      "avifSrc": "/images/responsive/b713b4687512-640.avif",
+      "avifBytes": 47735
     }
   ]
 }

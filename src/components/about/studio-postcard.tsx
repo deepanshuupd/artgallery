@@ -106,11 +106,11 @@ export function StudioPostcard() {
     <>
       <div ref={rail} className={styles.rail} data-open={isOpen}>
         <button ref={trigger} className={styles.peek} type="button" onClick={openNote}
-          aria-label="Open Sneha’s studio note" aria-haspopup="dialog" aria-expanded={isOpen} aria-controls="studio-note">
-          <span className={styles.noteTab} aria-hidden="true">For you</span>
+          aria-label="For you, from Kumaon. Open Sneha’s studio note" aria-haspopup="dialog" aria-expanded={isOpen} aria-controls="studio-note">
+          <span className={styles.noteTab} aria-hidden="true">For you</span>{" "}
           <span className={styles.miniEnvelope} aria-hidden="true">
             <span className={styles.miniFold} />
-            <span className={styles.miniAddress}>From<br />Kumaon</span>
+            <span className={styles.miniAddress}>From <br />Kumaon</span>{" "}
             <span className={styles.miniStamp}><CraftOrnament /></span>
           </span>
           <span className={styles.hint} aria-hidden="true">A little note from the hills</span>
