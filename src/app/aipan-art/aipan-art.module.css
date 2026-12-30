@@ -2,28 +2,28 @@
 .breadcrumbs { padding-block: 14px 6px; }
 .hero { display: grid; background: #923f2e; color: #fffaf1; }
 .heroCopy { padding: 28px 24px 30px; }
-.eyebrow { font: 600 10px/1.6 var(--font-body), sans-serif; letter-spacing: .13em; text-transform: uppercase; color: #9b4230; }
-.hero .eyebrow { color: #f0cfba; font-size: 11px; }
+.eyebrow { font: 600 13px/1.6 var(--font-body), sans-serif; letter-spacing: .13em; text-transform: uppercase; color: #9b4230; }
+.hero .eyebrow { color: #f0cfba; font-size: 13px; }
 .hindi { display: block; margin-top: 20px; font: 400 24px/1.3 var(--font-devanagari), serif; color: #f0cfba; }
 .hero h1 { margin-top: 10px; font: 500 clamp(48px, 12vw, 72px)/.99 var(--font-heading), serif; letter-spacing: -.025em; }
 .hero h1 em { display: inline-block; margin-top: 13px; font-size: .72em; line-height: 1.1; color: #f7e1c9; }
 .desktopBreak { display: none; }
 .heroIntro { max-width: 440px; margin-top: 22px; font-size: 13px; line-height: 1.85; color: #f2dfd4; }
-.byline { margin-top: 14px; color: #f0cfba; font-size: 10px; line-height: 1.8; }
+.byline { margin-top: 14px; color: #f0cfba; font-size: 13px; line-height: 1.8; }
 .byline a { text-decoration: underline; text-underline-offset: 3px; }
-.heroLink { display: inline-flex; align-items: center; gap: 28px; min-height: 44px; margin-top: 20px; padding: 0 0 5px; border-bottom: 1px solid #e3bca5; font-size: 13px; font-weight: 600; text-decoration: none; }
+.heroLink { display: inline-flex; align-items: center; gap: 28px; min-height: 44px; margin-top: 20px; padding: 0 0 5px; border-bottom: 1px solid #e2dfd9; font-size: 13px; font-weight: 600; text-decoration: none; }
 .heroLink:hover { color: #f5d093; border-color: currentColor; }
-.heroFigure { margin: 0; min-width: 0; background: #efe4d5; color: #5e4e40; }
+.heroFigure { margin: 0; min-width: 0; background: #f6f5f2; color: #5e4e40; }
 /* Crop the work area around the board, retaining all four artwork borders.
    The frame ratio and overscan preserve the source's 4:3 ratio without distortion. */
 .heroPhoto { position: relative; aspect-ratio: 106 / 87; overflow: hidden; background: #923f2e; }
 .heroPhoto picture { position: absolute; top: -4.5%; left: -10%; display: block; width: 116%; height: 106%; }
 .heroPhoto img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.heroFigure figcaption { padding: 11px 16px; font-size: 10px; line-height: 1.8; }
+.heroFigure figcaption { padding: 11px 16px; font-size: 13px; line-height: 1.8; }
 .heroFigure figcaption span { display: block; }
 .heroFigure figcaption a { text-decoration: underline; text-underline-offset: 3px; color: #7d3527; }
-.contents { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px 0; border-bottom: 1px solid #d8c4ae; }
-.contents a { display: flex; align-items: center; min-height: 44px; font-size: 11px; font-weight: 600; color: #785443; text-decoration: none; }
+.contents { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px 0; border-bottom: 1px solid #e2dfd9; }
+.contents a { display: flex; align-items: center; min-height: 44px; font-size: 13px; font-weight: 600; color: #785443; text-decoration: none; }
 .contents a:hover { color: #923f2e; text-decoration: underline; text-underline-offset: 5px; }
 .article section { scroll-margin-top: 116px; }
 .tradition, .occasions, .faqSection { display: grid; gap: 20px; padding-block: 34px; }
@@ -33,21 +33,21 @@
 .prose { font-size: 14px; line-height: 1.9; color: #645348; }
 .prose p + p { margin-top: 14px; }
 .prose h3 { margin-block: 22px 9px; color: #34271e; font: 600 25px/1.2 var(--font-heading), serif; }
-.factNote { margin-top: 24px; padding: 18px; border-left: 3px solid #9b4230; background: #f3e8da; }
+.factNote { margin-top: 24px; padding: 18px; border-left: 3px solid #9b4230; background: #f6f5f2; }
 .factNote h3 { margin-top: 0; }
-.designSection, .motifSection { padding-block: 36px; border-bottom: 1px solid #d8c4ae; }
+.designSection, .motifSection { padding-block: 36px; border-bottom: 1px solid #e2dfd9; }
 .designSection > .prose { margin-top: 22px; max-width: 800px; }
 .designGrid { display: grid; gap: 14px; margin-top: 26px; }
-.design { min-width: 0; padding: 22px; background: #f5ecdf; border: 1px solid #dcc8b3; scroll-margin-top: 116px; }
+.design { min-width: 0; padding: 22px; background: #f6f5f2; border: 1px solid #e2dfd9; scroll-margin-top: 116px; }
 .design h3 { margin-top: 10px; font: 600 28px/1.15 var(--font-heading), serif; text-wrap: balance; }
 .design > p:last-child { margin-top: 12px; font-size: 13px; line-height: 1.9; color: #645348; }
-.sectionNote { max-width: 830px; margin-top: 24px; color: #766353; font-size: 12px; line-height: 1.9; }
+.sectionNote { max-width: 830px; margin-top: 24px; color: #766353; font-size: 13px; line-height: 1.9; }
 .motifs { display: grid; margin-top: 24px; }
-.motifs > div { padding-block: 18px; border-top: 1px solid #d8c4ae; }
+.motifs > div { padding-block: 18px; border-top: 1px solid #e2dfd9; }
 .motifs dt { font: 600 25px/1.2 var(--font-heading), serif; }
 .motifs dd { margin-top: 9px; color: #645348; font-size: 14px; line-height: 1.9; }
-.reference { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; min-height: 24px; margin-left: 3px; vertical-align: super; color: #8e3d2e; font-size: 10px; font-weight: 600; text-decoration: none; }
-.reference:hover { background: #f0dfcf; }
+.reference { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; min-height: 24px; margin-left: 3px; vertical-align: super; color: #8e3d2e; font-size: 13px; font-weight: 600; text-decoration: none; }
+.reference:hover { background: #f6f5f2; }
 .technique { padding: 28px 22px 22px; background: #344638; color: #fff9ed; }
 .technique .eyebrow { color: #d8be91; }
 .technique h2 { margin-top: 9px; font: 500 clamp(30px, 7.6vw, 44px)/1.08 var(--font-heading), serif; }
@@ -61,42 +61,42 @@
 .steps li { padding-left: 6px; }
 .steps strong { color: #fff9ed; }
 .geruSwatch { background: #b95b43; border: 1px solid #d8886e; }
-.riceSwatch { background: #f3eadb; }
-.lineSwatch { border: 1px solid #eee1c8; position: relative; }
-.lineSwatch::after { content: ""; position: absolute; inset: 4px; border: 1px solid #eee1c8; border-radius: 50%; }
-.processSource { display: flex; flex-direction: column; gap: 2px; margin-top: 26px; padding-top: 16px; border-top: 1px solid #7a8470; color: #cdd0bf; font-size: 10px; line-height: 1.8; }
+.riceSwatch { background: #f6f5f2; }
+.lineSwatch { border: 1px solid #e2dfd9; position: relative; }
+.lineSwatch::after { content: ""; position: absolute; inset: 4px; border: 1px solid #e2dfd9; border-radius: 50%; }
+.processSource { display: flex; flex-direction: column; gap: 2px; margin-top: 26px; padding-top: 16px; border-top: 1px solid #7a8470; color: #cdd0bf; font-size: 13px; line-height: 1.8; }
 .processSource a { display: inline-flex; align-items: center; gap: 12px; width: fit-content; min-height: 36px; color: #f3e7cc; text-decoration: underline; text-underline-offset: 4px; }
-.occasions { border-bottom: 1px solid #d8c4ae; }
+.occasions { border-bottom: 1px solid #e2dfd9; }
 .shop { padding-block: 34px; }
 .shopHeading { display: grid; gap: 16px; }
 .shopIntro p { max-width: 620px; font-size: 14px; line-height: 1.85; color: #645348; }
 .shopIntro p + p { margin-top: 14px; }
-.buyingGuide { margin-top: 30px; padding: 24px; border: 1px solid #d9c5b0; background: #f5ecdf; }
+.buyingGuide { margin-top: 30px; padding: 24px; border: 1px solid #e2dfd9; background: #f6f5f2; }
 .buyingGuide h3 { font: 600 28px/1.2 var(--font-heading), serif; }
 .buyingGuide p { margin-top: 14px; font-size: 14px; line-height: 1.9; color: #645348; }
 .buyingGuide a { display: inline-block; min-height: 44px; padding-block: 10px; color: #8a3c2b; text-decoration: underline; text-underline-offset: 4px; }
-.collectionLink { display: inline-flex; align-items: center; justify-content: space-between; gap: 22px; min-height: 46px; margin-top: 17px; padding: 10px 18px; background: #344638; color: #fffaf1; font-size: 12px; font-weight: 600; text-decoration: none; border: 1px solid #344638; }
+.collectionLink { display: inline-flex; align-items: center; justify-content: space-between; gap: 22px; min-height: 46px; margin-top: 17px; padding: 10px 18px; background: #344638; color: #fffaf1; font-size: 13px; font-weight: 600; text-decoration: none; border: 1px solid #344638; }
 .collectionLink:hover { background: #25392b; }
 .productGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 26px; }
-.product { display: flex; flex-direction: column; min-width: 0; background: #f5ecdf; border: 1px solid #d9c5b0; text-decoration: none; }
-.productPhoto { position: relative; aspect-ratio: 3 / 4; background: #efe2d0; overflow: hidden; }
+.product { display: flex; flex-direction: column; min-width: 0; background: #f6f5f2; border: 1px solid #e2dfd9; text-decoration: none; }
+.productPhoto { position: relative; aspect-ratio: 3 / 4; background: #f6f5f2; overflow: hidden; }
 .productImage { object-fit: contain; padding: 12px; transition: transform 240ms ease; }
 .productCopy { display: flex; flex-direction: column; flex: 1; padding: 14px 12px 0; }
-.productLabel { color: #896549; font-size: 11px; line-height: 1.6; }
+.productLabel { color: #896549; font-size: 13px; line-height: 1.6; }
 .product h3 { margin-top: 5px; color: #34271e; font: 500 23px/1.12 var(--font-heading), serif; overflow-wrap: anywhere; }
-.price { margin-top: 10px; font-size: 12px; color: #7c3b2b; }
-.productAction { display: flex; align-items: center; justify-content: space-between; gap: 7px; min-height: 46px; margin-top: auto; padding-block: 14px; color: #7c3b2b; font-size: 10px; font-weight: 600; }
+.price { margin-top: 10px; font-size: 13px; color: #7c3b2b; }
+.productAction { display: flex; align-items: center; justify-content: space-between; gap: 7px; min-height: 46px; margin-top: auto; padding-block: 14px; color: #7c3b2b; font-size: 13px; font-weight: 600; }
 .productAction svg { flex-shrink: 0; width: 15px; }
 .product:hover { border-color: #8e4a32; }
 .product:hover .productAction { color: #344638; }
-.personal { display: grid; gap: 10px; margin-top: 24px; padding: 20px 0; border-block: 1px solid #d8c4ae; }
+.personal { display: grid; gap: 10px; margin-top: 24px; padding: 20px 0; border-block: 1px solid #e2dfd9; }
 .personal p { font-size: 13px; line-height: 1.8; }
 .personal strong { display: block; font-weight: 600; color: #423327; }
 .personal p span { display: block; color: #766353; margin-top: 4px; }
-.personal a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; width: fit-content; color: #8b3f2d; font-size: 12px; font-weight: 600; text-decoration: none; border-bottom: 1px solid #b18a6e; }
+.personal a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; width: fit-content; color: #8b3f2d; font-size: 13px; font-weight: 600; text-decoration: none; border-bottom: 1px solid #b18a6e; }
 .faqSection { padding-top: 0; }
-.faqs { min-width: 0; border-top: 1px solid #d8c4ae; }
-.faqs details { border-bottom: 1px solid #d8c4ae; }
+.faqs { min-width: 0; border-top: 1px solid #e2dfd9; }
+.faqs details { border-bottom: 1px solid #e2dfd9; }
 .faqs summary { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 56px; padding-block: 17px; font-size: 13px; font-weight: 600; line-height: 1.7; list-style: none; cursor: pointer; }
 .faqs summary::-webkit-details-marker { display: none; }
 .plus { position: relative; width: 14px; height: 14px; flex-shrink: 0; }
@@ -104,11 +104,11 @@
 .plus::after { transform: rotate(90deg); }
 .faqs details[open] .plus::after { transform: rotate(0); }
 .faqs details > p { padding: 0 24px 18px 0; font-size: 13px; line-height: 1.9; color: #645348; }
-.sources { padding-top: 22px; border-top: 1px solid #d8c4ae; color: #746354; font-size: 11px; line-height: 1.85; }
-.sources h2 { color: #514133; font-size: 12px; font-weight: 600; }
+.sources { padding-top: 22px; border-top: 1px solid #e2dfd9; color: #746354; font-size: 13px; line-height: 1.85; }
+.sources h2 { color: #514133; font-size: 13px; font-weight: 600; }
 .sources ol { display: grid; gap: 10px; list-style: decimal; padding-left: 20px; margin-top: 12px; }
 .sources li { padding-left: 4px; scroll-margin-top: 120px; }
-.sources li span { display: block; font-size: 10px; }
+.sources li span { display: block; font-size: 13px; }
 .sources a { color: #8a3c2b; text-decoration: underline; text-underline-offset: 3px; }
 .sources > p { max-width: 790px; margin-top: 16px; }
 .page a:focus-visible, .page summary:focus-visible { outline: 2px solid #aa583a; outline-offset: 5px; }
@@ -124,7 +124,7 @@
   .heroFigure figcaption { padding-inline: 20px; }
   .heroFigure figcaption span { display: inline; margin-left: 8px; }
   .contents { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 18px; padding-block: 10px; }
-  .contents a { font-size: 12px; }
+  .contents a { font-size: 13px; }
   .tradition, .occasions, .faqSection { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 64px; padding-block: 56px; }
   .prose { font-size: 15px; }
   .designSection, .motifSection { padding-block: 52px; }
@@ -142,7 +142,7 @@
   .productPhoto { aspect-ratio: 5 / 4; }
   .productImage { padding: 22px; }
   .productCopy { padding: 22px 24px 0; }
-  .productLabel { font-size: 11px; }
+  .productLabel { font-size: 13px; }
   .product h3 { font-size: 32px; margin-top: 8px; }
   .price { font-size: 14px; }
   .productAction { font-size: 13px; min-height: 60px; }

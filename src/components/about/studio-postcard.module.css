@@ -1,6 +1,7 @@
-/* Fully on screen below desktop: a half-hidden envelope read as clipped. */
+/* Pinned from the first screen to the last. It waves once, then rests, so it never pulls at the eye while reading.
+   Fully on screen below desktop: a half-hidden envelope read as clipped. */
 .rail { position: fixed; right: 8px; top: calc(150px + env(safe-area-inset-top, 0px)); z-index: 40; transform: scale(.85); transform-origin: right top; }
-.peek { --peek-step: -10px; --peek-wide: -12px; --peek-small: -8px; position: relative; display: block; width: 84px; height: 52px; cursor: pointer; border: 0; padding: 0; background: transparent; color: var(--color-espresso); transform: rotate(12deg); transform-origin: 15% 70%; animation: paper-peek 8s ease-in-out infinite; -webkit-tap-highlight-color: transparent; }
+.peek { --peek-step: -10px; --peek-wide: -12px; --peek-small: -8px; position: relative; display: block; width: 84px; height: 52px; cursor: pointer; border: 0; padding: 0; background: transparent; color: var(--color-espresso); transform: rotate(12deg); transform-origin: 15% 70%; animation: paper-peek 8s ease-in-out 1; -webkit-tap-highlight-color: transparent; }
 .noteTab { position: absolute; top: -11px; left: -8px; display: grid; place-items: center; width: 47px; height: 20px; border: 1px solid #243d32; border-radius: 3px 3px 0 0; background: #385047; color: #fffaf1; font-family: var(--font-serif); font-size: 10px; font-style: italic; line-height: 1; box-shadow: 0 2px 5px #243d3220; transform: rotate(-4deg); transition: transform .25s ease; }
 .miniEnvelope { position: relative; display: block; width: 84px; height: 46px; border: 1px solid #9d5945; border-bottom: 3px solid #9d5945; border-radius: 3px; background: #fff7eb; box-shadow: 3px 6px 14px rgba(71,43,23,.25), 0 0 0 2px #fffaf1, inset 0 0 0 3px #f2e3d9; transition: transform .25s ease; overflow: hidden; }
 .miniFold { position: absolute; inset: 0; background: linear-gradient(145deg, transparent 49%, #b88b77 49.5%, transparent 50.5%), linear-gradient(215deg, transparent 49%, #b88b77 49.5%, transparent 50.5%); opacity: .75; }
@@ -69,17 +70,15 @@
 @keyframes envelope-arrive { from { transform: translateY(18px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes backdrop-arrive { from { opacity: 0; } to { opacity: 1; } }
 
-.rail[data-origin-reading="true"] { visibility: hidden; }
-@media (max-width: 360px) { .rail { right: 6px; top: calc(210px + env(safe-area-inset-top, 0px)); }.noteTab { left: -12px; } }
-@media (max-width: 767px) {
-  .rail { transition: opacity .25s ease, visibility .25s; }
-  .rail[data-reading="true"], .rail[data-scrolled="true"] { opacity: 0; visibility: hidden; }
+.firstScreen { position: absolute; top: 0; left: 0; width: 1px; height: 55svh; pointer-events: none; }
+@media (max-width: 1023px) {
+  .rail { transition: top .6s cubic-bezier(.3, 0, .2, 1); }
 }
+@media (max-width: 360px) { .rail { right: 6px; top: calc(210px + env(safe-area-inset-top, 0px)); }.noteTab { left: -12px; } }
 @media (min-width: 640px) and (max-width: 1023px) { .rail { top: 164px; } }
+@media (max-width: 1023px) { .rail[data-settled="true"] { top: calc(100svh - 74px - env(safe-area-inset-bottom, 0px)); } }
 @media (min-width: 1024px) {
   .page { padding-inline-start: 72px; }
-  /* Keep the peeking paper in the page gutter, clear of copy and shop links. */
-  .homePage :global(section[aria-labelledby="collections-title"]) > div { padding-inline: 80px; }
   .rail { left: -44px; right: auto; top: 48%; transform: translateY(-50%); }
   .peek, .miniEnvelope { width: 96px; }
   .peek { --peek-step: 10px; --peek-wide: 12px; --peek-small: 8px; height: 76px; }
@@ -88,7 +87,7 @@
   .miniAddress { left: 10px; right: auto; bottom: 10px; }
   .miniStamp { width: 32px; height: 38px; right: 8px; left: auto; top: 8px; }
   .miniStamp > svg { width: 27px; height: 27px; }
-  .hint { position: absolute; display: block; top: 50%; left: calc(100% + 12px); width: max-content; max-width: 220px; padding: 8px 11px; background: #fffaf1; color: #755947; border: 1px solid #dfc9b3; border-radius: 4px; font-size: .65rem; opacity: 0; visibility: hidden; transform: translateY(-50%) rotate(-12deg); pointer-events: none; transition: opacity .2s ease; }
+  .hint { position: absolute; display: block; top: 50%; left: calc(100% + 12px); width: max-content; max-width: 220px; padding: 8px 11px; background: #ffffff; color: #5e4b3e; border: 1px solid #dfc9b3; border-radius: 4px; font-size: 13px; opacity: 0; visibility: hidden; transform: translateY(-50%) rotate(-12deg); pointer-events: none; transition: opacity .2s ease; }
   .peek:focus-visible .hint { visibility: visible; opacity: 1; }
 }
 @media (hover: hover) and (pointer: fine) {
@@ -103,7 +102,7 @@
 @media (prefers-reduced-motion: reduce) {
   .peek, .dialog[open], .dialog[open]::backdrop, .dialog[open] .flap, .dialog[open] .letter { animation: none; }
   .flap { z-index: 1; }
-  .miniEnvelope, .noteTab, .hint, .linkArrow { transition: none; }
+  .rail, .miniEnvelope, .noteTab, .hint, .linkArrow { transition: none; }
 }
 @media print { .rail, .dialog { display: none; } }
 
@@ -117,7 +116,7 @@
 .close { position: sticky; margin: 0 18px -44px auto; }
 .close > svg { width: 26px; height: 26px; }
 .cover { padding: 40px 98px 26px 36px; background: transparent; border-color: #bfa58b; }
-.address { color: #294635; font-size: .68rem; line-height: 1.45; letter-spacing: .025em; }
+.address { color: #294635; font-size: 13px; line-height: 1.45; letter-spacing: .025em; }
 .title { color: #943c29; font-size: 2.4rem; line-height: 1.04; margin-top: 18px; }
 .stamp { right: 24px; top: 91px; width: 58px; padding: 7px; background: #fff4e3; }
 .stamp > svg { width: 39px; height: 39px; }
@@ -125,7 +124,7 @@
 .postmark { top: 144px; right: 50px; width: 66px; }
 .messageBody { position: relative; padding: 24px 36px 36px; }
 .offer { padding-block: 13px; border-color: #a79d7c; border-style: dotted; color: #294635; }
-.offerLabel { font-size: 10px; letter-spacing: .015em; }
+.offerLabel { font-size: 13px; letter-spacing: .015em; }
 .offerValue { gap: 12px; }
 .offerValue strong { font-size: 4.2rem; }
 .offerValue > span { font-size: 1.6rem; }
@@ -134,12 +133,12 @@
 .instagram { min-height: 68px; font-size: .96rem; }
 .instagram > svg { width: 28px; height: 28px; }
 .pinterestMark { width: 28px; font-size: 32px; }
-.handle { font-size: .76rem; color: #534c3b; }
+.handle { font-size: 13px; color: #534c3b; }
 .claim { gap: 8px; min-height: 52px; border-radius: 999px; margin-top: 20px; background: #294635; font-size: .86rem; }
 .claim > svg { width: 21px; height: 21px; flex-shrink: 0; }
 .signoff { margin-top: 22px; gap: 7px; }
 .signature { font-size: 1.85rem; font-weight: 600; }
-.origin { font-size: .72rem; color: #343e30; }
+.origin { font-size: 13px; color: #343e30; }
 .envelopeBack, .flap, .envelopeFront { display: none; }
 @media (max-width: 380px) {
   .cover { padding: 36px 83px 24px 26px; }
@@ -149,7 +148,7 @@
   .offerValue > span { font-size: 1.3rem; }
   .message { font-size: .85rem; }
   .instagram { font-size: .85rem; }
-  .claim { font-size: .75rem; padding-inline: 10px; }
+  .claim { padding-inline: 10px; }
   .signature { font-size: 1.6rem; }
 }
 .letter::after { border: 0; border-image: none; background: url('/illustrations/aipan-welcome-border.svg') repeat-x center top / 48px 18px, url('/illustrations/aipan-welcome-border.svg') repeat-x center bottom / 48px 18px; }
@@ -172,5 +171,5 @@
   .offerValue strong { font-size: 3rem; }
   .offerValue > span { font-size: 1.12rem; }
 }
-.claim { font-size: .78rem; }
+.claim { font-size: 14px; }
 .signature { font-size: 1.55rem; }

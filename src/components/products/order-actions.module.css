@@ -38,9 +38,9 @@
   width: 100%;
   min-height: 54px;
   padding: 9px 18px;
-  border: 1px solid var(--shop-border, #e6e1d9);
+  border: 1px solid var(--shop-border, #e2dfd9);
   border-radius: 999px;
-  background: var(--shop-sage, #ebe7e0);
+  background: var(--shop-sage, #f6f5f2);
   color: var(--shop-copy, #9b9489);
   font-size: 13px;
   font-weight: 500;
@@ -55,7 +55,7 @@
 .badge {
   flex-shrink: 0;
   color: var(--shop-copy, #9b9489);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 500;
   line-height: 1.4;
 }

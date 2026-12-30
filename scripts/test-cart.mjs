@@ -24,7 +24,7 @@ function load(file) {
   const localRequire = name => {
     if (overrides[name]) return overrides[name];
     if (name === '@/lib/products') return { getProducts: async () => catalog };
-    if (name === 'next/navigation') return { useRouter: () => ({refresh(){}}), notFound: () => { throw new Error('NOT_FOUND'); } };
+    if (name === 'next/navigation') return { useRouter: () => ({refresh(){}}), usePathname: () => '/collection', notFound: () => { throw new Error('NOT_FOUND'); } };
     if (name === 'next/link') return function MockLink({ children, prefetch, ...props }) { return React.createElement('a', props, children); };
     if (name === 'next/image') return function MockImage({ fill, priority, ...props }) { return React.createElement('img', props); };
     if (name.endsWith('.module.css')) return new Proxy({}, { get: (_, key) => String(key) });
@@ -244,4 +244,44 @@ test('a filled cart shows its lines and the right next step with website checkou
   assert.doesNotMatch(render(true,items),/href="\/checkout"/);
   const empty=render(false,[]);
   assert.match(empty,/Your cart is empty/);assert.match(empty,/href="\/collection"/);
+});
+
+test('cards show the discount beside the price, and no follower price',()=>{
+  const {CartProvider}=load('src/components/cart/cart-provider.tsx');
+  const {ProductCard}=load('src/components/products/product-card.tsx');
+  const html=renderToStaticMarkup(React.createElement(CartProvider,null,React.createElement(ProductCard,{product:product({price:1400,originalPrice:1800})})));
+  assert.match(html,/₹1,400<\/span><del[^>]*><span class="sr-only">Was <\/span>₹1,800<\/del><span[^>]*>22% off<\/span>/);
+  assert.doesNotMatch(html,/for followers|parivaar/i);
+});
+
+test('the cart suggests other photographed, in-stock pieces that go with what is in it',async()=>{
+  const {selectCartSuggestions}=load('src/lib/cart-suggestions.ts');
+  const make=(id,category,more={})=>product({id,slug:id,name:`${id} ${category}`,category,price:100,...more});
+  const keychain=make('key-a','Keychains',{name:'Pahadi Keychain'});
+  catalog=[keychain,make('key-b','Keychains',{name:'Bal Mithai Keychain'}),make('magnet','Fridge Magnets',{name:'Pahadi Magnet'}),product(),
+    make('sold','Fridge Magnets',{inStock:false}),make('draft','Fridge Magnets',{published:false}),make('plain','Fridge Magnets',{image:''}),make('bulk','Keychains',{details:['Minimum order quantity: 10pc']})];
+  const ids=selectCartSuggestions([keychain],catalog).map(item=>item.id);
+  assert.ok(ids.includes('magnet')&&ids.includes('key-b'));
+  for(const id of ['key-a','sold','draft','plain','bulk'])assert.ok(!ids.includes(id),id);
+  assert.equal(new Set(ids).size,ids.length);
+  assert.deepEqual(selectCartSuggestions([],catalog),[]);
+  const {GET}=load('src/app/api/cart/details/route.ts');
+  const response=await GET(new Request('http://localhost/api/cart/details?ids=key-a,unknown,draft,../bad'));
+  assert.equal(response.status,200);assert.equal(response.headers.get('cache-control'),'no-store');
+  const body=await response.json();
+  assert.deepEqual(body.products.map(item=>item.id),['key-a']);
+  assert.ok(body.suggestions.length>=2&&body.suggestions.every(item=>item.image&&item.price>0));
+});
+
+test('cards send only their first photo; the others wait for a mouse to rest on the card',()=>{
+  const {CartProvider}=load('src/components/cart/cart-provider.tsx');
+  const {ProductCard}=load('src/components/products/product-card.tsx');
+  const html=renderToStaticMarkup(React.createElement(CartProvider,null,React.createElement(ProductCard,{product:product({images:['/images/frame.webp','/images/side.webp','/images/back.webp']})})));
+  assert.equal(html.match(/<img/g).length,1);
+  assert.doesNotMatch(html,/side\.webp|back\.webp/);
+  const source=readFileSync(resolve(root,'src/components/products/hover-photos.tsx'),'utf8');
+  const value=name=>Number(source.match(new RegExp(`const ${name} = (\\d+)`))[1]);
+  // Automatic movement has to end within five seconds or offer a pause button (WCAG 2.2.2).
+  assert.ok(value('firstWait')+value('eachPhoto')*(value('mostPhotos')-1)<5000);
+  assert.match(source,/prefers-reduced-motion: reduce/);
 });

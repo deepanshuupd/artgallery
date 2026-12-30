@@ -7,7 +7,7 @@
   display: grid;
   gap: 24px;
   padding-block: 16px 28px;
-  border-bottom: 1px solid #d9c4ad;
+  border-bottom: 1px solid #e2dfd9;
 }
 
 .hero h1 {
@@ -33,7 +33,7 @@
 .quickNote {
   align-self: center;
   padding: 18px 20px;
-  background: #eee5d8;
+  background: #f6f5f2;
   border-left: 2px solid #a47545;
 }
 
@@ -45,7 +45,7 @@
 }
 
 .artNote {
-  background: #f2e2d9;
+  background: #f6f5f2;
   border-color: var(--color-geru);
 }
 
@@ -80,15 +80,15 @@
   grid-template-columns: 25px 1fr;
   gap: 12px;
   padding: 19px 16px;
-  background: #fbf7f0;
-  border: 1px solid #e5d8c6;
+  background: #ffffff;
+  border: 1px solid #e2dfd9;
 }
 
 .priceNote {
   max-width: 760px;
   margin-bottom: 18px;
   color: #67594e;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.7;
 }
 
@@ -151,8 +151,8 @@
   display: block;
   aspect-ratio: 1;
   overflow: hidden;
-  background: #eee5d8;
-  border: 1px solid #e5d8c6;
+  background: #f6f5f2;
+  border: 1px solid #e2dfd9;
 }
 
 .productImage {
@@ -162,7 +162,7 @@
 
 .productName {
   margin-top: 4px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -176,7 +176,7 @@
 
 .minimum {
   color: #67594e;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -187,8 +187,8 @@
   justify-content: space-between;
   gap: 8px;
   color: #813c2c;
-  border-bottom: 1px solid #c8ad96;
-  font-size: 12px;
+  border-bottom: 1px solid #e2dfd9;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -212,7 +212,7 @@
   margin-top: 12px;
   margin-bottom: 4px;
   color: #67594e;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.65;
 }
 
@@ -229,7 +229,7 @@
 .occasion {
   min-width: 0;
   scroll-margin-top: 110px;
-  border-bottom: 1px solid #d9c4ad;
+  border-bottom: 1px solid #e2dfd9;
 }
 
 .occasion summary {
@@ -274,7 +274,7 @@
 
 .kicker {
   color: #75614f;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: .06em;
   text-transform: uppercase;
@@ -306,7 +306,7 @@
   min-height: 44px;
   margin-top: 8px;
   color: #813c2c;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   text-decoration: underline;
   text-decoration-color: #b9977f;
@@ -329,16 +329,16 @@
 
 .noteCard {
   padding: 22px;
-  background: #e9e8dd;
-  border: 1px solid #d5d3bf;
+  background: #f6f5f2;
+  border: 1px solid #e2dfd9;
 }
 
 .faqs {
-  border-top: 1px solid #d9c4ad;
+  border-top: 1px solid #e2dfd9;
 }
 
 .faqs details {
-  border-bottom: 1px solid #d9c4ad;
+  border-bottom: 1px solid #e2dfd9;
 }
 
 .faqs summary {
@@ -368,7 +368,7 @@
   gap: 12px;
   margin-top: 32px;
   padding: 23px 20px;
-  background: #eee5d8;
+  background: #f6f5f2;
 }
 
 .related h2 {
@@ -386,18 +386,18 @@
   display: grid;
   gap: 6px;
   padding-block: 28px;
-  border-bottom: 1px solid #d9c4ad;
+  border-bottom: 1px solid #e2dfd9;
 }
 
 .tradition > div > p.source {
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .artCard {
   scroll-margin-top: 110px;
   padding: 22px 20px;
-  border: 1px solid #e5d8c6;
-  background: #fbf7f0;
+  border: 1px solid #e2dfd9;
+  background: #ffffff;
 }
 
 .pieceLinks {
@@ -406,7 +406,7 @@
 }
 
 .pieceLinks li + li {
-  border-top: 1px solid #e5d8c6;
+  border-top: 1px solid #e2dfd9;
 }
 
 .pieceLinks .textLink {
@@ -418,8 +418,8 @@
 
 .checklist {
   padding: 24px 20px 16px;
-  background: #e9e8dd;
-  border: 1px solid #d5d3bf;
+  background: #f6f5f2;
+  border: 1px solid #e2dfd9;
 }
 
 .checklist dl {

@@ -16,6 +16,7 @@ const offerInquiry = createWhatsAppLink(
 export function StudioPostcard() {
   const dialog = useRef<HTMLDialogElement>(null);
   const rail = useRef<HTMLDivElement>(null);
+  const firstScreen = useRef<HTMLSpanElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const restoreFocus = useRef(false);
   const savedOverflow = useRef<string | null>(null);
@@ -32,59 +33,22 @@ export function StudioPostcard() {
     const updateVisibility = () => {
       if (rail.current) rail.current.dataset.paused = String(document.hidden);
     };
-    // On phones the pinned note covers headings and photos further down,
-    // so it belongs to the first screen only (see the max-width rule in CSS).
-    let frame = 0;
-    const updateScrolled = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        if (rail.current) rail.current.dataset.scrolled = String(window.scrollY > window.innerHeight * 0.6);
-      });
-    };
     updateVisibility();
-    updateScrolled();
     document.addEventListener("visibilitychange", updateVisibility);
-    window.addEventListener("scroll", updateScrolled, { passive: true });
     return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", updateScrolled);
       document.removeEventListener("visibilitychange", updateVisibility);
       if (savedOverflow.current !== null) document.body.style.overflow = savedOverflow.current;
     };
   }, []);
 
+  // On phones it settles in the bottom corner once the first screen has gone by, clear of the headings.
   useEffect(() => {
-    const customerNotes = document.getElementById("customer-notes");
-    const productGrids = [...document.querySelectorAll(".store-product-grid, [data-product-shelf]")];
-    const originStory = document.querySelector('section[aria-labelledby="heritage-title"], [data-story-map-section]');
-    const postcard = rail.current;
-    const sections = [customerNotes, originStory].filter((section): section is Element => section !== null);
-    if ((!sections.length && !productGrids.length) || !postcard || !("IntersectionObserver" in window)) return;
-    // Preserve the offer elsewhere without placing it over the origin map.
-    const visible = new Set<Element>();
-    const update = () => {
-      // On mobile the note stays out of the way of reading and product photos.
-      postcard.dataset.reading = String((customerNotes !== null && visible.has(customerNotes)) || productGrids.some(grid => visible.has(grid)));
-      postcard.dataset.originReading = String(originStory !== null && visible.has(originStory));
-    };
-    const track = (entries: IntersectionObserverEntry[]) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) visible.add(entry.target);
-        else visible.delete(entry.target);
-      }
-      update();
-    };
-    const observer = new IntersectionObserver(track, { rootMargin: "-74px 0px 0px", threshold: 0 });
-    // Grids count only once they reach the band where the note is pinned.
-    const gridObserver = new IntersectionObserver(track, { rootMargin: "-130px 0px -65% 0px", threshold: 0 });
-    sections.forEach(section => observer.observe(section));
-    productGrids.forEach(grid => gridObserver.observe(grid));
-    return () => {
-      observer.disconnect();
-      gridObserver.disconnect();
-      delete postcard.dataset.reading;
-      delete postcard.dataset.originReading;
-    };
+    if (!firstScreen.current || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (rail.current) rail.current.dataset.settled = String(!entry.isIntersecting);
+    });
+    observer.observe(firstScreen.current);
+    return () => observer.disconnect();
   }, []);
 
   const openNote = () => {
@@ -104,6 +68,7 @@ export function StudioPostcard() {
 
   return (
     <>
+      <span ref={firstScreen} className={styles.firstScreen} aria-hidden="true" />
       <div ref={rail} className={styles.rail} data-open={isOpen}>
         <button ref={trigger} className={styles.peek} type="button" onClick={openNote}
           aria-label="For you, from Kumaon. Open Sneha’s studio note" aria-haspopup="dialog" aria-expanded={isOpen} aria-controls="studio-note">

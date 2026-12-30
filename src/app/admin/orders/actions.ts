@@ -66,6 +66,23 @@ export async function markTold(id: string, news: string) {
   revalidatePath("/admin/orders");
 }
 
+/** Remembers that Sneha opened the message to someone who didn't finish checkout. */
+export async function markLeadContacted(id: string) {
+  const supabase = await adminDatabase();
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return;
+  await supabase.from("checkout_leads").update({ contacted_at: new Date().toISOString() }).eq("id", id);
+  revalidatePath("/admin/orders");
+}
+
+export async function deleteLead(formData: FormData) {
+  const supabase = await adminDatabase();
+  const id = String(formData.get("id") ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(id)) throw new Error("Invalid request.");
+  const { error } = await supabase.from("checkout_leads").delete().eq("id", id);
+  if (error) throw new Error("It could not be removed.");
+  revalidatePath("/admin/orders");
+}
+
 /** Lets Sneha see for herself that order emails arrive. */
 export async function sendTestEmail() {
   await adminDatabase();

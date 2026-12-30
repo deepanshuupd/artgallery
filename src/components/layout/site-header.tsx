@@ -51,7 +51,7 @@ export function SiteHeader() {
 
   return (
     <>
-    <header ref={header} onBlur={event => { if (isOpen && !event.currentTarget.contains(event.relatedTarget)) setIsOpen(false); }} onKeyDown={event => { if (event.key === "Escape" && isOpen) { setIsOpen(false); menuButton.current?.focus(); } }} className={`${styles.header} sticky top-0 z-50 border-b border-[rgba(168,69,48,0.16)] bg-[rgba(255,250,241,0.92)] backdrop-blur-xl`}>
+    <header ref={header} onBlur={event => { if (isOpen && !event.currentTarget.contains(event.relatedTarget)) setIsOpen(false); }} onKeyDown={event => { if (event.key === "Escape" && isOpen) { setIsOpen(false); menuButton.current?.focus(); } }} className={`${styles.header} sticky top-0 z-50 border-b border-[rgba(168,69,48,0.16)] bg-[rgba(255,255,255,0.95)] backdrop-blur-xl`}>
       <div className={`mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-4 py-2 sm:px-6 sm:py-2 lg:px-8`}>
         <Link
           aria-label="KumaonRang home"
@@ -71,7 +71,7 @@ export function SiteHeader() {
                 prefetch={false}
                 key={item.href}
                 className={[
-                  "rounded-full px-3 py-2 text-xs font-medium uppercase tracking-[0.14em] transition-all duration-300 lg:px-4",
+                  "rounded-full px-3 py-2 text-sm font-medium transition-all duration-300 lg:px-4",
                   item.href === "/curated-hampers" ? styles.hamperLink : "",
                   active
                     ? "bg-[var(--color-geru)] text-[var(--color-biswar)] shadow-[0_10px_24px_rgba(168,69,48,0.2)]"
@@ -104,7 +104,7 @@ export function SiteHeader() {
 
       <div
         className={[
-          `${styles.mobilePanel} border-t border-[rgba(168,69,48,0.16)] bg-[rgba(255,250,241,0.98)] transition-[max-height,opacity] duration-300 md:hidden`,
+          `${styles.mobilePanel} border-t border-[rgba(168,69,48,0.16)] bg-white transition-[max-height,opacity] duration-300 md:hidden`,
           isOpen ? styles.mobilePanelOpen : "",
         ].join(" ")}
         id="mobile-navigation"
@@ -122,7 +122,7 @@ export function SiteHeader() {
               <Link
                 prefetch={false}
                 className={[
-                  "flex min-h-11 items-center rounded-xl px-4 py-2 text-xs font-medium uppercase tracking-[0.16em] transition-colors duration-300",
+                  "flex min-h-11 items-center rounded-xl px-4 py-2 text-base font-medium transition-colors duration-300",
                   item.href === "/curated-hampers" ? styles.hamperLink : "",
                   active
                     ? "bg-[var(--color-geru)] text-[var(--color-biswar)]"

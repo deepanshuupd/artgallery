@@ -9,13 +9,12 @@
   --home-geru: #994831;
   --home-buransh: #713d50;
   --home-marigold: #ebbc62;
-  --home-paper: #fffaf2;
-  --home-mist: #e4eff0;
-  --home-chalk: #f8faf6;
-  --home-sage: #e4ecdf;
-  --home-gold-wash: #f7e5b8;
-  --home-section-border: #cad8d0;
-  --home-journey-glow: #d7e6dc70;
+  --home-paper: #ffffff;
+  --home-mist: #ffffff;
+  --home-chalk: #ffffff;
+  --home-sage: #ffffff;
+  --home-gold-wash: #ffffff;
+  --home-section-border: #e2dfd9;
   --home-mat-pine: #c6dcd1;
   --home-mat-gold: #f1c982;
   --home-mat-river: #bfd7df;
@@ -58,7 +57,7 @@
 .page :global(.heritage-hero) {
   border-bottom: 0;
   background-color: var(--home-mist);
-  background-image: linear-gradient(120deg, var(--home-mist) 35%, #dce9e4);
+  background-image: none;
   background-size: auto;
 }
 .page :global(.heritage-hero__grid) { padding-block: 36px 30px; }
@@ -98,14 +97,16 @@
   margin-top: 0;
   color: var(--home-ink);
   background: var(--home-gold-wash);
-  border-block: 0;
+  border-block: 1px solid var(--home-section-border);
+  border-bottom: 0;
   padding-block: 40px;
 }
 .page :global(.heritage-gifting__ornament) { color: var(--home-geru); opacity: .24; }
 .page :global(.heritage-gifting__photo) {
-  border-color: var(--home-paper);
+  border: 1px solid var(--home-section-border);
+  padding: 6px;
   background: var(--home-paper);
-  box-shadow: 0 8px 24px #60401d24;
+  box-shadow: 0 8px 24px #2f241d1f;
 }
 .page :global(.heritage-gifting__photo > span) { color: var(--home-ink); }
 .page :global(.heritage-gifting .craft-eyebrow) { color: var(--home-pine); }
@@ -113,7 +114,7 @@
 .page :global(.heritage-gifting__intro),
 .page :global(.heritage-occasions details p) { color: var(--home-muted); font-size: 14px; }
 .page :global(.heritage-occasions),
-.page :global(.heritage-occasions details) { border-color: #b9a879; }
+.page :global(.heritage-occasions details) { border-color: #d3cfc7; }
 .page :global(.heritage-occasions summary) { font-size: 14px; min-height: 48px; }
 .page :global(.heritage-occasions summary > span) { color: var(--home-pine); font-size: 22px; }
 

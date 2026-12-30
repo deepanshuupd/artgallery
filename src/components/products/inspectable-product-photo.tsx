@@ -15,9 +15,11 @@ type Gesture = {
 };
 
 /** Inspect the existing full-size source; zoom never requests another image. */
-export function InspectableProductPhoto({ src, alt, label, imageClassName, priority = false, sizes, onError }: {
+export function InspectableProductPhoto({ src, alt, label, imageClassName, priority = false, sizes, onError, onOpen }: {
   src: string; alt: string; label: string; imageClassName: string;
   priority?: boolean; sizes: string; onError: () => void;
+  /** Tapping opens the full-screen photo instead of zooming in place. */
+  onOpen?: () => void;
 }) {
   const [zoomed, setZoomed] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -69,7 +71,7 @@ export function InspectableProductPhoto({ src, alt, label, imageClassName, prior
 
   return <>
     <button ref={buttonRef} type="button" className={styles.photo} data-magnified={zoomed || undefined}
-      aria-label={label} aria-pressed={zoomed} aria-describedby={helpId} disabled={!loaded}
+      aria-label={label} aria-pressed={onOpen ? undefined : zoomed} aria-haspopup={onOpen ? "dialog" : undefined} aria-describedby={onOpen ? undefined : helpId} disabled={!loaded && !onOpen}
       onPointerEnter={event => { if (loaded && supportsHover(event)) { pointAt(event); setZoomed(true); } }}
       onPointerLeave={event => { if (supportsHover(event)) { setZoomed(false); gesture.current = null; } }}
       onPointerDown={begin} onPointerMove={move}
@@ -77,6 +79,7 @@ export function InspectableProductPhoto({ src, alt, label, imageClassName, prior
       onPointerCancel={() => { if (gesture.current) gesture.current.moved = true; }}
       onBlur={() => { setZoomed(false); gesture.current = null; }}
       onClick={event => {
+        if (onOpen) { if (event.detail === 0 || !gesture.current?.moved) onOpen(); return; }
         // Mouse users inspect on hover. A swipe or drag must never become a zoom toggle.
         if (event.detail !== 0 && (gesture.current?.hover || gesture.current?.moved)) return;
         if (!zoomed) {
@@ -98,10 +101,10 @@ export function InspectableProductPhoto({ src, alt, label, imageClassName, prior
         onLoad={() => setLoaded(true)} onError={onError} />
       <span className={styles.hint} aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="10" cy="10" r="6" /><path d="m15 15 5 5M7 10h6" />{!zoomed && <path d="M10 7v6" />}</svg>
-        <span className={styles.mouseHint}>{zoomed ? "Move to inspect · 2.4×" : "Hover to zoom"}</span>
+        <span className={styles.mouseHint}>{zoomed ? onOpen ? "Click for full screen" : "Move to inspect · 2.4×" : "Hover to zoom"}</span>
         <span className={styles.touchHint}>{zoomed ? "Drag to inspect · tap to reset" : "Tap to zoom"}</span>
       </span>
     </button>
-    <span id={helpId} className="sr-only">Hover and move to inspect. On touch screens, tap to zoom, drag to explore and tap to reset. With a keyboard, press Enter to zoom, arrow keys to explore and Escape to reset.</span>
+    {!onOpen && <span id={helpId} className="sr-only">Hover and move to inspect. On touch screens, tap to zoom, drag to explore and tap to reset. With a keyboard, press Enter to zoom, arrow keys to explore and Escape to reset.</span>}
   </>;
 }

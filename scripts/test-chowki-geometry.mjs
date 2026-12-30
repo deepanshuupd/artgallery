@@ -75,14 +75,18 @@ test("paths are finite, compact and rounded to two decimals at most", () => {
   assert.ok(text.length < 40_000, `${text.length} characters of geometry`);
 });
 
-test("the homepage draws the first dot itself and loads the strokes later", () => {
+test("five taps draw the chowki and end on the one in the shop", () => {
   const read = file => readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8");
-  const section = read("components/aipan/bindu-chowki.tsx");
+  const section = read("components/aipan/bindu-chowki.tsx"), css = read("components/aipan/bindu-chowki.module.css");
   assert.equal(section.match(/const DOT = "([^"]+)"/)[1], board.dot, "the waiting dot is the drawing's own dot");
   assert.match(section, /import\("\.\/chowki-drawing"\)/);
   assert.doesNotMatch(section, /from "(@\/lib\/chowki-geometry|\.\/chowki-drawing)"/, "the geometry must not ship with the page");
+  for (const words of ["Tap to draw", "Tap again", "One last tap"]) assert.ok(section.includes(`"${words}"`), `prompts "${words}"`);
+  assert.match(section, /setTimeout\(reveal, REST_MS\)/, "the last tap leads to the real chowki by itself");
+  assert.match(section, /product\.price[\s\S]*<AddToCartButton[\s\S]*View this chowki/, "it is then promoted with its price and a way to buy it");
+  assert.match(section, /Skip to the real chowki/, "nobody has to tap five times");
   assert.match(section, /aria-live="polite" aria-atomic="true"/);
-  assert.match(read("components/aipan/bindu-chowki.module.css"), /prefers-reduced-motion: reduce/);
+  assert.match(css, /prefers-reduced-motion: reduce/);
   const homepage = read("app/page.tsx");
   assert.match(homepage, /product\.slug === "aipan"/, "only the chowki that was drawn may be shown as the real one");
   const order = ["HeroSection", "FeaturedCollections", "BinduChowki", "CustomerNotes", "ShopPicks", "CuratedHampersSection", "HeritageStory"]

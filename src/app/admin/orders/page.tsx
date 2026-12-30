@@ -3,11 +3,12 @@ import { requireAdminUser } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
 import { orderLabel } from "@/lib/checkout";
 import { createWhatsAppLinkTo, formatOrderAmount } from "@/lib/whatsapp";
-import { newsFor, nextStep, orderMessage } from "@/lib/order-messages";
+import { leadMessage, newsFor, nextStep, orderMessage } from "@/lib/order-messages";
+import { openLeads, savedLead } from "@/lib/checkout-leads";
 import { emailConfigured } from "@/lib/order-email";
 import { fullOrder, type FullOrder } from "@/lib/orders";
-import { sendTestEmail, updateOrder } from "./actions";
-import { AskFirstButton, CopyButton, TellCustomer } from "./order-buttons";
+import { deleteLead, sendTestEmail, updateOrder } from "./actions";
+import { AskFirstButton, CopyButton, MessageLead, TellCustomer } from "./order-buttons";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +26,7 @@ const filters = [
   { key: "pack", label: "Pack and send", status: "confirmed", oldestFirst: true, empty: "Nothing to pack." },
   { key: "sent", label: "Sent", status: "dispatched", oldestFirst: false, empty: "No parcels on the way." },
   { key: "unpaid", label: "Not paid yet", status: "awaiting_payment", oldestFirst: false, empty: "No unpaid orders." },
+  { key: "unfinished", label: "Didn’t finish", status: "", oldestFirst: false, empty: "Nobody has left checkout half way." },
   { key: "all", label: "All", status: "", oldestFirst: false, empty: "No orders yet." },
 ];
 const problems: Record<string, string> = {
@@ -63,7 +65,13 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
     // Orders of the same amount can be mistaken for each other when there is no reference number.
     supabase.from("orders").select("*").in("status", ["payment_submitted", "confirmed", "dispatched"]).gte("created_at", weekAgo()).limit(300),
     /^[0-9a-f-]{36}$/i.test(done) ? supabase.from("orders").select("*").eq("id", done) : { data: null }]);
-  const orders = (data ?? []).map(fullOrder), others = (recent ?? []).map(fullOrder), justDone = finished?.[0] ? fullOrder(finished[0]) : null;
+  // People who filled in checkout and left. Someone who has ordered since is not in the list.
+  const { data: leadRows, error: leadError } = await supabase.from("checkout_leads").select("*").order("updated_at", { ascending: false }).limit(200);
+  const { data: leadOrders } = leadRows?.length ? await supabase.from("orders").select("phone, created_at").in("phone", [...new Set(leadRows.map(row => row.phone))]) : { data: [] };
+  const leads = openLeads((leadRows ?? []).map(savedLead), (leadOrders ?? []).map(row => ({ phone: String(row.phone), createdAt: String(row.created_at) })));
+  counts.unfinished = leads.filter(lead => !lead.contactedAt).length;
+  const showLeads = show.key === "unfinished" && !wanted;
+  const orders = showLeads ? [] : (data ?? []).map(fullOrder), others = (recent ?? []).map(fullOrder), justDone = finished?.[0] ? fullOrder(finished[0]) : null;
   const untold = others.filter(order => newsFor(order) && order.customerTold !== newsFor(order) && order.id !== justDone?.id);
 
   // Screenshots live in a private bucket; signed links let the admin view them for an hour.
@@ -100,7 +108,24 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
     {untold.length > 0 && !wanted && <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900"><p className="font-medium">Not told yet</p>
       <ul className="mt-1">{untold.slice(0, 8).map(order => <li key={order.id}><Link className="inline-flex min-h-9 items-center underline" href={`/admin/orders?q=${orderLabel(order.number)}`}>{orderLabel(order.number)}, {order.customerName}: {order.status === "confirmed" ? "payment confirmed" : "parcel sent"}</Link></li>)}</ul></div>}
     {error && <p className="rounded-lg bg-red-50 p-4 text-sm text-red-700">Orders could not be loaded. Refresh the page to try again.</p>}
-    {!error && !orders.length && <p className="rounded-xl border border-stone-200 bg-white p-6 text-sm text-stone-500">{wanted ? `No order matches “${wanted}”.` : show.empty}</p>}
+    {showLeads && <section aria-label="Didn’t finish checkout">
+      <p className="mb-4 text-sm text-stone-600">They gave their name and number at checkout but didn’t place the order. The page tells them you may message to help.</p>
+      {leadError && <p className="rounded-lg bg-red-50 p-4 text-sm text-red-700">This list isn’t switched on yet. The database update for it still has to be applied.</p>}
+      {!leadError && !leads.length && <p className="rounded-xl border border-stone-200 bg-white p-6 text-sm text-stone-500">{show.empty}</p>}
+      <div className="grid gap-4">{leads.map(lead => <article key={lead.id} className="rounded-xl border border-stone-200 bg-white p-4 sm:p-5">
+        <h2 className="font-serif text-xl text-stone-900">{lead.name} · {formatOrderAmount(lead.total)}</h2>
+        <p className="text-xs text-stone-500">{when(lead.updatedAt)}{lead.contactedAt ? ` · you messaged ${when(lead.contactedAt)}` : ""}</p>
+        <div className="mt-4 grid gap-4 text-sm text-stone-700 sm:grid-cols-2">
+          <ul className="grid gap-1">{lead.items.map((item, index) => <li key={index}>{item.quantity} × {item.name} <span className="text-stone-500">({formatOrderAmount(item.price)})</span>{item.request && <span className="mt-1 block rounded bg-amber-50 p-2 text-amber-900">Request: {item.request}</span>}</li>)}</ul>
+          <div><p><a className="underline" href={`tel:+91${lead.phone}`}>+91 {lead.phone}</a></p>{lead.email && <p className="break-all">{lead.email}</p>}<p className="mt-2">{[lead.address, lead.place].filter(Boolean).join(", ") || "No address filled in"}</p></div>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-3 border-t border-stone-100 pt-4">
+          <MessageLead id={lead.id} contacted={Boolean(lead.contactedAt)} href={createWhatsAppLinkTo(`91${lead.phone}`, leadMessage(lead))} />
+          <form action={deleteLead}><input type="hidden" name="id" value={lead.id} /><AskFirstButton question={`Remove ${lead.name} from this list? This can’t be undone.`}>Remove</AskFirstButton></form>
+        </div>
+      </article>)}</div>
+    </section>}
+    {!error && !orders.length && !showLeads && <p className="rounded-xl border border-stone-200 bg-white p-6 text-sm text-stone-500">{wanted ? `No order matches “${wanted}”.` : show.empty}</p>}
 
     <div className="grid gap-4">{orders.map(order => {
       const label = orderLabel(order.number), amount = formatOrderAmount(order.total), next = nextStep[order.status], reading = order.reading, shot = signed.get(order.paymentProof);

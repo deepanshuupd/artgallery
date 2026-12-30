@@ -4,8 +4,8 @@
   --muted: #67594e;
   --forest: #28564f;
   --forest-dark: #1f453f;
-  --line: #d9c4ad;
-  --paper: #f7efe2;
+  --line: #d8d4cc;
+  --paper: #ffffff;
   --ilc: #dce9f0;
   --ilc-ink: #24476b;
   background: var(--paper);
@@ -23,19 +23,19 @@
 .ways { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 40px; }
 .ways svg, .primaryWay svg { width: 20px; height: 20px; flex: none; }
 .primaryWay strong, .ways strong { display: block; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
-.primaryWay small, .ways small { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.primaryWay small, .ways small { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
 .primaryWay { display: flex; align-items: center; gap: 14px; min-height: 58px; margin-bottom: 32px; padding: 12px 18px; border-radius: 10px; background: var(--forest); color: #fffaf1; box-shadow: 0 10px 24px #1f453f30; transition: background-color .2s ease; }
 .primaryWay strong { font-size: 15px; }
 .primaryWay small { color: #d8e6df; font-size: 13px; letter-spacing: .02em; }
 .primaryWay > span:nth-of-type(2) { margin-left: auto; font-size: 20px; }
 .primaryWay:hover { background: var(--forest-dark); }
-.way { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 56px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 10px; background: #fffaf1; color: var(--ink); }
+.way { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 56px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 10px; background: #ffffff; color: var(--ink); }
 .way > span { min-width: 0; }
 .way svg { color: var(--color-geru); }
 a.way:hover { border-color: var(--forest); }
 
 .desk { display: grid; gap: 28px; }
-.step { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 8px; border-radius: 50%; background: var(--ink); color: var(--paper); font-size: 12px; font-weight: 700; }
+.step { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 8px; border-radius: 50%; background: var(--ink); color: var(--paper); font-size: 13px; font-weight: 700; }
 .stamps legend, .legendLine { display: flex; align-items: center; margin-bottom: 14px; font-size: 15px; font-weight: 600; }
 .stamps { min-width: 0; margin: 0; padding: 0; border: 0; }
 
@@ -59,7 +59,7 @@ a.way:hover { border-color: var(--forest); }
 /* The inland letter card: pale blue, ruled, addressed to Pithoragarh. */
 .letter { min-width: 0; scroll-margin-top: 110px; }
 .ilc { position: relative; display: grid; gap: 20px; padding: 0 16px 22px; border: 1px solid #b4cad8; border-radius: 3px; background: var(--ilc); color: var(--ilc-ink); box-shadow: 0 16px 36px #24476b1f; transform-origin: top center; }
-.ilcHead { display: flex; justify-content: space-between; gap: 10px; margin-inline: -16px; padding: 8px 16px; border-bottom: 1px dashed #93b0c4; color: var(--ilc-ink); font-size: 11px; font-weight: 700; letter-spacing: .14em; }
+.ilcHead { display: flex; justify-content: space-between; gap: 10px; margin-inline: -16px; padding: 8px 16px; border-bottom: 1px dashed #93b0c4; color: var(--ilc-ink); font-size: 13px; font-weight: 700; letter-spacing: .14em; }
 .envelope { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: start; }
 .address { display: grid; gap: 1px; font-style: normal; font-size: 13px; line-height: 1.5; }
 .address strong { font: 500 34px/1.05 var(--font-heading), serif; color: var(--ink); }
@@ -87,7 +87,7 @@ a.way:hover { border-color: var(--forest); }
 .field input::placeholder, .field textarea::placeholder { color: #5f7c95; font-size: 14px; opacity: 1; }
 .field input:focus, .field textarea:focus { border-color: var(--ilc-ink); }
 .field [aria-invalid="true"] { border-color: #aa352e; }
-.hint { margin-top: 8px; font-size: 12px; line-height: 1.7; opacity: .85; }
+.hint { margin-top: 8px; font-size: 13px; line-height: 1.7; }
 .error { margin-top: 8px; color: #aa352e; font-size: 13px; line-height: 1.6; }
 
 /* Posting: the button beside a pillar box; a folded letter drops into the slot. */
@@ -97,7 +97,7 @@ a.way:hover { border-color: var(--forest); }
 .formButton:active { transform: translateY(1px); }
 .formButton:disabled { opacity: .55; cursor: wait; }
 .formButton svg { width: 20px; height: 20px; flex-shrink: 0; }
-.formNote { margin-top: 10px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.formNote { margin-top: 10px; color: var(--muted); font-size: 13px; line-height: 1.6; }
 .box { position: relative; }
 .pillar { display: block; width: 76px; height: auto; transform-origin: bottom center; }
 .folded { position: absolute; left: 50%; top: 32px; width: 34px; height: 12px; margin-left: -17px; border: 1px solid #93b0c4; background: var(--ilc); opacity: 0; pointer-events: none; }
@@ -109,7 +109,7 @@ a.way:hover { border-color: var(--forest); }
 
 .help { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--line); }
 .help p { flex-basis: 100%; margin-bottom: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
-.help a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: #fffaf1; color: var(--forest); font-size: 13px; font-weight: 600; }
+.help a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: #ffffff; color: var(--forest); font-size: 13px; font-weight: 600; }
 .help a:hover { border-color: var(--forest); }
 .page :where(a, button, input, textarea):focus-visible { outline: 2px solid var(--forest); outline-offset: 3px; }
 

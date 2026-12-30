@@ -10,7 +10,10 @@ import { getSiteUrl } from "@/lib/site";
 import { homeTitle, homeDescription, returnPolicySchema } from "@/lib/seo";
 import { CartProvider } from "@/components/cart/cart-provider";
 import { SiteAnalytics } from "@/components/analytics/site-analytics";
-import { ParivaarSheet } from "@/components/parivaar/parivaar-sheet";
+import { CartDrawer } from "@/components/cart/cart-drawer";
+import { PhotoSkeletons } from "@/components/layout/photo-skeletons";
+import { RouteSkeleton } from "@/components/layout/route-skeleton";
+import { ShopChrome } from "@/components/layout/shop-chrome";
 import { getWhatsAppBusinessNumber } from "@/lib/whatsapp";
 
 // Self-hosted so builds never depend on fetching Google Fonts. Files are
@@ -136,10 +139,11 @@ export default function RootLayout({
         />
         <a className="skip-link" href="#main-content">Skip to content</a>
         <CartProvider>
-        <SiteHeader />
+        <ShopChrome><SiteHeader /></ShopChrome>
         <div id="main-content" tabIndex={-1}>{children}</div>
-        <SiteFooter />
-        <ParivaarSheet />
+        <ShopChrome><SiteFooter /></ShopChrome>
+        <CartDrawer />
+        <RouteSkeleton /><PhotoSkeletons />
         {process.env.VERCEL === "1" && <SiteAnalytics />}
         </CartProvider>
       </body>

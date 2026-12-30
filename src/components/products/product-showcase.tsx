@@ -18,7 +18,7 @@ type ProductShowcaseProps = {
   compactTools?: boolean;
 };
 
-export function ProductShowcase({ products, eyebrow, title, showCategoryFilter = false, initialCategory, initialQuery, searchPlaceholder = "Search the collection", categoryCounts, compactTools = false }: ProductShowcaseProps) {
+export function ProductShowcase({ products, eyebrow, title, showCategoryFilter = false, initialCategory, initialQuery, searchPlaceholder = "Search pieces", categoryCounts, compactTools = false }: ProductShowcaseProps) {
   const searchId = useId();
   const sortId = useId();
   const filtersRef = useRef<HTMLElement>(null);

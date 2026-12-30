@@ -23,8 +23,7 @@ import { parcelTotal } from "@/lib/delivery";
 import { checkoutEnabled, shopDelivery } from "@/data/shop-ordering";
 import { commerceEvent } from "@/lib/commerce-events";
 import { orderUnit } from "@/lib/whatsapp";
-import { ParivaarDetailPrice } from "@/components/parivaar/parivaar-price";
-import { parivaarPrice, useParivaar } from "@/lib/parivaar";
+import { PhotoFrame } from "@/components/layout/photo-frame";
 
 export function ProductDetailView({ product, sizeDrawing, children }: { product: Product; /** Rendered on the server; absent when the listing gives no one clear size. */ sizeDrawing?: ReactNode; children?: ReactNode }) {
   const images = getProductImageUrls(product).map(src => getProductImage(product, src));
@@ -36,12 +35,11 @@ export function ProductDetailView({ product, sizeDrawing, children }: { product:
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [failedImages, setFailedImages] = useState<string[]>([]);
   const [quantity, setQuantity] = useState(minimumQuantity);
-  const parivaar = useParivaar();
   const total = product.price * quantity;
   const keychainCharge = includedDelivery(product);
   // The exact amount for this quantity, delivery included, before the shopper taps anything.
-  const sums = needsPhoto ? undefined : orderTotals(total, parcelTotal([{ parcelGrams: product.parcelGrams, quantity }]), parivaar.unlocked);
-  const deliverySummary = sums && `${quantity > 1 ? `${quantity} × ` : ""}${formatPrice(product.price)}${sums.discount ? ` − ${formatPrice(sums.discount)} Parivaar` : ""}${sums.delivery ? ` + ${formatPrice(sums.delivery)} delivery` : ", free delivery"} = `;
+  const sums = needsPhoto ? undefined : orderTotals(total, parcelTotal([{ parcelGrams: product.parcelGrams, quantity }]));
+  const deliverySummary = sums && `${quantity > 1 ? `${quantity} × ` : ""}${formatPrice(product.price)}${sums.delivery ? ` + ${formatPrice(sums.delivery)} delivery` : ", free delivery"} = `;
   const barDelivery = sums?.delivery ? "delivery included" : "free delivery";
   const barPrice = sums ? sums.total : shownPrice(product);
   const [orderOpen, setOrderOpen] = useState(false);
@@ -90,15 +88,14 @@ export function ProductDetailView({ product, sizeDrawing, children }: { product:
               const container = event.currentTarget;
               setActiveImageIndex(Math.min(images.length - 1, Math.max(0, Math.round(container.scrollLeft / container.clientWidth))));
             }}>
-              {images.map((image, index) => <div key={image.src} className={styles.slide}>
-                {failedImages.includes(image.src) ? <p className={styles.imageFallback}>{name}<span>Image unavailable</span></p> : <InspectableProductPhoto alt={image.alt} imageClassName={styles.image} priority={index === 0} sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1023px) 55vw, 650px" src={image.src} label={`Inspect photo ${index + 1} of ${name}`} onError={() => imageFailed(image.src)} />}
-              </div>)}
+              {images.map((image, index) => <PhotoFrame key={image.src} className={styles.slide}>
+                {failedImages.includes(image.src) ? <p className={styles.imageFallback}>{name}<span>Image unavailable</span></p> : <InspectableProductPhoto alt={image.alt} imageClassName={styles.image} priority={index === 0} sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1023px) 55vw, 650px" src={image.src} label={`Open photo ${index + 1} of ${name} full screen`} onError={() => imageFailed(image.src)} onOpen={() => { setActiveImageIndex(index); setZoomOpen(true); }} />}
+              </PhotoFrame>)}
               {needsPhoto && <div className={styles.photoRequestNote}><CameraIcon className="h-8 w-8" /><p>See the piece.<br />Then make it yours.</p><span>A photograph of this design isn’t listed yet. Ask Sneha for a current photo and dimensions before choosing.</span></div>}
             </div>
-            {selectedImage && !failedImages.includes(selectedImage.src) && <button type="button" className={styles.enlarge} aria-haspopup="dialog" onClick={() => setZoomOpen(true)}>Enlarge photo</button>}
           </div>
           {images.length > 1 && <div className={styles.galleryNav}>
-            <div className={styles.thumbnails} aria-label="Choose a product photograph">{images.map((image, index) => <button key={image.src} type="button" onClick={() => scrollToImage(index)} className={styles.thumbnail} aria-label={`View photo ${index + 1} of ${name}`} aria-current={activeImageIndex === index ? "true" : undefined} aria-controls={galleryId}>
+            <div className={styles.thumbnails} role="group" aria-label="Choose a product photograph">{images.map((image, index) => <button key={image.src} type="button" onClick={() => scrollToImage(index)} className={styles.thumbnail} aria-label={`View photo ${index + 1} of ${name}`} aria-current={activeImageIndex === index ? "true" : undefined} aria-controls={galleryId}>
               {failedImages.includes(image.src) ? index + 1 : <Image alt={image.alt} aria-hidden="true" fill sizes="56px" src={image.cardSrc} className={styles.image} />}
             </button>)}</div>
             <span className={styles.counter} aria-live="polite" aria-atomic="true">{activeImageIndex + 1} / {images.length}</span>
@@ -108,24 +105,16 @@ export function ProductDetailView({ product, sizeDrawing, children }: { product:
 
         <div className={styles.summary}>
           <header className={styles.identity}>
-            <p className={styles.eyebrow}>{product.category}<span aria-hidden="true"> / </span>KumaonRang</p>
             <h1 id="product-title" className={styles.title}>{name}</h1>
             <div className={styles.priceLine}>
               <p className={styles.price}><span className="sr-only">Price </span>{formatPrice(shownPrice(product))}</p>
-              {discount && <><del className={styles.originalPrice}><span className="sr-only">Original price </span>{formatPrice(discount.originalPrice)}</del><span className={styles.saving}>Save {discount.percent}%</span></>}
+              {discount && <><del className={styles.originalPrice}><span className="sr-only">Original price </span>{formatPrice(discount.originalPrice)}</del><span className={styles.saving}>{discount.percent}% off</span></>}
               {keychainCharge > 0 && <span className={styles.includesDelivery}>Includes {formatPrice(keychainCharge)} delivery</span>}
             </div>
-            {!needsPhoto && <ParivaarDetailPrice price={product.price} quantity={quantity} delivery={keychainCharge ? sums?.delivery : 0} />}
           </header>
           <section className={styles.purchase} aria-labelledby="product-order-title">
-            {introduction && <p className={styles.introduction}>{introduction}</p>}
-            {highlights.length > 0 && <div className={styles.highlights}>
-              <h2>At a glance</h2>
-              <dl>{highlights.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>
-              <p className={styles.highlightLinks}><a href="#product-information">Read all product details ↓</a>{sizeDrawing && <a href="#size-to-scale">See the size to scale ↓</a>}</p>
-            </div>}
             <div className={styles.purchaseBox}>
-              <h2 id="product-order-title" className={styles.purchaseHeading}>{needsPhoto ? "A closer look, first" : "Order details"}</h2>
+              <h2 id="product-order-title" className={needsPhoto ? styles.purchaseHeading : "sr-only"}>{needsPhoto ? "A closer look, first" : "Buy this piece"}</h2>
               {typeof product.inStock === "boolean" && <p className={styles.availability} data-stock-state={product.inStock ? "in-stock" : "out-of-stock"}><span aria-hidden="true" />{product.inStock ? (!checkoutEnabled ? "In stock · Confirm availability for your quantity" : needsWording(product) ? "Made for you, with your names or wording" : "In stock · Dispatch takes 2–3 days") : "Currently out of stock · Ask Sneha about availability"}</p>}
               {!needsPhoto && <QuantityControl value={quantity} onChange={setQuantity} minimum={minimumQuantity} label={`Quantity (${unit.many})`} />}
               {sums && <p className={styles.deliverySummary}>{deliverySummary}<strong>{formatPrice(sums.total)} in all.</strong>{sums.delivery > 0 && ` One delivery charge per order, free above ${formatPrice(shopDelivery.freeAbove)}.`}</p>}
@@ -142,6 +131,13 @@ export function ProductDetailView({ product, sizeDrawing, children }: { product:
                 ? <p className={styles.payNote}><strong>Pay by UPI</strong> at checkout with GPay, PhonePe, Paytm or any UPI app. No card or account needed.</p>
                 : <p className={styles.payNote}><strong>Pay by UPI</strong> GPay, PhonePe, Paytm or any UPI app, once Sneha confirms your total. <Link prefetch={false} href="/pay">See the UPI QR</Link></p>)}
               </>}
+            </div>
+            {introduction && <p className={styles.introduction}>{introduction}</p>}
+            {highlights.length > 0 && <div className={styles.highlights}>
+              <h2>At a glance</h2>
+              <dl>{highlights.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>
+              <p className={styles.highlightLinks}><a href="#product-information">Read all product details ↓</a>{sizeDrawing && <a href="#size-to-scale">See the size to scale ↓</a>}</p>
+            </div>}
               <details className={styles.fulfilmentDetails}>
                 <summary>Delivery &amp; order support<span aria-hidden="true">+</span></summary>
                 <div className={styles.fulfilment}>
@@ -151,7 +147,6 @@ export function ProductDetailView({ product, sizeDrawing, children }: { product:
                   <p><strong>Order support</strong> Report arrival damage within 7 days. Change-of-mind returns aren’t accepted. <Link prefetch={false} href="/returns-policy">Returns & damage support</Link></p>
                 </div>
               </details>
-            </div>
             <p className={styles.bulkLink}>Gifting for a group? <Link prefetch={false} href="/bulk-orders">Plan wedding & bulk gifts</Link></p>
             <nav className={styles.contactLink} aria-label="About the shop and customer experiences"><Link prefetch={false} href="/about">Meet Sneha</Link><span aria-hidden="true"> · </span><Link prefetch={false} href="/customer-stories">Customer stories</Link></nav>
           </section>
@@ -166,8 +161,8 @@ export function ProductDetailView({ product, sizeDrawing, children }: { product:
       {children}
     </div>
     <aside className={styles.mobileBar} aria-label="Quick purchase" hidden={inlineActionsVisible || orderOpen || zoomOpen}>
-      <div><strong>{formatPrice(barPrice)}</strong><span>{needsPhoto ? (keychainCharge ? `Listed price · incl. ${formatPrice(keychainCharge)} delivery` : "Listed price") : `${quantity} ${quantity === 1 ? unit.one : unit.many}${parivaar.unlocked ? " · Parivaar price" : ""} · ${barDelivery}`}</span></div>
-      {needsPhoto || product.inStock === false ? <button type="button" className={order.primary} aria-haspopup="dialog" onClick={openOrder}>{needsPhoto ? "Request a photo" : "Ask Sneha"}</button> : checkoutEnabled ? <BuyNowButton productId={product.id} quantity={quantity} /> : <AddToCartButton productId={product.id} productName={product.name} quantity={quantity} />}
+      <div><strong>{formatPrice(barPrice)}</strong><span>{needsPhoto ? (keychainCharge ? `Listed price · incl. ${formatPrice(keychainCharge)} delivery` : "Listed price") : `${quantity} ${quantity === 1 ? unit.one : unit.many} · ${barDelivery}`}</span></div>
+      {needsPhoto || product.inStock === false ? <button type="button" className={order.primary} aria-haspopup="dialog" onClick={openOrder}>{needsPhoto ? "Request a photo" : "Ask Sneha"}</button> : checkoutEnabled ? <><AddToCartButton productId={product.id} productName={product.name} quantity={quantity} iconOnly /><BuyNowButton productId={product.id} quantity={quantity} /></> : <AddToCartButton productId={product.id} productName={product.name} quantity={quantity} />}
     </aside>
     <WhatsAppOrderSheet product={product} open={orderOpen} onClose={() => setOrderOpen(false)} quantity={quantity} onQuantityChange={setQuantity} />
     <dialog ref={zoomRef} className={styles.zoom} aria-labelledby={zoomTitleId} onCancel={event => { event.preventDefault(); setZoomOpen(false); }}>

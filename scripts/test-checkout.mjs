@@ -314,3 +314,35 @@ test('orders are taken only with the server’s secret, which never reaches the 
     if (/^"use client"/.test(text)) assert.doesNotMatch(text, /from "(@\/lib|\.)\/(order-secret|order-email|orders)"/, file);
   }
 });
+
+test('an unfinished checkout is kept with a name and a mobile number, and nothing half-typed', () => {
+  const key = '0f9e1c2a-1111-4222-8333-444455556666', items = [{ productId: 'frame', quantity: 1 }];
+  const lead = checkout.parseCheckoutLead({ key, items, instagram: '@bad handle', customer: { name: ' Asha  Joshi ', phone: '+91 98765 43210', email: 'asha@', address: 'Hou', pincode: '26', state: 'Utt', city: '' } });
+  assert.deepEqual(lead.customer, { name: 'Asha Joshi', phone: '9876543210', email: '', address: 'Hou', city: '', state: '', pincode: '' });
+  assert.equal(lead.instagram, '');
+  assert.throws(() => checkout.parseCheckoutLead({ key, items, customer: { name: 'Asha' } }), /mobile/);
+  assert.throws(() => checkout.parseCheckoutLead({ key: 'x', items, customer: customer() }), /invalid/);
+});
+
+test('the “Didn’t finish” list has one row per person and leaves out anyone who ordered', () => {
+  const { openLeads } = load('src/lib/checkout-leads.ts');
+  const at = minutes => new Date(Date.UTC(2026, 11, 31, 10, minutes)).toISOString();
+  const lead = (id, phone, minutes) => ({ id, phone, startedAt: at(minutes), updatedAt: at(minutes + 1) });
+  const open = openLeads([lead('old', '9876543210', 0), lead('new', '9876543210', 10), lead('bought', '9876500000', 5), lead('again', '9876511111', 30)],
+    [{ phone: '9876500000', createdAt: at(8) }, { phone: '9876511111', createdAt: at(1) }]);
+  assert.deepEqual(open.map(item => item.id), ['again', 'new']);
+  const { leadMessage } = load('src/lib/order-messages.ts');
+  const text = leadMessage({ name: 'Asha Joshi', items: [{ name: 'Golu Frame ', quantity: 2 }], total: 1600 });
+  assert.match(text, /^Hi Asha, this is Sneha/); assert.match(text, /2 × Golu Frame\nTotal: ₹1,600, delivery included/); assert.match(text, /\/cart/);
+});
+
+test('only the server can write unfinished checkouts, and only the admin can read them', () => {
+  const sql = readFileSync(resolve(root, 'supabase/migrations/20261231090000_checkout_leads.sql'), 'utf8');
+  assert.match(sql, /enable row level security/);
+  assert.match(sql, /revoke all on public\.checkout_leads from public, anon, authenticated/);
+  assert.equal(sql.match(/perform private\.check_order_secret\(p_secret\)/g).length, 2);
+  assert.equal(sql.match(/\(select private\.is_admin\(\)\)/g).length, 4);
+  assert.match(sql, /interval '90 days'/);
+  // The shopper is told, beside the number they type.
+  assert.match(readFileSync(resolve(root, 'src/components/checkout/checkout-page.tsx'), 'utf8'), /We save your details as you go, so Sneha can message you/);
+});

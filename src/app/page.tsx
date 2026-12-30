@@ -10,9 +10,9 @@ import { HeroSection } from "@/components/home/hero-section";
 import { HeritageStory } from "@/components/home/heritage-story";
 import { CustomerNotes } from "@/components/home/customer-notes";
 import { ShopPicks } from "@/components/home/shop-picks";
-import postcardStyles from "@/components/about/studio-postcard.module.css";
 import homeStyles from "@/components/home/home-palette.module.css";
 import { getProductPath } from "@/lib/catalog";
+import { getMinimumPieceQuantity } from "@/lib/product-highlights";
 import { getProducts } from "@/lib/products";
 import type { Product, ProductCategory } from "@/types/product";
 import { shownPrice, shownPriceText } from "@/lib/keychain-delivery";
@@ -92,7 +92,7 @@ export default async function HomePage() {
   const chowki = products.find(product => product.slug === "aipan" && product.image);
   const chowkiPhoto = chowki && getProductImage(chowki);
 
-  // Describe a photograph actually displayed in the collection journey, rather
+  // Describe a photograph actually displayed among the four ranges, rather
   // than an unrelated first catalogue record. Sharing still uses the brand icon.
   const primaryPhoto = categoryImages.Frames ?? categoryImages.Keychains;
   const primaryImage = primaryPhoto ? {
@@ -104,17 +104,18 @@ export default async function HomePage() {
   } : undefined;
 
   return (
-    <main className={`${postcardStyles.homePage} ${homeStyles.page}`}>
+    <main className={homeStyles.page}>
       <JsonLd data={{ "@context": "https://schema.org", "@type": "WebPage",
         "@id": `${getSiteUrl()}#webpage`, url: getSiteUrl(), name: homeTitle,
         ...(primaryImage ? { primaryImageOfPage: primaryImage } : {}),
       }} />
       <HeroSection />
       <FeaturedCollections images={categoryImages} fromPrices={categoryFromPrices} />
-      <BinduChowki {...(chowki && chowkiPhoto ? {
+      <BinduChowki product={chowki && chowkiPhoto ? {
+        id: chowki.id, name: chowki.name, href: getProductPath(chowki), price: shownPriceText(chowki),
+        quantity: getMinimumPieceQuantity(chowki), inStock: chowki.inStock !== false,
         photo: { src: chowkiPhoto.src, cardSrc: chowkiPhoto.cardSrc, alt: chowkiPhoto.alt },
-        name: chowki.name, href: getProductPath(chowki), price: shownPriceText(chowki),
-      } : {})} />
+      } : undefined} />
       <CustomerNotes />
       <ShopPicks products={products} />
       <CuratedHampersSection product={products.find((product) => product.category === "Curated Hampers" && product.image)} />

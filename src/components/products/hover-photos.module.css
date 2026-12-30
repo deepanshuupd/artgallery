@@ -1,0 +1,9 @@
+.stack { display: none; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .stack { display: contents; } }
+/* Each photo brings its own mat, so a differently shaped one below never shows at the edges. */
+.layer { position: absolute; inset: 0; background: var(--shop-photo, #f6f5f2); opacity: 0; transition: opacity .45s ease; }
+.layer[data-shown] { opacity: 1; }
+.dots { position: absolute; right: 0; bottom: 10px; left: 0; display: flex; justify-content: center; gap: 5px; width: max-content; margin-inline: auto; padding: 4px 6px; border-radius: 8px; background: rgb(255 255 255 / .85); opacity: 0; transition: opacity .2s; }
+.dots i { width: 5px; height: 5px; border-radius: 50%; background: #b9b3aa; transition: background .3s; }
+.dots i[data-on] { background: #a84530; }
+:global(.store-product__link):hover .dots { opacity: 1; }

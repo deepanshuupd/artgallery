@@ -68,9 +68,10 @@ test('the picks section is omitted when nothing qualifies', () => {
   const html = renderToStaticMarkup(React.createElement(ShopPicks, { products: [product('Frame A', 'Frames', { slug: 'frame-a', price: 1400 })] }));
   assert.match(html, /Sneha’s picks/);
   assert.match(html, /href="\/collection"/);
-  // A quiet shelf: each pick links to its product with name and price, no cart controls.
+  // Shop cards: each pick links to its product with name, price and a visible button, no cart controls.
   assert.match(html, /href="\/aipan-frames\/frame-a"/);
   assert.match(html, /Frame A/);
   assert.match(html, /₹1,400/);
+  assert.match(html, /View product/);
   assert.doesNotMatch(html, /Add to cart|% off/);
 });

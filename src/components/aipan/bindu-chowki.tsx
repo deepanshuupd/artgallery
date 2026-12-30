@@ -1,28 +1,33 @@
 "use client";
 
-import { type MouseEvent, useCallback, useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
 
+import { AddToCartButton } from "@/components/cart/cart-controls";
 import { ResponsiveImage } from "@/components/responsive-image";
 import styles from "./bindu-chowki.module.css";
 
-type Drawing = { art: ReturnType<typeof import("./chowki-drawing").draw>; partAt: typeof import("./chowki-drawing").partAt };
-type Props = { photo?: { src: string; cardSrc: string; alt: string }; name?: string; href?: string; price?: string };
+type Props = { product?: {
+  id: string; name: string; href: string; price: string; quantity: number; inStock: boolean;
+  photo: { src: string; cardSrc: string; alt: string };
+} };
 
+/** The dot is already on the board; each tap adds the next of these. */
 const PARTS = [
-  ["Dot", "Aipan begins with a dot at the centre. It's read as the centre of the universe."],
-  ["Feet", "Lakshmi's footprints. At Diwali they are drawn from the door to the place of worship."],
-  ["Star", "Two interlocking triangles, six points. Every side here is three lines, not one."],
-  ["Petals", "Count them: 30 on this chowki."],
-  ["Rings", "Three lines again."],
-  ["Border", "In Aipan the centre is prescribed. The outside is where the artist can stretch out."],
+  ["Feet", "Lakshmi’s footprints", "Drawn at Diwali, from the door to the place of worship."],
+  ["Star", "A six-point star", "Two triangles, every side made of three lines."],
+  ["Petals", "Thirty petals", "One by one, all the way round."],
+  ["Rings", "Three rings", "They hold the middle together."],
+  ["Border", "The border", "This is where the artist can play."],
 ] as const;
 const LAST = PARTS.length;
 /** The first dot is on the page before the rest of the drawing arrives; same path as chowki().dot. */
 const DOT = "M1.79-.99c.31.45.48 1.37.25 1.85c-.23.48-1.07 1-1.62 1.03c-.55.03-1.38-.41-1.67-.86c-.3-.45-.34-1.37-.1-1.85c.24-.48 1.01-1 1.53-1.03c.53-.03 1.3.41 1.61.86z";
-/** How close the board is held before each step, so the newest layer always fills it. */
-const ZOOM = [3.2, 3.2, 3.2, 2.35, 1.62, 1.42, 1];
+/** How close the board is held at each step, so the newest layer always fills it. */
+const ZOOM = [3.2, 3.2, 2.35, 1.62, 1.42, 1];
 /** Slightly longer than the longest layer takes to draw. */
 const DRAW_MS = 1200;
+/** The finished drawing rests a moment before it turns into the real chowki. */
+const REST_MS = 800;
 /** Where the board's corners sit in its own photograph, so the drawing can land on it. */
 const BOARD_PHOTO = "lakshmi-chowki-b9398f7c";
 const BOARD_CORNERS = [[0.0916, 0.0835], [0.8781, 0.0967], [0.9734, 0.9225], [0.0133, 0.9579]];
@@ -39,30 +44,33 @@ function layOnBoard(size: number) {
   ].map(n => n.toFixed(7)).join()})`;
 }
 
-/** Without JavaScript: the finished piece's photograph, every caption and the shop link. */
-const WITHOUT_SCRIPT = `.${styles.stage},.${styles.talk}{display:none!important}`;
+/** Without JavaScript nothing can be tapped: the finished piece's photograph and its link. */
+const WITHOUT_SCRIPT = `.${styles.stage},.${styles.steps}{display:none!important}`;
 
-export function BinduChowki({ photo, name: product, href, price }: Props) {
+export function BinduChowki({ product }: Props) {
   const id = useId();
-  const [drawn, setDrawn] = useState<Drawing>();
+  const [art, setArt] = useState<ReactNode[]>();
   const [step, setStep] = useState(0);
   const [drawing, setDrawing] = useState(false);
-  /** Once the visitor has seen the finished piece, taps on it explore instead of advancing. */
-  const [exploring, setExploring] = useState(false);
-  const [picked, setPicked] = useState<number | null>(null);
   const [real, setReal] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [lay, setLay] = useState<string>();
-  const board = useRef<HTMLButtonElement>(null);
-  const actions = useRef<HTMLDivElement>(null);
-  const keepFocus = useRef(false);
+  const board = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const buy = useRef<HTMLDivElement>(null);
+  /** Set when a button is about to be replaced while it has the keyboard. */
+  const moveFocus = useRef(false);
 
   const load = useCallback(() => {
-    import("./chowki-drawing").then(
-      ({ draw, partAt }) => setDrawn(current => current ?? { art: draw(id), partAt }),
-      () => {}, // Offline: the next tap asks again.
-    );
+    import("./chowki-drawing").then(({ draw }) => setArt(current => current ?? draw(id)), () => {}); // Offline: the next tap asks again.
   }, [id]);
+
+  const reveal = useCallback(() => {
+    if (!product) return;
+    if (product.photo.src.includes(BOARD_PHOTO) && board.current) setLay(layOnBoard(board.current.clientWidth));
+    moveFocus.current = Boolean(document.activeElement?.closest(`#${CSS.escape(id)}`));
+    setDrawing(false); setReal(true);
+  }, [id, product]);
 
   useEffect(() => {
     if (!drawing) return;
@@ -70,75 +78,49 @@ export function BinduChowki({ photo, name: product, href, price }: Props) {
     return () => clearTimeout(timer);
   }, [drawing, step]);
 
-  // A pressed button is sometimes replaced by the next one; keep the keyboard in the section.
+  // The last tap closes the border, and the drawing then becomes the chowki in the shop.
   useEffect(() => {
-    if (!keepFocus.current) return;
-    keepFocus.current = false;
-    const active = document.activeElement;
-    if (!active || active === document.body || (active === board.current && board.current?.disabled)) {
-      actions.current?.querySelector<HTMLElement>("a, button:not([hidden])")?.focus({ preventScroll: true });
-    }
-  });
+    if (step < LAST || drawing || real || !art) return;
+    const timer = setTimeout(reveal, REST_MS);
+    return () => clearTimeout(timer);
+  }, [step, drawing, real, art, reveal]);
 
-  // The strokes load as the board comes near. The waiting dot stirs a few times once in view, then rests.
+  useEffect(() => {
+    if (!moveFocus.current) return;
+    moveFocus.current = false;
+    (real ? buy.current?.querySelector<HTMLElement>("button:enabled, a") : button.current)?.focus({ preventScroll: true });
+  }, [real]);
+
+  // The strokes load as the board comes near.
   useEffect(() => {
     const node = board.current;
     if (!node || !("IntersectionObserver" in window)) return;
     const near = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) { load(); near.disconnect(); }
     }, { rootMargin: "600px 0px" });
-    const seen = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) { node.dataset.near = ""; seen.disconnect(); }
-    }, { threshold: 0.6 });
-    near.observe(node); seen.observe(node);
-    return () => { near.disconnect(); seen.disconnect(); };
+    near.observe(node);
+    return () => near.disconnect();
   }, [load]);
 
-  /** Every press goes through here, before the button it came from can disappear. */
-  function press(change: () => void) {
-    const active = document.activeElement;
-    keepFocus.current = active === board.current || Boolean(active?.closest(`.${styles.talk}`));
-    if (!drawn) load();
-    change();
+  function tap() {
+    if (real) return;
+    if (!art) load();
+    if (step === LAST) return product ? reveal() : setStep(0);
+    setStep(step + 1);
+    setDrawing(!matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+  function again() {
+    moveFocus.current = true;
+    setStep(0); setDrawing(false); setReal(false);
   }
 
-  const next = () => press(() => {
-    if (drawing) return setDrawing(false);
-    if (step < LAST) {
-      setStep(step + 1);
-      setDrawing(!matchMedia("(prefers-reduced-motion: reduce)").matches);
-    } else if (photo) {
-      if (photo.src.includes(BOARD_PHOTO) && board.current) setLay(layOnBoard(board.current.clientWidth));
-      setPicked(null);
-      setReal(true);
-    }
-  });
-
-  const finish = () => press(() => { setStep(LAST); setDrawing(false); setExploring(true); setPicked(null); });
-  const restart = () => press(() => { setStep(0); setDrawing(false); setExploring(false); setPicked(null); setReal(false); });
-  const goBack = () => press(() => { setReal(false); setExploring(true); });
-  const pick = (part: number) => press(() => { setDrawing(false); setExploring(true); setPicked(picked === part ? null : part); });
-
-  function tap(event: MouseEvent<HTMLButtonElement>) {
-    if (!exploring) return next();
-    // Enter or Space has no position, so it walks through the parts in order.
-    if (!event.detail || !drawn) return setPicked(picked === null ? 0 : (picked + 1) % LAST);
-    const box = event.currentTarget.getBoundingClientRect(), scale = 200 / box.width;
-    setPicked(drawn.partAt((event.clientX - box.left) * scale - 100, (event.clientY - box.top) * scale - 100));
-  }
-
-  const done = step === LAST;
   const settled = real && loaded;
-  const [title, text] = real ? [product, "This is the one in our shop."]
-    : picked !== null ? PARTS[picked]
-      : exploring ? ["", "Tap any part of the drawing."]
-        : step ? PARTS[step - 1] : ["", "Six taps, from the dot out to the border."];
-  const label = real ? photo?.alt : !step ? "Tap the dot" : exploring ? "Finished chowki, next part" : !done ? `Next line: ${PARTS[step][0]}` : photo ? "See the real one" : "Finished chowki";
-  const link = href && <a className={styles.shop} href={href}>See the Lakshmi chowki{price && <b>{price}</b>}</a>;
-  const again = <button type="button" className={styles.quiet} onClick={restart} hidden={!step}>Start again</button>;
+  const left = LAST - step;
+  const prompt = !step ? "Tap to draw" : left > 1 ? "Tap again" : left ? "One last tap" : product ? "See the real one" : "Draw it again";
+  const [, title, text] = step ? PARTS[step - 1] : ["", "It starts with a dot", `${LAST} taps draw the whole chowki.`];
 
   return (
-    <section className={styles.field} aria-labelledby={`${id}h`}>
+    <section id={id} className={styles.field} aria-labelledby={`${id}h`}>
       <noscript><style>{WITHOUT_SCRIPT}</style></noscript>
       <div className={styles.inner}>
         <header className={styles.head}>
@@ -147,57 +129,63 @@ export function BinduChowki({ photo, name: product, href, price }: Props) {
         </header>
 
         <div className={styles.stage}>
-          <button ref={board} type="button" className={styles.board} onClick={tap} disabled={real} aria-label={label}>
-            {photo && step >= LAST - 1 && <span className={`${styles.photo} ${settled ? styles.shown : ""}`}>
+          {/* The whole board can be tapped too; the button is the same action for the keyboard and screen readers. */}
+          <div ref={board} className={`${styles.board} ${real ? styles.finishedBoard : ""}`} onClick={tap}>
+            {product && step >= LAST - 1 && <span className={`${styles.photo} ${settled ? styles.shown : ""}`}>
               <picture>
-                <source media="(max-width: 767px)" srcSet={photo.cardSrc} />
+                <source media="(max-width: 767px)" srcSet={product.photo.cardSrc} />
                 {/* Fetched only near the end of the drawing, and a third of the weight on phones. */}
-                <img src={photo.src} alt="" decoding="async" onLoad={() => setLoaded(true)} />
+                <img src={product.photo.src} alt={real ? product.photo.alt : ""} decoding="async" onLoad={() => setLoaded(true)} />
               </picture>
             </span>}
             <span className={`${styles.painted} ${settled ? lay ? styles.laid : styles.gone : ""}`} style={settled ? { transform: lay } : undefined}>
               <svg viewBox="-100 -100 200 200" aria-hidden="true" focusable="false">
                 <g className={`${styles.camera} ${drawing || !step ? "" : styles.still}`} style={{ transform: `scale(${ZOOM[step]})` }}>
                   {!step && <circle className={styles.ripple} r="4.6" />}
-                  {PARTS.map((_, i) => {
-                    const on = i < step || !i, now = drawing && i === step - 1;
-                    return <g key={i} className={[styles.layer, on && styles.on, now && styles.now, !i && !step && styles.seed, picked !== null && picked !== i && styles.dim].filter(Boolean).join(" ")}>
-                      {!i ? <path className={styles.dot} d={DOT} /> : drawn?.art[now && i === LAST - 1 ? LAST : i]}
+                  <path className={`${styles.dot} ${step ? "" : styles.seed}`} d={DOT} />
+                  {PARTS.map(([part], i) => {
+                    const now = drawing && i === step - 1;
+                    return <g key={part} className={[styles.layer, i < step && styles.on, now && styles.now].filter(Boolean).join(" ")}>
+                      {art?.[now && i === LAST - 1 ? LAST + 1 : i + 1]}
                     </g>;
                   })}
                 </g>
               </svg>
             </span>
-            {!step && <span className={styles.hint}>Tap the dot</span>}
-          </button>
-          {settled && href && <a className={styles.over} href={href} tabIndex={-1} aria-hidden="true" />}
+            {settled && product && <a className={styles.over} href={product.href} tabIndex={-1} aria-hidden="true" />}
+          </div>
+          {!real && <button ref={button} type="button" className={styles.tap} onClick={tap}>
+            <span key={step} className={styles.pulse} aria-hidden="true" />
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5.5a1.75 1.75 0 0 1 3.5 0V10l5.2 1.1a2.3 2.3 0 0 1 1.8 2.6l-.7 4.3A3.6 3.6 0 0 1 15.2 21h-2.7a4 4 0 0 1-3.1-1.5l-4-5a1.7 1.7 0 0 1 2.5-2.3z" /></svg>
+            {prompt}
+          </button>}
         </div>
 
         <div className={styles.talk}>
-          <p className={styles.caption} aria-live="polite" aria-atomic="true">{title && <strong>{title}</strong>}<span className={title ? undefined : styles.lead}>{text}</span></p>
-          <div ref={actions} className={styles.row}>
-            {real || (done && !photo) ? link
-              : <button type="button" className={styles.next} onClick={next}>
-                {done ? "See the real one" : !step ? "Start with the dot" : <>Next line <span>{step + 1} of {LAST}</span></>}
-              </button>}
-            {!real && again}
+          <div aria-live="polite" aria-atomic="true">
+            {real && product ? <div className={styles.piece}>
+              <p className={styles.ready}>You drew it. This is the real one.</p>
+              <h3>{product.name}</h3>
+              <p className={styles.price}>{product.price}</p>
+            </div> : <p className={styles.caption}><strong>{title}</strong>{text}</p>}
           </div>
-          <div className={styles.row}>
-            {real ? <><button type="button" className={styles.quiet} onClick={goBack}>Back to the drawing</button>{again}</>
-              : done ? <div className={styles.parts} role="group" aria-label="Parts of the chowki">
-                {PARTS.map(([part], i) => <button key={part} type="button" aria-pressed={picked === i} onClick={() => pick(i)}>{part}</button>)}
-              </div>
-                : <button type="button" className={styles.quiet} onClick={finish}>Show the finished chowki</button>}
-          </div>
+          {real && product ? <div ref={buy} className={styles.buy}>
+            <div className={styles.add}><AddToCartButton productId={product.id} productName={product.name} quantity={product.quantity} unavailable={!product.inStock} /></div>
+            <a className={styles.view} href={product.href}>View this chowki</a>
+            <button type="button" className={styles.quiet} onClick={again}>Draw it again</button>
+          </div> : <div className={styles.steps}>
+            <ol className={styles.track} aria-label={`${step} of ${LAST} drawn`}>
+              {PARTS.map(([part], i) => <li key={part} className={i < step ? styles.done : i === step ? styles.next : undefined}>{part}</li>)}
+            </ol>
+            {product && <button type="button" className={styles.quiet} onClick={() => { load(); setStep(LAST); reveal(); }}>Skip to the real chowki</button>}
+          </div>}
+          <noscript>
+            {product && <>
+              <div className={styles.finished}><ResponsiveImage src={product.photo.cardSrc} alt={product.photo.alt} fill sizes="(min-width: 768px) 440px, 100vw" style={{ objectFit: "cover" }} /></div>
+              <a className={styles.view} href={product.href}>View this chowki, {product.price}</a>
+            </>}
+          </noscript>
         </div>
-
-        <noscript>
-          {photo && <div className={styles.finished}><ResponsiveImage src={photo.cardSrc} alt={photo.alt} fill sizes="(min-width: 768px) 440px, 100vw" style={{ objectFit: "cover" }} /></div>}
-          <ol className={styles.list}>{PARTS.map(([part, words]) => <li key={part}><strong>{part}</strong> {words}</li>)}</ol>
-          {href && <a className={styles.shop} href={href}>See the Lakshmi chowki{price && <b>{price}</b>}</a>}
-        </noscript>
-
-        <p className={styles.note}>Step order simplified for the screen. Traditionally Aipan is rice paste on red ochre, drawn freehand with the fingers. Ours is painted on wood.</p>
       </div>
     </section>
   );

@@ -31,7 +31,7 @@ export function selectShopPicks(products: Product[], count = PICK_COUNT): Produc
   return picks;
 }
 
-/** A quiet shelf after the collection journey: photo, name, price. */
+/** A shelf of shop cards: photo, name, price and a button, unlike the customers' snapshots above. */
 export function ShopPicks({ products }: { products: Product[] }) {
   const picks = selectShopPicks(products);
   if (!picks.length) return null;
@@ -39,7 +39,7 @@ export function ShopPicks({ products }: { products: Product[] }) {
     <section className={styles.section} aria-labelledby="shop-picks-title">
       <div className={styles.inner}>
         <header className={styles.heading}>
-          <h2 id="shop-picks-title">Sneha’s picks</h2>
+          <div><h2 id="shop-picks-title">Sneha’s picks</h2><p>In stock now. Open a piece to see its size and order it.</p></div>
           <Link prefetch={false} href="/collection" className={styles.all}>Shop all <span aria-hidden="true">→</span></Link>
         </header>
         <ul className={styles.shelf} data-product-shelf>
@@ -50,10 +50,13 @@ export function ShopPicks({ products }: { products: Product[] }) {
                 <Link prefetch={false} href={getProductPath(product)} className={styles.item}>
                   <span className={styles.photo}>
                     <ResponsiveImage src={image.cardSrc} alt={image.alt} fill className={styles.image}
-                      sizes="(max-width: 767px) 42vw, (max-width: 1099px) 26vw, 180px" />
+                      sizes="(max-width: 767px) 45vw, (max-width: 1099px) 26vw, 190px" />
                   </span>
-                  <span className={styles.name}>{product.name.trim()}</span>
-                  <span className={styles.price}>{formatPrice(shownPrice(product))}{includedDelivery(product) > 0 && <small> incl. delivery</small>}</span>
+                  <span className={styles.details}>
+                    <span className={styles.name}>{product.name.trim()}</span>
+                    <span className={styles.price}>{formatPrice(shownPrice(product))}{includedDelivery(product) > 0 && <small> incl. delivery</small>}</span>
+                    <span className={styles.view}>View product</span>
+                  </span>
                 </Link>
               </li>
             );

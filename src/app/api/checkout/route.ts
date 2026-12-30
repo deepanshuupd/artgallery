@@ -1,6 +1,7 @@
 import { getProducts } from "@/lib/products";
 import { CartValidationError } from "@/lib/cart-quote";
-import { parseCheckoutRequest } from "@/lib/checkout";
+import { parseCheckoutRequest, validCheckoutKey } from "@/lib/checkout";
+import { finishCheckoutLead } from "@/lib/checkout-leads";
 import { getFullOrder, placeOrder } from "@/lib/orders";
 import { sendOrderEmail, shopEmail, shopOrderEmail } from "@/lib/order-email";
 import { sourceHash } from "@/lib/order-secret";
@@ -20,8 +21,11 @@ export async function POST(request: Request) {
     if (raw && typeof raw === "object" && (raw as Record<string,unknown>).website) return Response.json({error:"The checkout request is invalid."},{status:400,headers});
     const checkout = parseCheckoutRequest(raw);
     const order = await placeOrder(checkout,await getProducts(),sourceHash(request));
+    const leadKey = (raw as Record<string,unknown>).leadKey;
     // Tell Sneha once the customer has their answer; a slow alert never delays the order.
     after(() => Promise.allSettled([
+      // The saved, unfinished checkout has become this order.
+      ...(validCheckoutKey(leadKey) ? [finishCheckoutLead(leadKey)] : []),
       sendShopAlert(newOrderAlert({number:order.number,total:order.total,customerName:checkout.customer.name,city:checkout.customer.city,items:order.items})),
       getFullOrder(order.id).then(full => full && sendOrderEmail(shopEmail(),shopOrderEmail(full))),
     ]));

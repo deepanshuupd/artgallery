@@ -13,7 +13,7 @@
 .sectionTitle h2 span { margin-left: 4px; color: var(--kr-muted); font: 500 15px/1 var(--font-body), sans-serif; }
 .sectionTitle > a { display: inline-flex; flex-shrink: 0; align-items: center; min-height: 48px; color: var(--kr-deodar); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 .item { display: grid; grid-template-columns: 92px minmax(0,1fr); gap: 16px; padding-block: 20px; border-bottom: 1px solid var(--kr-line); }
-.photo { position: relative; width: 100%; aspect-ratio: 4/5; overflow: hidden; border-radius: 6px; background: var(--kr-wash); }
+.photo { position: relative; display: block; width: 100%; aspect-ratio: 4/5; overflow: hidden; border-radius: 6px; background: var(--kr-wash); }
 .photo img { object-fit: cover; }
 .photo > svg { width: 30px; height: 30px; margin: 38% auto; }
 .itemBody { min-width: 0; }
@@ -29,31 +29,27 @@
 .itemQuantity > strong { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .itemRequest { display: block; margin-top: 14px; font-size: 14px; }
 .itemRequest > span, .fields label > span, .orderNotes > span { margin-left: 6px; color: var(--kr-muted); font-size: 13px; }
-.itemRequest input, .fields input, .orderNotes textarea { display: block; width: 100%; min-width: 0; min-height: 48px; margin-top: 6px; padding: 10px 12px; border: 1px solid #94816f; border-radius: 6px; background: var(--kr-biswar); color: var(--kr-ink); font: 400 16px/1.5 var(--font-body), sans-serif; }
+.itemRequest input, .fields input, .orderNotes textarea { display: block; width: 100%; min-width: 0; min-height: 48px; margin-top: 6px; padding: 10px 12px; border: 1px solid #85807a; border-radius: 8px; background: #fff; color: var(--kr-ink); font: 400 16px/1.5 var(--font-body), sans-serif; }
 .itemRequest input::placeholder, .orderNotes textarea::placeholder, .fields input::placeholder { color: #746558; opacity: 1; }
 .stock { margin-bottom: 10px; color: var(--kr-geru); font-size: 14px; line-height: 1.6; }
 .stock button { min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .unavailable { grid-column: 1/-1; font-size: 14px; line-height: 1.6; }
 .unavailable > p { margin-top: 6px; color: var(--kr-muted); }
 
-/* The same ground as before: the Parivaar ticket's punched edges are drawn in it. */
-.summary { align-self: start; padding: 22px 20px; border-radius: 6px; background: #f0e9dc; }
+.summary { align-self: start; padding: 22px 20px; border-radius: 6px; background: #f6f5f2; }
 .summary h2 { font: 500 28px/1.2 var(--font-heading), serif; }
 .summary dl { display: grid; margin-top: 10px; font-size: 14px; }
-.summary dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 18px; padding-block: 9px; border-bottom: 1px solid #d7c6a9; }
+.summary dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 18px; padding-block: 9px; border-bottom: 1px solid #e2dfd9; }
 .summary dt { color: var(--kr-muted); }
 .summary dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .summary .total { border-bottom: 0; }
 .summary .total dt { color: inherit; font-weight: 600; }
 .summary .total dd { font-size: 18px; font-weight: 600; }
-.summary .parivaarRow dt, .summary .parivaarRow dd { color: var(--kr-geru); font-weight: 600; }
 .summary > p:last-of-type { margin-top: 14px; color: var(--kr-muted); font-size: 13px; line-height: 1.65; }
-/* The ticket, message and UPI steps are shared; only their smallest text grows here. */
-.summary div small, .summary div > p:not(:first-child) { font-size: 13px; }
 .summaryLink { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; color: var(--kr-deodar); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 
 .checkout { scroll-margin-top: 100px; }
-.askFirst { border-block: 1px solid var(--kr-line, #ddcfb9); }
+.askFirst { border-block: 1px solid var(--kr-line, #e2dfd9); }
 .askFirst > summary { display: flex; align-items: center; min-height: 52px; color: var(--kr-muted); font-size: 14px; cursor: pointer; }
 .askFirst > summary::after { content: "+"; margin-left: auto; padding-left: 12px; font-size: 20px; }
 .askFirst[open] > summary::after { content: "−"; }
@@ -67,6 +63,9 @@
 .primary { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; margin-top: 18px; padding: 12px 24px; border: 1px solid var(--kr-deodar); border-radius: 6px; background: var(--kr-deodar); color: var(--kr-biswar); font-size: 15px; font-weight: 600; cursor: pointer; }
 .primary:hover { border-color: var(--kr-deodar-deep); background: var(--kr-deodar-deep); }
 .primary svg { width: 21px; height: 21px; }
+.addRequest { min-height: 44px; margin-top: 4px; color: var(--kr-deodar); font-size: 14px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.primary.checkoutLink { min-height: 54px; border-color: #a84530; background: #a84530; font-size: 16px; }
+.primary.checkoutLink:hover { background: #8f3926; }
 .checkoutLink, .checkout .primary, .review .primary { width: 100%; }
 .secondaryButton { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; margin-top: 18px; padding: 12px 20px; border: 1px solid var(--kr-deodar); border-radius: 6px; background: transparent; color: var(--kr-deodar); font-size: 15px; font-weight: 600; cursor: pointer; }
 .primary:disabled, .secondaryButton:disabled { opacity: .55; cursor: default; }

@@ -4,7 +4,7 @@
 .photo[data-magnified] { cursor: grab; touch-action: none; }
 .photo[data-magnified]:active { cursor: grabbing; }
 .photo[data-magnified] .image { transform: scale(2.4); will-change: transform; }
-.hint { position: absolute; top: 12px; left: 12px; display: inline-flex; align-items: center; gap: 7px; max-width: calc(100% - 24px); min-height: 32px; padding: 6px 10px; border: 1px solid #d9e1de; border-radius: 5px; background: #fafbf8f5; color: #28564f; font-size: 10px; line-height: 1.5; pointer-events: none; }
+.hint { position: absolute; top: 12px; left: 12px; display: inline-flex; align-items: center; gap: 7px; max-width: calc(100% - 24px); min-height: 32px; padding: 6px 10px; border: 1px solid #e2dfd9; border-radius: 5px; background: #fafbf8f5; color: #28564f; font-size: 13px; line-height: 1.5; pointer-events: none; }
 .hint svg { width: 16px; height: 16px; flex-shrink: 0; }
 .mouseHint { display: none; }
 .touchHint { display: inline; }

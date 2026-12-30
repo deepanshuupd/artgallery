@@ -13,7 +13,6 @@ import { getMinimumPieceQuantity, getProductHighlights } from "@/lib/product-hig
 import styles from "./order-sheet.module.css";
 import { OrderMessagePreview } from "./order-message-preview";
 import { commerceEvent } from "@/lib/commerce-events";
-import { useParivaar } from "@/lib/parivaar";
 import { orderTotals } from "@/lib/checkout";
 import { parcelTotal } from "@/lib/delivery";
 export function WhatsAppOrderSheet({ product, open, onClose, quantity, onQuantityChange }: {
@@ -32,12 +31,10 @@ export function WhatsAppOrderSheet({ product, open, onClose, quantity, onQuantit
   const needsPhoto = !image.src;
   const unit = orderUnit(product.name,product.category);
   const minimumOrder = getProductHighlights(product).find(fact => fact.label === "Minimum order");
-  const parivaar = useParivaar();
   const included = includedDelivery(product);
   const subtotal = product.price * quantity, grams = parcelTotal([{ parcelGrams: product.parcelGrams, quantity }]);
   const full = orderTotals(subtotal, grams), delivery = full.delivery;
-  const member = parivaar.unlocked && product.price > 0 ? { handle: parivaar.handle } : undefined;
-  const message = needsPhoto ? generateProductPhotoRequest(product, request.trim()) : generateProductOrderMessage(product,request.trim(),quantity,deliveryPincode,occasionDate,member);
+  const message = needsPhoto ? generateProductPhotoRequest(product, request.trim()) : generateProductOrderMessage(product,request.trim(),quantity,deliveryPincode,occasionDate);
   return <dialog ref={ref} className={styles.dialog} aria-labelledby={titleId} onCancel={event => { event.preventDefault(); onClose(); }}
     onClick={event => { if (event.target !== event.currentTarget) return; const rect = event.currentTarget.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) onClose(); }}>
     <header className={styles.sheetHeader}>
@@ -79,7 +76,7 @@ export function WhatsAppOrderSheet({ product, open, onClose, quantity, onQuantit
         <OrderMessagePreview message={message} />
       </div>
       <footer className={styles.sheetFooter}>
-        <div className={styles.subtotal}><span>{needsPhoto ? (included ? "Listed price · delivery included" : "Listed price") : `${member ? "Parivaar total" : "Total"} ${delivery ? "with" : "· free"} delivery`}</span><strong>{member && !needsPhoto ? <>{formatPrice(orderTotals(subtotal, grams, true).total)} <del>{formatPrice(full.total)}</del></> : formatPrice(needsPhoto ? shownPrice(product) : full.total)}</strong></div>
+        <div className={styles.subtotal}><span>{needsPhoto ? (included ? "Listed price · delivery included" : "Listed price") : `Total ${delivery ? "with" : "· free"} delivery`}</span><strong>{formatPrice(needsPhoto ? shownPrice(product) : full.total)}</strong></div>
         <button className={styles.primary} type="submit"><WhatsAppIcon className="h-5 w-5" />Continue to WhatsApp</button>
         <p>{needsPhoto ? "Review the photo request and press send in WhatsApp. Nothing is sent automatically." : "Review the draft and press send in WhatsApp. Nothing is sent automatically; Sneha confirms the total before you pay."}</p>
       </footer>

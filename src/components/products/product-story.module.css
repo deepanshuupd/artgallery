@@ -2,6 +2,6 @@
 .story::before { content: ""; position: absolute; top: 10px; inset-inline: 0; height: 24px; background: url('/illustrations/aipan-line-border.svg') repeat-x center; opacity: .5; }
 .heading { display: flex; align-items: center; gap: 12px; }
 .ornament { width: 32px; height: 32px; flex-shrink: 0; color: #994831; }
-.label { font: 600 10px/1.7 var(--font-body),sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+.label { font: 600 13px/1.7 var(--font-body),sans-serif; letter-spacing: .14em; text-transform: uppercase; }
 .copy { max-width: 64ch; font: 500 clamp(19px,2vw,24px)/1.6 var(--font-heading),serif; white-space: pre-line; overflow-wrap: anywhere; }
 @media (min-width:1024px) { .story { grid-template-columns: minmax(0,1fr) minmax(0,2fr); gap: 48px; margin-top: 48px; padding: 48px 32px 32px; } .heading { align-items: flex-start; padding-top: 4px; } .label { padding-top: 8px; } }

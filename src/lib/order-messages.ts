@@ -27,6 +27,12 @@ export function orderMessage(order: MessageOrder): { action: string; text: strin
   }
 }
 
+/** For someone who filled in checkout but didn't place the order. Their cart is still on their phone. */
+export function leadMessage(lead: { name: string; items: { name: string; quantity: number }[]; total: number }): string {
+  const pieces = lead.items.map(item => `${item.quantity} × ${item.name.trim()}`).join("\n");
+  return `Hi ${lead.name.trim().split(/\s+/)[0]}, this is Sneha from KumaonRang. I saw you had started an order on my website:\n\n${pieces}\nTotal: ${formatOrderAmount(lead.total)}, delivery included\n\nDid something get stuck, or do you have a question? You can finish it here: ${getSiteUrl()}/cart\n\nOr just tell me here and I’ll help.`;
+}
+
 /** What to do next with an order, as one button. */
 export const nextStep: Record<string, { status: string; label: string } | undefined> = {
   awaiting_payment: { status: "confirmed", label: "Money received, confirm" },

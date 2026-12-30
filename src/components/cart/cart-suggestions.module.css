@@ -1,0 +1,12 @@
+.section { padding-block: 20px 8px; }
+.section h3 { outline: none; font: 600 16px/1.4 var(--font-body), sans-serif; }
+.section ul { display: flex; gap: 12px; margin: 12px 0 0; padding: 2px 2px 12px; overflow-x: auto; list-style: none; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: #85807a transparent; }
+.section li { display: flex; flex: 1 0 132px; max-width: 190px; flex-direction: column; scroll-snap-align: start; }
+.photo { position: relative; display: block; aspect-ratio: 1; overflow: hidden; border: 1px solid #e2dfd9; border-radius: 8px; background: #fff; }
+.photo img { object-fit: cover; }
+.name { display: -webkit-box; min-height: 2.7em; margin-top: 8px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: #263c46; font-size: 14px; line-height: 1.35; }
+.name:hover { text-decoration: underline; text-underline-offset: 3px; }
+.section li > p { margin-block: 4px 8px; font-size: 14px; font-weight: 600; }
+.section button { min-height: 44px; margin-top: auto; border: 1px solid #28564f; border-radius: 8px; background: #fff; color: #28564f; font-size: 14px; font-weight: 600; cursor: pointer; }
+.section button:hover { background: #eef3f1; }
+.section :where(a, button):focus-visible { outline: 2px solid #a84530; outline-offset: 2px; }

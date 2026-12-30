@@ -11,6 +11,7 @@ import { createWhatsAppLink, formatOrderAmount } from "@/lib/whatsapp";
 import { checkoutEnabled, shopOrdering, shopUpi } from "@/data/shop-ordering";
 import { getSiteUrl } from "@/lib/site";
 import { OrderReceipt } from "@/components/checkout/order-receipt";
+import { CheckoutHeader } from "@/components/checkout/checkout-header";
 import { PayByUpi } from "@/components/checkout/pay-by-upi";
 import { TrackPendingOrder } from "@/components/checkout/pending-order-note";
 import { PaymentReferenceForm } from "@/components/checkout/payment-reference-form";
@@ -58,10 +59,10 @@ export default async function OrderPage({ params }: Props) {
     subtotal: order.subtotal, discount: order.discount, delivery: order.delivery, total: order.total, qr: await getLinkQrPng(link), link,
   } : null;
 
-  return <main className={`heritage-shell ${styles.page}`}>
+  return <><CheckoutHeader current={order.status === "awaiting_payment" ? 3 : order.status === "cancelled" ? 0 : 4} back={order.status === "awaiting_payment" ? undefined : { href: "/collection", label: "Shop" }} /><main className={`heritage-shell ${styles.page}`}>
     <TrackPendingOrder id={id} label={label} total={order.total} state={order.status === "awaiting_payment" ? "unpaid" : order.status === "cancelled" || order.status === "delivered" ? "over" : "sent"} />
     <div className={styles.intro}>
-      <p className="craft-eyebrow">{order.status === "awaiting_payment" && !missing ? `Step 2 of 2 · Order ${label}` : `Order ${label}`}</p>
+      <p className="craft-eyebrow">Order {label}{order.status === "awaiting_payment" && !missing && " is saved"}</p>
       <h1>{missing ? "Please check your payment" : order.status === "awaiting_payment" ? `Pay ${formatOrderAmount(order.total)} and it’s yours` : `Thank you, ${order.customerName.split(" ")[0]}.`}</h1>
       <p className={styles.status} data-tone={status.tone}>{status.label}</p>
     </div>
@@ -117,7 +118,7 @@ export default async function OrderPage({ params }: Props) {
         </li>)}</ul>
         <dl>
           <div><dt>Products</dt><dd>{formatOrderAmount(order.subtotal)}</dd></div>
-          {order.discount > 0 && <div className={styles.saving}><dt>Parivaar 10% off</dt><dd>−{formatOrderAmount(order.discount)}</dd></div>}
+          {order.discount > 0 && <div className={styles.saving}><dt>Follower discount</dt><dd>−{formatOrderAmount(order.discount)}</dd></div>}
           <div><dt>Delivery</dt><dd>{order.delivery ? formatOrderAmount(order.delivery) : "Free"}</dd></div>
           <div className={styles.total}><dt>Total</dt><dd>{formatOrderAmount(order.total)}</dd></div>
         </dl>
@@ -126,5 +127,5 @@ export default async function OrderPage({ params }: Props) {
         <p className={styles.note}><Link prefetch={false} href="/shipping-policy">Delivery</Link> · <Link prefetch={false} href="/returns-policy">Returns & damage</Link></p>
       </aside>
     </div>
-  </main>;
+  </main></>;
 }

@@ -109,7 +109,10 @@ test("homepage placement and a plain, hand-swiped, accessible row stay intact", 
   assert.match(section, /shared with permission/);
   assert.match(section, /href="\/customer-stories"/);
   assert.doesNotMatch(section, /screenshot\.src/, "Heavy evidence images are not on the homepage");
-  assert.doesNotMatch(section, /<dialog|setInterval|framer-motion|from "motion|aggregateRating|reviewRating|five customer|Next customer|activeIndex|aria-hidden/i);
+  assert.doesNotMatch(section, /<dialog|setInterval|framer-motion|from "motion|aggregateRating|reviewRating|five customer|Next customer|activeIndex/i);
+  assert.match(section, /<figcaption[\s\S]*<Avatar[\s\S]*note\.attribution[\s\S]*<blockquote/, "Person first, then their words");
+  assert.match(section, /author === "A customer"/, "Private names get a plain person, never an invented initial");
+  assert.match(section, /note\.photo\.caption/, "A customer's snapshot says whose it is");
   assert.match(stories, /<details/);
   assert.match(stories, /loading="lazy" unoptimized/);
   assert.match(read("src/app/sitemap.ts"), /"\/customer-stories"/);
@@ -123,12 +126,12 @@ test("review attribution remains legible at the mobile base breakpoint", () => {
     assert.ok(rule, `Missing ${selector}`);
     return rule[1];
   };
-  const names = declaration(".words figcaption");
-  const sources = declaration(".words figcaption > span:last-child");
-  assert.match(names, /font-size: 14px/);
-  assert.match(names, /font-weight: 600/);
-  assert.match(sources, /font-size: 13px/);
-  assert.match(declaration(".source"), /font-size: 13px/);
+  const names = declaration(".name");
+  const sources = declaration(".about");
+  assert.match(names, /font-size: 16px/);
+  assert.match(names, /font-weight: 700/);
+  assert.match(sources, /font-size: 14px/);
+  assert.match(declaration(".source"), /font-size: 14px/);
   const variables = rule => Object.fromEntries(
     [...rule.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()])
   );
@@ -153,7 +156,9 @@ test("review attribution remains legible at the mobile base breakpoint", () => {
   const palette = read("src/components/home/home-palette.module.css").match(/\.page\s*\{([^}]+)\}/);
   assert.ok(palette, "Missing homepage palette");
   // The section is used only on the homepage, so it reads that page's palette directly.
-  const contexts = [["homepage", { ...variables(palette[1]), ...variables(section) }]];
+  const shared = read("src/app/globals.css").match(/:root\s*\{([^}]+)\}/);
+  assert.ok(shared, "Missing the shared palette");
+  const contexts = [["homepage", { ...variables(shared[1].replace(/\/\*[\s\S]*?\*\//g, "")), ...variables(palette[1]), ...variables(section) }]];
   const luminance = hex => {
     const channels = hex.slice(1).match(/../g).map(channel => parseInt(channel, 16) / 255);
     const linear = channels.map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4);
@@ -161,7 +166,7 @@ test("review attribution remains legible at the mobile base breakpoint", () => {
   };
   for (const [context, tokens] of contexts) {
     const background = resolveColour(property(section, "background"), tokens);
-    for (const rule of [names, sources, declaration(".footer p"), declaration(".storiesLink")]) {
+    for (const rule of [names, sources, declaration(".quote"), declaration(".lead"), declaration(".footer p"), declaration(".storiesLink")]) {
       const foreground = resolveColour(property(rule, "color"), tokens);
       const light = Math.max(luminance(foreground), luminance(background));
       const dark = Math.min(luminance(foreground), luminance(background));

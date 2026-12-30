@@ -1,0 +1,71 @@
+.section { position: relative; isolation: isolate; overflow: hidden; padding-block: 32px 36px; background: var(--home-paper); }
+.hills { position: absolute; z-index: -1; bottom: 0; left: -10%; width: 120%; height: 46%; stroke: var(--home-river); stroke-width: 1.5; opacity: .16; }
+.inner { width: min(100% - 40px, 1200px); margin-inline: auto; }
+.heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 2px 24px; margin-bottom: 22px; }
+.heading h2 { font: 500 clamp(30px, 8.2vw, 38px)/1.1 var(--font-heading), serif; letter-spacing: -.02em; color: var(--home-ink); }
+.heading h2 em { color: var(--home-geru); font-weight: 500; }
+.heading p { margin-top: 6px; color: var(--home-muted); font-size: 15px; line-height: 1.5; }
+.all { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600; color: var(--home-pine); text-decoration: underline; text-underline-offset: 5px; }
+
+/* Each row hangs from its own line, drawn from one screen edge to the other. */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 14px; }
+.card { position: relative; display: flex; flex-direction: column; min-width: 0; color: var(--home-ink); text-decoration: none; }
+.card::before { content: ""; position: absolute; z-index: -1; top: -8px; left: -100vw; width: 300vw; height: 2px; background: #a98a62; }
+.card:nth-child(even)::before { content: none; }
+.peg { position: absolute; z-index: 2; top: -15px; left: 50%; width: 10px; height: 27px; margin-left: -5px; border-radius: 2px; background: linear-gradient(90deg, #d8b27c 0 45%, #a97c45 45% 55%, #cda269 55%); box-shadow: 0 1px 2px #2f241d59; }
+.peg::after { content: ""; position: absolute; top: 10px; left: -1px; width: 12px; height: 2px; background: #6f655a; }
+
+/* Colour identifies the range and never recolours the photograph. */
+.photo { position: relative; display: block; aspect-ratio: 1; overflow: hidden; border: 6px solid var(--mat); border-bottom: 0; border-radius: 10px 10px 0 0; background: #ffffff; }
+.card[data-collection="Keychains"] { --mat: var(--home-mat-pine); }
+.card[data-collection="Frames"] { --mat: var(--home-mat-gold); }
+.card[data-collection="Fridge Magnets"] { --mat: var(--home-mat-river); }
+.card[data-collection="Personalized Gifts"] { --mat: var(--home-mat-berry); }
+.image { object-fit: cover; transition: transform .35s ease; }
+.fallback { display: grid; place-items: center; height: 100%; padding: 14px; text-align: center; font: 22px var(--font-heading), serif; }
+.copy { display: flex; flex: 1; flex-direction: column; padding: 12px 8px 8px; border: 1px solid #d9d5cd; border-top: 0; border-radius: 0 0 10px 10px; background: #ffffff; box-shadow: 0 6px 16px #2f241d14; }
+.copy h3 { padding-inline: 2px; font: 600 20px/1.2 var(--font-heading), serif; }
+/* Takes the spare height, so the buttons in a row always line up. */
+.price { flex: 1; margin: 3px 0 10px; padding-inline: 2px; color: var(--home-muted); font-size: 13px; line-height: 1.55; }
+.price strong { color: var(--home-ink); font-size: 14px; font-weight: 700; }
+.action { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; margin-top: auto; padding: 8px; border-radius: 8px; background: var(--home-pine); color: #ffffff; font-size: 14px; font-weight: 600; line-height: 1.25; transition: background .2s; }
+.arrow { flex: none; width: 16px; height: 16px; transition: transform .2s; }
+.card:focus-visible { border-radius: 10px; }
+
+/* Small phones: keep each name and button on one line. */
+@media (max-width: 379px) {
+  .inner { width: min(100% - 32px, 1200px); }
+  .grid { column-gap: 10px; }
+  .copy h3 { font-size: 18px; }
+  .price { letter-spacing: -.01em; }
+  .arrow { display: none; }
+}
+@media (min-width: 768px) {
+  .section { padding-block: 56px 64px; }
+  .inner { width: min(100% - 80px, 1200px); }
+  .heading { margin-bottom: 40px; }
+  .heading h2 { font-size: 50px; }
+  .heading p { margin-top: 8px; font-size: 17px; }
+  .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+  .card:nth-child(n + 2)::before { content: none; }
+  .copy { padding: 16px 14px 14px; }
+  .copy h3 { font-size: 25px; }
+  .price { margin-bottom: 14px; font-size: 15px; }
+  .price strong { font-size: 16px; }
+  .action { min-height: 46px; font-size: 15px; }
+}
+/* The picture swings a little from its peg, as if someone reached for it. */
+@media (hover: hover) {
+  .card { transform-origin: 50% -8px; transition: transform .35s ease; }
+  .card:hover { transform: rotate(-1.2deg); }
+  .card:nth-child(even):hover { transform: rotate(1.2deg); }
+  .card:hover .image { transform: scale(1.04); }
+  .card:hover .action { background: var(--home-geru); }
+  .card:hover .arrow { transform: translateX(3px); }
+  .all:hover { color: var(--home-geru); }
+}
+@media (prefers-reduced-motion: reduce) { .card, .image, .action, .arrow { transition: none; } .card:hover, .card:nth-child(even):hover, .card:hover .image, .card:hover .arrow { transform: none; } }
+/* Clear of the studio note pinned to the left edge. */
+@media (min-width: 1024px) { .inner { width: min(100% - 160px, 1200px); } }
+/* Four across on a tablet: the button's words stay on one line. */
+@media (min-width: 768px) and (max-width: 1023px) { .grid { gap: 16px; } .copy h3 { font-size: 21px; } .price { font-size: 14px; } .action { font-size: 14px; } .arrow { display: none; } }

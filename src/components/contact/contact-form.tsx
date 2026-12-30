@@ -86,7 +86,7 @@ export function ContactForm() {
               <strong>Sneha</strong>
               <span>KumaonRang</span>
               <span>Pithoragarh, Uttarakhand</span>
-              <span className={styles.pin} aria-label="PIN code 262501">{pin.map((digit, index) => <span key={index} aria-hidden="true">{digit}</span>)}</span>
+              <span className={styles.pin} role="img" aria-label="PIN code 262501">{pin.map((digit, index) => <span key={index} aria-hidden="true">{digit}</span>)}</span>
             </address>
             <div className={styles.stampSlot} aria-hidden="true">
               <span key={topic} className={`${styles.stamp} ${styles.stuck}`} data-kind={topic}><StampArt kind={topic} /><span className={styles.stampWord} lang="hi">{enquiry.word}</span></span>

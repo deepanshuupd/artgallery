@@ -7,7 +7,7 @@ import { parsePaymentReading, type PaymentReading } from "./payment-reading";
 
 // Orders go through security-definer database functions (see the secure_orders migration):
 // the database re-prices every item itself, and takes orders only with this server's secret.
-function database() {
+export function orderDatabase() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key || url.includes("YOUR_PROJECT_ID")) throw new Error("Orders are not configured.");
   return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -26,7 +26,7 @@ export async function placeOrder(request: CheckoutRequest, products: Product[], 
   // and the order page shows its total, so a just-changed price can't be under-charged.
   const priced = priceCheckout(request.items, products, Boolean(request.instagram));
   const { customer } = request;
-  const { data, error } = await database().rpc("place_order", {
+  const { data, error } = await orderDatabase().rpc("place_order", {
     p_items: request.items.map(({ productId, quantity, request }) => ({ productId, quantity, request })),
     p_customer: { name: customer.name, phone: customer.phone, email: customer.email, address: customer.address, city: customer.city,
       state: customer.state, pincode: customer.pincode, occasionDate: customer.occasionDate, notes: customer.notes, instagram: request.instagram,
@@ -52,7 +52,7 @@ export type CustomerOrder = {
 
 export async function getCustomerOrder(id: string): Promise<CustomerOrder | null> {
   if (!validOrderId(id)) return null;
-  const { data, error } = await database().rpc("get_order", { p_id: id });
+  const { data, error } = await orderDatabase().rpc("get_order", { p_id: id });
   if (error) throw orderError(error);
   const row = (data as Record<string, unknown>[] | null)?.[0];
   if (!row) return null;
@@ -85,14 +85,14 @@ export function fullOrder(row: Record<string, unknown>): FullOrder {
 
 /** Finds an order from its number and the mobile number on it. `limited` means too many wrong tries. */
 export async function findOrder(number: number, phone: string, source: string): Promise<{ id: string; limited: boolean }> {
-  const { data, error } = await database().rpc("find_order", { p_number: number, p_phone: phone, p_source: source, p_secret: orderSecret() });
+  const { data, error } = await orderDatabase().rpc("find_order", { p_number: number, p_phone: phone, p_source: source, p_secret: orderSecret() });
   if (error) throw orderError(error);
   const row = (data as { id: string | null; limited: boolean }[] | null)?.[0];
   return { id: row?.id ?? "", limited: Boolean(row?.limited) };
 }
 
 export async function getFullOrder(id: string): Promise<FullOrder | null> {
-  const { data, error } = await database().rpc("get_order_for_messages", { p_id: id, p_secret: orderSecret() });
+  const { data, error } = await orderDatabase().rpc("get_order_for_messages", { p_id: id, p_secret: orderSecret() });
   if (error) throw orderError(error);
   const row = (data as Record<string, unknown>[] | null)?.[0];
   return row ? fullOrder(row) : null;
@@ -104,7 +104,7 @@ export const validProofPath = (id: string, path: unknown): path is string =>
 
 /** Records the customer's screenshot, UPI reference, or both. */
 export async function submitOrderPayment(id: string, payment: { reference: string; proof: string; reading: PaymentReading | null; fingerprint: string }) {
-  const { data, error } = await database().rpc("submit_order_payment", { p_id: id, p_reference: payment.reference || null, p_proof: payment.proof || null, p_reading: payment.reading, p_fingerprint: payment.fingerprint || null, p_secret: orderSecret() });
+  const { data, error } = await orderDatabase().rpc("submit_order_payment", { p_id: id, p_reference: payment.reference || null, p_proof: payment.proof || null, p_reading: payment.reading, p_fingerprint: payment.fingerprint || null, p_secret: orderSecret() });
   if (error) throw orderError(error);
   return String(data);
 }

@@ -18,7 +18,7 @@ const product = {
   description: 'A hand-painted frame. A longer story.', details: ['MDF base'], inStock: true,
 };
 let checkoutOn = true;
-function load(react = React, observer) {
+function load(react = React, observer, discount = null) {
   const loadedModule = { exports: {} };
   const imports = {
     react,
@@ -26,7 +26,7 @@ function load(react = React, observer) {
     'next/link': ({ prefetch, ...props }) => element('a', props),
     '@/lib/product-image': { getProductImageUrls: p => p.image ? [p.image] : [], getProductImage: (p, src) => ({ src, cardSrc: src, alt: p.name }) },
     '@/lib/pricing': { formatPrice: value => `INR ${value}`, getDiscount: () => null },
-    '@/lib/keychain-delivery': { includedDelivery: p => p.category === 'Keychains' ? 100 : 0, shownPrice: p => p.price + (p.category === 'Keychains' ? 100 : 0), shownDiscount: () => null },
+    '@/lib/keychain-delivery': { includedDelivery: p => p.category === 'Keychains' ? 100 : 0, shownPrice: p => p.price + (p.category === 'Keychains' ? 100 : 0), shownDiscount: () => discount },
     '@/lib/commerce-events': { commerceEvent() {} },
     '@/lib/whatsapp': { orderUnit: (_name, category) => category === 'Curated Hampers' ? { one: 'hamper', many: 'hampers' } : { one: 'item', many: 'items' } },
     '@/components/icons': { WhatsAppIcon: () => null, CameraIcon: () => null },
@@ -40,9 +40,8 @@ function load(react = React, observer) {
     '@/lib/delivery': { parcelTotal: () => 400 },
     '@/lib/product-highlights': { getMinimumPieceQuantity: p => p.minimum ?? 1, getProductHighlights: () => [{ label: 'Material', value: 'MDF' }] },
     './inspectable-product-photo': { InspectableProductPhoto: () => null },
-    '@/components/parivaar/parivaar-price': { ParivaarDetailPrice: () => null },
-    '@/lib/parivaar': { useParivaar: () => ({ unlocked: false, handle: '' }), parivaarPrice: value => Math.round(value * .9) },
-    '@/components/cart/cart-controls': { AddToCartButton: ({ unavailable, quantity }) => element('button', { disabled: unavailable, 'data-quantity': quantity }, 'Add to cart'), BuyNowButton: ({ quantity }) => element('button', { 'data-quantity': quantity }, 'Buy now') },
+    '@/components/layout/photo-frame': { PhotoFrame: props => element('span', props) },
+    '@/components/cart/cart-controls': { AddToCartButton: ({ unavailable, quantity, iconOnly }) => element('button', { disabled: unavailable, 'data-quantity': quantity }, iconOnly ? 'Cart icon' : 'Add to cart'), BuyNowButton: ({ quantity }) => element('button', { 'data-quantity': quantity }, 'Buy now') },
   };
   const localRequire = name => name.endsWith('.module.css')
     ? { __esModule: true, default: new Proxy({}, { get: (_, key) => String(key) }) }
@@ -58,7 +57,7 @@ test('quick purchase is available in initial HTML, with subtotal and the deliver
   assert.match(html, /<aside class="mobileBar" aria-label="Quick purchase">/);
   assert.match(html, /INR 1400/);
   assert.match(html, /<strong>INR 1500<\/strong><span>1 item · delivery included/);
-  assert.match(html, /<button data-quantity="1">Buy now<\/button><\/aside>/);
+  assert.match(html, /<button data-quantity="1">Cart icon<\/button><button data-quantity="1">Buy now<\/button><\/aside>/);
   assert.match(html, /INR 1400 \+ INR 100 delivery = <strong>INR 1500 in all\.<\/strong> One delivery charge per order, free above INR 1999/);
   // One clear way to buy: WhatsApp is a question link, not a second order button.
   assert.match(html, /Question first\? Ask Sneha/);
@@ -66,11 +65,13 @@ test('quick purchase is available in initial HTML, with subtotal and the deliver
   assert.match(render({ name: 'Customised Aipan Nameplate' }), /Made for you, with your names or wording/);
   assert.doesNotMatch(html, /<aside[^>]*hidden/);
 });
-test('concise factual highlights precede buying, while fulfilment remains expandable', () => {
+test('buying comes straight after the price, with the facts right below and fulfilment expandable', () => {
   const html = render();
   const actions = html.indexOf('class="buyingActions"');
   assert.ok(actions < html.indexOf('class="fulfilmentDetails"'));
-  assert.ok(html.indexOf('class="highlights"') < actions);
+  assert.ok(html.indexOf('class="price"') < actions);
+  assert.ok(actions < html.indexOf('class="highlights"'));
+  assert.ok(html.indexOf('class="gallery"') < html.indexOf('class="identity"'));
   assert.match(html, /<details class="fulfilmentDetails"><summary>/);
   assert.match(html, /dispatch takes 2–3 days/);
   assert.match(html, /Change-of-mind returns aren’t accepted/);
@@ -151,4 +152,10 @@ test('a keychain shows its price with delivery included, charged once for any qu
     assert.doesNotMatch(one, /Delivery is extra|delivery extra/);
     assert.match(page({ minimum: 3 }), /3 × INR 80 \+ INR 100 delivery = <strong>INR 340 in all/);
   } finally { checkoutOn = true; }
+});
+
+test('the product page shows the discount beside the price and leaves the follower offer to checkout', () => {
+  const html = renderToStaticMarkup(element(load(React, undefined, { percent: 22, originalPrice: 1800 }), { product }));
+  assert.match(html, /INR 1400<\/p><del class="originalPrice">.*?INR 1800<\/del><span class="saving">22% off<\/span>/);
+  assert.doesNotMatch(html, /follow|parivaar/i);
 });

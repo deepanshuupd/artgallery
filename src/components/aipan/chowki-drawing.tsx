@@ -1,19 +1,11 @@
 import type { CSSProperties, ReactNode } from "react";
 
-import { chowki, R, type Stroke } from "@/lib/chowki-geometry";
+import { chowki, type Stroke } from "@/lib/chowki-geometry";
 import styles from "./bindu-chowki.module.css";
 
 const order = (i: number) => ({ "--i": i }) as CSSProperties;
 const line = ({ d, span }: Stroke, i?: number) =>
   <path key={i} d={d} pathLength={span} style={i ? order(i) : undefined} />;
-
-/** Which part of the finished drawing lies under a point, in board units from the dot. */
-export function partAt(x: number, y: number) {
-  const reach = Math.hypot(x, y) / R;
-  if (Math.max(Math.abs(x), Math.abs(y)) > 67) return 5;
-  if (reach > 1.08) return null;
-  return [0.075, 0.27, 0.57, 0.915].filter(edge => reach > edge).length;
-}
 
 /**
  * One group of artwork per step, built once: the paths never change. The last

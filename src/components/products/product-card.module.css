@@ -1,0 +1,5 @@
+.off { color: #a03c22; font-size: 13px; font-weight: 700; white-space: nowrap; }
+@media (min-width: 768px) { .off { padding: 1px 7px; border-radius: 4px; background: #f8e9e3; color: #93391f; } }
+.photo { display: block; }
+/* On a narrow card the discount stays beside the price; the old price wraps instead. */
+@media (max-width: 767px) { .off { order: 1; } .was { order: 2; } .incl { order: 3; } }

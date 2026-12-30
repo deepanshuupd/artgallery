@@ -1,64 +1,70 @@
-/* Nothing here moves by itself; the row is swiped or scrolled by hand. */
-.section { --notes-muted: #3c4f49; padding-block: 36px 32px; color: var(--home-ink); background: var(--home-mist); scroll-margin-top: 74px; }
+/* Customer testimonials: the person first, then their words, set large on white cards with a fine gold line,
+   like good stationery. Nothing here moves by itself; the row is swiped or scrolled by hand. */
+.section { --notes-muted: #4a4743; --gold: #c39a4e; padding-block: 44px 36px; color: var(--home-ink); background: var(--home-paper); border-top: 1px solid var(--home-section-border); scroll-margin-top: 74px; }
 .inner { width: min(100% - 40px, 1200px); margin-inline: auto; }
-.section h2 { margin: 0 0 20px; font: 500 clamp(28px, 7.6vw, 36px)/1.15 var(--font-heading), serif; letter-spacing: -.01em; }
+.section h2 { margin: 0; font: 500 clamp(30px, 8vw, 38px)/1.12 var(--font-heading), serif; letter-spacing: -.015em; }
+.lead { margin: 8px 0 14px; color: var(--notes-muted); font-size: 15px; line-height: 1.55; }
 
-/* Runs to the screen's edge on small screens so the next message shows. */
-.row { display: grid; grid-auto-flow: column; grid-auto-columns: max-content; margin: 0 -20px; padding: 0 20px 14px; list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: 20px; scrollbar-width: thin; scrollbar-color: #8fa9a6 transparent; }
+/* Runs to the screen's edge on small screens so the next message shows. The padding leaves room for the shadows. */
+.row { display: grid; grid-auto-flow: column; grid-auto-columns: min(84vw, 340px); gap: 18px; margin: 0 -20px; padding: 10px 20px 34px; list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: 20px; scrollbar-width: thin; scrollbar-color: #85807a transparent; }
 .row:focus-visible { outline: 2px solid var(--home-ink); outline-offset: 4px; }
-.row > li { padding: 2px 20px 2px 18px; border-left: 1px solid #b4c9c7; scroll-snap-align: start; }
-.row > li:first-child { padding-left: 0; border-left: 0; }
-.note { display: flex; gap: 16px; width: min(62vw, 250px); height: 100%; margin: 0; }
-.withPhoto { width: min(80vw, 330px); }
-.photo { flex: none; width: 118px; }
-.photo img { display: block; width: 100%; height: auto; aspect-ratio: 448 / 620; object-fit: cover; border-radius: 3px; }
-.words { min-width: 0; }
-.words blockquote { margin: 0; font: 500 22px/1.28 var(--font-heading), serif; }
-.words blockquote p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
-.words figcaption { margin-top: 12px; color: var(--home-ink); font-size: 14px; font-weight: 600; line-height: 1.5; }
-.words figcaption > span { display: block; }
-.words figcaption > span:last-child { margin-top: 2px; color: var(--notes-muted); font-size: 13px; font-weight: 400; }
+.row > li { min-width: 0; scroll-snap-align: start; }
+.note { position: relative; display: flex; flex-direction: column; height: 100%; margin: 0; overflow: hidden; border-radius: 4px; background: #ffffff; box-shadow: 0 0 0 1px #2f241d12, 0 14px 30px -10px #2f241d33; }
+/* The gold line runs just inside the edge, over the photograph as well. */
+.note::after { content: ""; position: absolute; inset: 9px; border: 1px solid var(--gold); border-radius: 1px; pointer-events: none; }
+
+.words { display: flex; flex: 1; flex-direction: column; padding: 32px 28px 34px; }
+.person { display: grid; grid-template-columns: 50px minmax(0, 1fr); align-items: center; gap: 16px; }
+.avatar { display: grid; place-items: center; width: 46px; height: 46px; margin: 2px; border-radius: 50%; background: #7a2b1c; color: #fffaf1; font: 600 24px/1 var(--font-heading), serif; box-shadow: 0 0 0 2px #ffffff, 0 0 0 3px var(--gold); }
+.avatar svg { width: 23px; height: 23px; }
+.name { color: var(--home-ink); font-size: 16px; font-weight: 700; line-height: 1.35; }
+.about { color: var(--notes-muted); font-size: 14px; font-weight: 400; line-height: 1.45; }
+.person p { margin: 0; }
+
+.quote { display: grid; flex: 1; align-content: center; margin: 18px 0 0; color: var(--home-ink); font: 500 25px/1.32 var(--font-heading), serif; letter-spacing: -.005em; }
+.quote::before { content: "\201C"; height: 40px; margin-left: -3px; color: var(--gold); font: 500 84px/70px var(--font-heading), serif; }
+.quote p { margin: 0; white-space: pre-line; text-wrap: pretty; overflow-wrap: anywhere; }
+/* Captioned as the customer's own, so it is never taken for something on sale. */
+.photo { position: relative; height: 270px; }
+.photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 68%; }
+.photo span { position: absolute; bottom: 20px; left: 20px; max-width: calc(100% - 40px); padding: 5px 11px; background: #ffffff; color: var(--home-ink); font-size: 13px; font-weight: 500; line-height: 1.45; }
+
 .footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; margin-top: 10px; }
-.footer p { margin: 0; color: var(--notes-muted); font-size: 13px; line-height: 1.6; }
-.storiesLink { display: inline-flex; align-items: center; min-height: 44px; color: var(--home-pine); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 5px; }
-.storiesLink:hover { color: var(--color-geru); }
+.footer p { margin: 0; color: var(--notes-muted); font-size: 14px; line-height: 1.6; }
+.storiesLink { display: inline-flex; align-items: center; min-height: 44px; color: var(--home-pine); font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 5px; }
+.storiesLink:hover { color: var(--home-geru); }
 @media (min-width: 768px) {
-  .section { padding-block: 52px 44px; scroll-margin-top: 100px; }
-  /* Gutters stay clear of the studio note, like Sneha's picks below. */
+  .section { padding-block: 60px 52px; scroll-margin-top: 100px; }
+  .inner { width: min(100% - 80px, 1200px); }
+  .section h2 { font-size: 46px; }
+  .lead { margin-bottom: 20px; font-size: 16px; }
+  .row { grid-auto-columns: calc((100% - 28px) / 2); gap: 28px; margin: 0 -24px; padding-inline: 24px; scroll-padding-inline: 24px; }
+  /* The photograph stands beside the words, across two columns. */
+  .wide { grid-column: span 2; }
+  .wide .note { flex-direction: row; }
+  .photo { flex: 0 0 44%; height: auto; min-height: 370px; }
+  .photo img { position: absolute; inset: 0; }
+  .words { padding: 40px 34px; }
+  .wide .quote { font-size: 30px; }
+}
+/* On laptops a photograph and a message fill the row, and the gutters stay clear of the note pinned to the edge. */
+@media (min-width: 1000px) {
   .inner { width: min(100% - 160px, 1200px); }
-  .section h2 { margin-bottom: 28px; font-size: 40px; }
-  .row { margin: 0; padding-inline: 0; scroll-padding-inline: 0; }
-  .row > li { padding-inline: 26px 28px; }
-  .note { gap: 20px; width: 270px; }
-  .withPhoto { width: 380px; }
-  .photo { width: 140px; }
-  .words blockquote { font-size: 24px; }
-}
-/* On tablets the row still runs to the screen's edge, so no message is cut short of it. */
-@media (min-width: 768px) and (max-width: 899px) { .row { margin-right: -80px; padding-right: 80px; } }
-/* On laptops whole messages fill the row, two or three at a time. */
-@media (min-width: 900px) {
-  .row { grid-auto-columns: 50%; scroll-snap-type: x mandatory; }
-  .note, .withPhoto { width: auto; }
-}
-@media (min-width: 1240px) {
-  .row { grid-auto-columns: calc(100% / 3); }
-  .row > li { padding-inline: 24px; }
-  .photo { width: 124px; }
+  .row { grid-auto-columns: calc((100% - 56px) / 3); scroll-snap-type: x mandatory; }
 }
 /* With a mouse there is no swipe, so the bar that moves the row is always in view. */
 @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
   @supports selector(::-webkit-scrollbar) {
-    .row { scrollbar-width: auto; scrollbar-color: auto; padding-bottom: 22px; }
-    .row::-webkit-scrollbar { height: 8px; }
-    .row::-webkit-scrollbar-track { border-radius: 4px; background: #cfdfde; }
-    .row::-webkit-scrollbar-thumb { border-radius: 4px; background: #5f8580; }
+    .row { scrollbar-width: auto; scrollbar-color: auto; padding-bottom: 40px; }
+    .row::-webkit-scrollbar { height: 10px; }
+    .row::-webkit-scrollbar-track { border-radius: 5px; background: #ebe9e4; }
+    .row::-webkit-scrollbar-thumb { border-radius: 5px; background: #6b7d77; }
     .row::-webkit-scrollbar-thumb:hover { background: #264f42; }
   }
 }
 
 /* The fuller inbox is an ordinary, fast, server-rendered page; no modal stack. */
-.storiesPage { background: #f8f0e3; color: #34291f; padding-bottom: 44px; }
+.storiesPage { background: #ffffff; color: #34291f; padding-bottom: 44px; }
 .storiesHeader { background: #813c2d; color: #fff6e7; padding: 40px 20px 35px; }
 .storiesHeader > div { max-width: 1080px; margin: auto; }
 .backLink { font-size: 14px; color: #fffaf1; display: inline-flex; min-height: 44px; align-items: center; text-decoration: none; margin-bottom: 14px; }
@@ -66,26 +72,26 @@
 .storiesHeader p { max-width: 600px; font-size: 14px; line-height: 1.7; margin-top: 18px; color: #fff0e1; }
 .inbox { max-width: 1080px; padding: 0 20px; margin: auto; }
 .inboxNote { border-bottom: 1px solid #b899774d; padding: 32px 0; display: flow-root; scroll-margin-top: 100px; }
-.inboxPhoto { width: 104px; float: right; margin: 4px 0 14px 20px; padding: 5px; background: #fffaf1; border: 1px solid #dcc5aa; transform: rotate(2deg); }
+.inboxPhoto { width: 104px; float: right; margin: 4px 0 14px 20px; padding: 5px; background: #ffffff; border: 1px solid #e2dfd9; transform: rotate(2deg); }
 .inboxPhoto img { width: 100%; height: auto; display: block; }
-.noteContext { color: #8f4230; font-size: 11px; font-weight: 600; line-height: 1.7; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 14px; }
+.noteContext { color: #8f4230; font-size: 13px; font-weight: 600; line-height: 1.7; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 14px; }
 .inboxNote blockquote { margin: 0 0 21px; font-family: var(--font-heading), serif; font-size: 27px; font-weight: 500; line-height: 1.3; }
 .inboxNote blockquote p { white-space: pre-line; margin: 0 0 12px; }
 .byline { font-size: 14px; margin: 0; font-weight: 600; }
-.source { font-size: 13px; line-height: 1.65; color: #6b5949; margin: 5px 0 15px; }
+.source { font-size: 14px; line-height: 1.65; color: #5e4b3e; margin: 5px 0 15px; }
 .evidence { clear: both; }
 .evidence summary { min-height: 44px; cursor: pointer; font-size: 14px; line-height: 1.6; color: #8f4230; padding: 12px 0; }
 .evidence summary:focus-visible { outline: 2px solid #8f4230; outline-offset: 3px; }
 .evidence > a { display: block; max-width: 480px; margin: 14px 0; }
 .evidence img { display: block; width: 100%; height: auto; border-radius: 4px; }
-.evidence p { font-size: 13px; line-height: 1.65; color: #6b5949; max-width: 560px; }
-.inboxShop { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: #50634f; text-decoration: none; }
-.inboxFooter { margin-top: 26px; font-size: 13px; line-height: 1.65; color: #6b5949; }
+.evidence p { font-size: 13px; line-height: 1.65; color: #5e4b3e; max-width: 560px; }
+.inboxShop { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: #28564f; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.inboxFooter { margin-top: 26px; font-size: 13px; line-height: 1.65; color: #5e4b3e; }
 @media (min-width: 768px) {
   .storiesHeader { padding: 55px 32px 48px; }
   .inbox { padding-inline: 32px; }
   .inboxNote { padding: 42px 0; }
   .inboxNote blockquote { font-size: 34px; max-width: 720px; }
   .inboxPhoto { width: 170px; margin-left: 48px; }
-  .noteContext { font-size: 12px; }
+  .noteContext { font-size: 13px; }
 }

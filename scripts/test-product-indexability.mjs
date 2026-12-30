@@ -23,7 +23,7 @@ function load(file) {
   modules.set(path, loadedModule);
   const localRequire = name => {
     if (name === '@/lib/products') return { getProducts: async () => catalog };
-    if (name === 'next/navigation') return { notFound: () => { throw new Error('NOT_FOUND'); }, useRouter: () => ({ push() {}, refresh() {} }) };
+    if (name === 'next/navigation') return { notFound: () => { throw new Error('NOT_FOUND'); }, useRouter: () => ({ push() {}, refresh() {} }), usePathname: () => '/' };
     if (name === 'next/link') return function MockLink({ children, prefetch, ...props }) { return React.createElement('a', props, children); };
     if (name === 'next/image') return function MockImage({ fill, priority, ...props }) { return React.createElement('img', props); };
     if (name.endsWith('.module.css')) return new Proxy({}, { get: (_, key) => String(key) });
@@ -108,7 +108,7 @@ assert.match(bellHtml, /href="\/kumaoni-gifts\/ram-lalla-dashboard-idol"/, 'Prod
 assert.match(bellHtml, /href="\/uttarakhand-gifts#devotional-gifts"/);
 catalog = [factual, ...candidates];
 const factualHtml = renderPublic(await ProductPage({ params: Promise.resolve({ category: 'aipan-frames', slug: original.slug }) }));
-assert.ok(factualHtml.indexOf('At a glance') < factualHtml.indexOf('id="product-order-title"'), 'Important facts are server-rendered before ordering');
+assert.ok(factualHtml.indexOf('id="product-order-title"') < factualHtml.indexOf('At a glance') && factualHtml.indexOf('At a glance') < factualHtml.indexOf('id="product-information"'), 'Buying comes first, with the important facts server-rendered right after it');
 assert.match(factualHtml, /Name only; design unchanged/);
 assert.match(factualHtml, /More pieces like this/);
 assert.match(factualHtml, /min="10"/);
