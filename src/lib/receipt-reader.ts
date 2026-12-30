@@ -22,8 +22,8 @@ function greys(source: HTMLCanvasElement, width: number) {
 }
 
 /** Black text on white reads best, so dark-mode screenshots are flipped. */
-function plain(source: HTMLCanvasElement) {
-  const { grey, put } = greys(source, 1400);
+function plain(source: HTMLCanvasElement, width: number) {
+  const { grey, put } = greys(source, width);
   const dark = grey.reduce((sum, value) => sum + value, 0) / grey.length < 115;
   return put(index => dark ? 255 - grey[index] : grey[index]);
 }
@@ -47,7 +47,7 @@ export async function readReceipt(picture: HTMLCanvasElement, expected: Expected
     const { createWorker, OEM, PSM } = await import("tesseract.js");
     const worker = await createWorker("eng", OEM.LSTM_ONLY, { workerPath: `${files}/worker.min.js`, corePath: `${files}/tesseract-core-simd-lstm.wasm.js`, langPath: files, workerBlobURL: false, errorHandler: () => {} });
     stop = () => { void worker.terminate(); };
-    const first = (await worker.recognize(plain(picture))).data.text;
+    const first = (await worker.recognize(plain(picture, 1400))).data.text;
     partial = readReceiptText(first, expected);
     if (partial.verdict === "ok" && partial.reference) return partial;
     // Something is missing: look again in the way that suits coloured screens and scattered text.
@@ -55,7 +55,11 @@ export async function readReceipt(picture: HTMLCanvasElement, expected: Expected
     const second = (await worker.recognize(outlined(picture))).data.text;
     const both = readReceiptText(`${first}\n${second}`, expected);
     // The two readings can disagree about a digit; then neither number is used.
-    return { ...both, reference: both.reference || (partial.reference === readReceiptText(second, expected).reference ? partial.reference : "") };
+    partial = { ...both, reference: both.reference || (partial.reference === readReceiptText(second, expected).reference ? partial.reference : "") };
+    if (partial.verdict === "ok") return partial;
+    // Enlarged, the very big amount on Google Pay's share picture is skipped as if it were a drawing. Smaller, it is read.
+    const third = (await worker.recognize(plain(picture, 700))).data.text;
+    return { ...readReceiptText(`${first}\n${second}\n${third}`, expected), reference: partial.reference };
   })();
   try { return await Promise.race([reading, timeout]) ?? partial; }
   catch { return partial; }
