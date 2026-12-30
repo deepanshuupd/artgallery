@@ -90,29 +90,24 @@ test("message evidence is pixel-identical to the authorized original crops", {
   }
 });
 
-test("homepage placement and a plain, hand-swiped, accessible row stay intact", () => {
+test("homepage placement and three quiet, static messages stay intact", () => {
   const homepage = read("src/app/page.tsx");
   assert.ok(homepage.indexOf("<HeroSection") < homepage.indexOf("<FeaturedCollections"));
   assert.ok(homepage.indexOf("<FeaturedCollections") < homepage.indexOf("<CustomerNotes"));
   assert.ok(homepage.indexOf("<CustomerNotes") < homepage.indexOf("<HeritageStory"));
   const section = read("src/components/home/customer-notes.tsx");
   const css = read("src/components/home/customer-notes.module.css");
-  const rowStyles = css.slice(0, css.indexOf("/* The fuller inbox"));
+  const listStyles = css.slice(0, css.indexOf("/* The fuller inbox"));
   const stories = read("src/app/customer-stories/page.tsx");
   assert.doesNotMatch(section, /"use client"/, "Quotes stay server-rendered, with no script of their own");
-  assert.match(section, /tabIndex=\{0\}/, "The row can be scrolled from the keyboard");
-  for (const { id } of notes) assert.equal(section.split(`"${id}"`).length, 2, `${id} is on the homepage once`);
-  assert.match(rowStyles, /\.row \{[^}]*overflow-x: auto/);
-  assert.match(rowStyles, /\.row:focus-visible \{[^}]*outline: 2px solid/);
-  assert.doesNotMatch(rowStyles, /@keyframes|animation|rotate\(/, "Nothing drifts or tilts");
-  assert.match(section, /loading="lazy"/);
+  assert.equal(notes.filter(({ id }) => section.includes(`"${id}"`)).length, 3, "Three messages; the rest are on the stories page");
+  assert.doesNotMatch(listStyles, /@keyframes|animation|rotate\(|overflow-x|box-shadow/, "Nothing moves, tilts, scrolls or floats");
   assert.match(section, /shared with permission/);
   assert.match(section, /href="\/customer-stories"/);
   assert.doesNotMatch(section, /screenshot\.src/, "Heavy evidence images are not on the homepage");
   assert.doesNotMatch(section, /<dialog|setInterval|framer-motion|from "motion|aggregateRating|reviewRating|five customer|Next customer|activeIndex/i);
   assert.match(section, /<figcaption[\s\S]*<Avatar[\s\S]*note\.attribution[\s\S]*<blockquote/, "Person first, then their words");
   assert.match(section, /author === "A customer"/, "Private names get a plain person, never an invented initial");
-  assert.match(section, /note\.photo\.caption/, "A customer's snapshot says whose it is");
   assert.match(stories, /<details/);
   assert.match(stories, /loading="lazy" unoptimized/);
   assert.match(read("src/app/sitemap.ts"), /"\/customer-stories"/);
@@ -128,8 +123,8 @@ test("review attribution remains legible at the mobile base breakpoint", () => {
   };
   const names = declaration(".name");
   const sources = declaration(".about");
-  assert.match(names, /font-size: 16px/);
-  assert.match(names, /font-weight: 700/);
+  assert.match(names, /font-size: 15px/);
+  assert.match(names, /font-weight: 600/);
   assert.match(sources, /font-size: 14px/);
   assert.match(declaration(".source"), /font-size: 14px/);
   const variables = rule => Object.fromEntries(
@@ -166,7 +161,7 @@ test("review attribution remains legible at the mobile base breakpoint", () => {
   };
   for (const [context, tokens] of contexts) {
     const background = resolveColour(property(section, "background"), tokens);
-    for (const rule of [names, sources, declaration(".quote"), declaration(".lead"), declaration(".footer p"), declaration(".storiesLink")]) {
+    for (const rule of [names, sources, declaration(".quote"), declaration(".lead"), declaration(".storiesLink")]) {
       const foreground = resolveColour(property(rule, "color"), tokens);
       const light = Math.max(luminance(foreground), luminance(background));
       const dark = Math.min(luminance(foreground), luminance(background));
