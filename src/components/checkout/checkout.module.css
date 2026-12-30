@@ -195,3 +195,4 @@
   .folds.lines { margin: 4px 0 18px; }
 }
 .page h1 { font-variant-numeric: lining-nums; }
+.saved a { display: inline-block; padding-block: 2px; color: #28564f; text-decoration: underline; text-underline-offset: 3px; }

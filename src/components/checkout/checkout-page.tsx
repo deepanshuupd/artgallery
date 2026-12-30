@@ -146,7 +146,7 @@ function CheckoutForm({ catalog, catalogFailed = false, onPlaced }: Props & { on
           <div className={styles.fields}>
             <label>Full name<input required autoComplete="name" minLength={2} maxLength={80} value={customer.name} onChange={event => change("name", event.currentTarget.value)} /></label>
             <label>Mobile number<input required type="tel" inputMode="tel" autoComplete="tel-national" maxLength={16} aria-describedby="checkout-saved" value={customer.phone} onChange={event => change("phone", event.currentTarget.value)} /></label>
-            <p id="checkout-saved" className={`${styles.saved} ${styles.wide}`}>10 digits, for delivery and order updates. We save your details as you go, so Sneha can message you to help if you don’t finish.</p>
+            <p id="checkout-saved" className={`${styles.saved} ${styles.wide}`}>10 digits, for delivery and order updates. We save your details as you go, so Sneha can message you to help if you don’t finish. <Link prefetch={false} href="/privacy-policy">How we use your details</Link></p>
             <label className={styles.wide}>Email <span>(optional)</span><input type="email" autoComplete="email" maxLength={120} value={customer.email} onChange={event => change("email", event.currentTarget.value)} /></label>
           </div>
         </section>

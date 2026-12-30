@@ -346,3 +346,11 @@ test('only the server can write unfinished checkouts, and only the admin can rea
   // The shopper is told, beside the number they type.
   assert.match(readFileSync(resolve(root, 'src/components/checkout/checkout-page.tsx'), 'utf8'), /We save your details as you go, so Sneha can message you/);
 });
+
+test('the privacy page says what checkout saves, for how long, and is linked where the number is typed', () => {
+  const page = readFileSync(resolve(root, 'src/app/privacy-policy/page.tsx'), 'utf8');
+  assert.match(page, /even before you place the order/);
+  assert.match(page, /about 90 days/);
+  for (const service of ['Vercel', 'Supabase', 'Gmail']) assert.ok(page.includes(service), service);
+  assert.match(readFileSync(resolve(root, 'src/components/checkout/checkout-page.tsx'), 'utf8'), /id="checkout-saved"[^\n]*href="\/privacy-policy"/);
+});

@@ -33,7 +33,7 @@ const links = [...html.matchAll(/href="(\/[^"]*)"/g)].map(match => match[1]);
 
 test('the footer reaches every category, guide and policy page, once each', () => {
   const pages = ['/', '/collection', ...collections.map(collection => `/${collection.slug}`), '/curated-hampers', '/uttarakhand-gifts', '/diwali-gifts',
-    '/how-to-order', '/shipping-policy', '/returns-policy', '/bulk-orders', '/contact', '/about', '/customer-stories', '/aipan-art'];
+    '/how-to-order', '/shipping-policy', '/returns-policy', '/privacy-policy', '/bulk-orders', '/contact', '/about', '/customer-stories', '/aipan-art'];
   assert.deepEqual([...links].sort(), pages.sort());
 });
 

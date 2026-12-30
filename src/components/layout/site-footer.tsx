@@ -22,6 +22,7 @@ const groups = [
     ...(checkoutEnabled ? [["Track your order", "/track"]] : []),
     ["Delivery & dispatch", "/shipping-policy"],
     ["Returns & damage", "/returns-policy"],
+    ["Privacy", "/privacy-policy"],
     ["Wedding & bulk gifts", "/bulk-orders"],
     ["Contact", "/contact"],
   ] },
