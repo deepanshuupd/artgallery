@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { brand } from "@/lib/brand";
 import { orderLabel } from "@/lib/checkout";
 import { getCustomerOrder, type CustomerOrder } from "@/lib/orders";
-import { getUpiLink, getUpiPayee } from "@/lib/payment";
+import { getUpiApps, getUpiPayee } from "@/lib/payment";
 import { getLinkQrPng, getUpiQrPng, getUpiQrSvg } from "@/lib/payment-qr";
 import { createWhatsAppLink, formatOrderAmount } from "@/lib/whatsapp";
 import { checkoutEnabled, shopOrdering, shopUpi } from "@/data/shop-ordering";
@@ -43,6 +44,7 @@ export default async function OrderPage({ params }: Props) {
   const qr = order.status === "awaiting_payment" && payee ? await getUpiQrSvg(order.total, note) : "";
   // UPI apps limit a QR picked from the gallery to ₹2,000 when the ID is a personal one.
   const qrPng = qr && (shopUpi.merchant || order.total <= 2000) ? await getUpiQrPng(order.total, note) : undefined;
+  const apps = getUpiApps((await headers()).get("user-agent"));
   const missing = order.status === "awaiting_payment" && order.paymentProblem;
   const status = missing ? { label: "Payment not found yet", tone: "stopped" as const } : statusText[order.status];
   const help = createWhatsAppLink(`Hi Sneha, this is about my ${brand.name} order ${label} (${formatOrderAmount(order.total)}).`);
@@ -72,9 +74,9 @@ export default async function OrderPage({ params }: Props) {
         {order.status === "awaiting_payment" && <section className={styles.card} aria-labelledby="pay-title">
           <h2 id="pay-title">{missing ? "Send your payment again" : "Pay by UPI"}</h2>
           {missing ? <p className={styles.help}>Your bank returned the money, or you never paid? <Link prefetch={false} href={`/pay?amount=${order.total}`}>Pay {formatOrderAmount(order.total)} here</Link>, then come back with the new screenshot.</p>
-            : payee ? <PayByUpi payee={payee} total={order.total} label={label} appLink={getUpiLink(payee, order.total, note)} qrSvg={qr} qrPng={qrPng} merchant={shopUpi.merchant} />
+            : payee ? <PayByUpi payee={payee} total={order.total} label={label} apps={apps} qrSvg={qr} qrPng={qrPng} />
             : <p className={styles.help}>Sneha will share the UPI details for this order on WhatsApp.</p>}
-          <PaymentReferenceForm orderId={id} total={order.total} orderedAt={Date.parse(order.createdAt)} />
+          <PaymentReferenceForm orderId={id} total={order.total} orderedAt={Date.parse(order.createdAt)} phoneQr={apps.length ? undefined : await getLinkQrPng(link)} />
           <p className={styles.help}>Your order is saved, so you can come back to this page. Paid but stuck? <a href={help} target="_blank" rel="noopener noreferrer">Send Sneha the screenshot on WhatsApp</a> with order number {label}.</p>
         </section>}
 

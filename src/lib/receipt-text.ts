@@ -2,7 +2,7 @@ import { shopUpi } from "@/data/shop-ordering";
 
 /** What a payment screenshot says, as read on the customer's device. */
 export type ReceiptReading = {
-  verdict: "ok" | "not-receipt" | "not-paid" | "wrong-amount" | "wrong-payee" | "too-old";
+  verdict: "ok" | "not-receipt" | "not-paid" | "wrong-amount" | /** A payment to Sneha, but no amount could be read. Sneha is told to look herself. */ "amount-unclear" | "wrong-payee" | "too-old";
   app: string; reference: string; amountSeen: boolean; payeeSeen: boolean;
   /** As shown on the screenshot, e.g. "29 Dec 2026, 10:15 pm"; empty when there is none. */
   paidAt: string;
@@ -72,10 +72,13 @@ export type ExpectedPayment = { total: number; /** When the order was placed, in
  * Checks the text found on a payment screenshot against the order. It is strict about wrong
  * pictures, wrong amounts, old payments and payments to someone else. It can't prove that money
  * arrived, because a picture can be edited: only PhonePe shows that, so Sneha still checks.
+ * `large` holds the big figures on the screen, read one by one without their ₹ sign.
  */
-export function readReceiptText(text: string, { total, orderedAt, payee = shopUpi }: ExpectedPayment): ReceiptReading {
+export function readReceiptText(text: string, { total, orderedAt, payee = shopUpi }: ExpectedPayment, large: string[] = []): ReceiptReading {
   const flat = text.replace(/\s+/g, " "), lower = flat.toLowerCase();
-  const app = apps.find(([sign]) => sign.test(flat))?.[1] ?? "";
+  // "PhonePe • 8266064457@ibl" is where Sneha's UPI ID lives, not the app the customer paid with.
+  const own = flat.replace(/phone\s?pe\W{0,4}[\w.*-]+\s?@\s?\w+/gi, " ");
+  const app = apps.find(([sign]) => sign.test(own))?.[1] ?? "";
 
   const labelled = [...flat.matchAll(/(?:UPI\s*(?:transaction|txn|ref(?:erence)?)[a-z. ]{0,12}(?:id|no|number)?|UTR(?:\s*(?:no|number|id))?|RRN|(?:bank\s*)?ref(?:erence)?\.?\s*(?:id|no|number))[^0-9a-z]{0,6}((?:\d ?){11}\d)(?!\s?\d)/gi)].map(match => match[1].replace(/\s/g, ""));
   // 12 digits starting 91 6–9 are usually a phone number with its country code.
@@ -89,8 +92,13 @@ export function readReceiptText(text: string, { total, orderedAt, payee = shopUp
     const [rupees, decimals = "0"] = value.split(".");
     return Number(decimals.padEnd(2, "0")) === paise && (rupees === wanted || (rupees.length === wanted.length + 1 && rupees.endsWith(wanted)));
   };
-  const amountSeen = [...numbers.matchAll(/\d+(?:\.\d{1,2})?/g)].some(match => matches(match[0]))
+  // The big figure is the amount. When it was read, it decides: elsewhere "₹80" can look like "380".
+  const big = large.map(line => line.trim()).filter(line => /^\d{1,3}(?:[, ]?\d{2,3})*(?:\.\d{1,2})?$/.test(line)).map(line => Number(line.replace(/[, ]/g, "")));
+  const amountSeen = big.length ? big.includes(total) : [...numbers.matchAll(/\d+(?:\.\d{1,2})?/g)].some(match => matches(match[0]))
     || lower.replace(/[^a-z]+/g, " ").replace(/ and /g, " ").includes(`${rupeesInWords(Math.floor(total))} only`);
+
+  // Some other sum of money is written on it. ₹ is often read as one of these signs.
+  const otherAmount = /(?:₹|\brs\.?|\binr)\s?\d/i.test(flat) || /(?:^|\s)[%¥€$£?XZF]\s?\d{1,3}(?:,\d{2,3})*(?:\.\d{2})?(?=\s|$)/.test(flat) || /\brupees\b.*\bonly\b/i.test(flat);
 
   // The shop: its UPI ID, the name on the account (with small reading mistakes), or the note with the order.
   const [first, last] = payee.name.toLowerCase().split(" "), idName = payee.id.split("@")[0], words = lower.split(/[^a-z0-9]+/);
@@ -110,10 +118,10 @@ export function readReceiptText(text: string, { total, orderedAt, payee = shopUp
     if (!certain && (notDone.test(flat) || beforePaying.test(flat))) return signs > 1 || amountSeen ? "not-paid" : "not-receipt";
     if (!finished || signs < 2) return "not-receipt";
     if (!payeeSeen) return "wrong-payee";
-    if (!amountSeen) return "wrong-amount";
+    if (!amountSeen && (big.length || otherAmount)) return "wrong-amount";
     // Nobody can pay for an order the day before placing it.
     if (time && time.start < orderDay) return "too-old";
-    return "ok";
+    return amountSeen ? "ok" : "amount-unclear";
   };
   return { verdict: verdict(), app, reference, amountSeen, payeeSeen, paidAt: time?.label ?? "", oddTime };
 }

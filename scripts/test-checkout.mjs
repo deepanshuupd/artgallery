@@ -219,6 +219,56 @@ test('a payment screenshot is read, and wrong pictures are refused', () => {
   assert.equal(rupeesInWords(1700), 'one thousand seven hundred');
 });
 
+test('the large amount on a screenshot decides, and ₹80 never passes for 380', () => {
+  const { readReceiptText } = load('src/lib/receipt-text.ts');
+  const read = (text, total, large) => readReceiptText(text, { total, orderedAt: Date.parse('2026-12-30T13:19:00+05:30') }, large);
+  // Google Pay's share picture, as a phone read it on 30 December 2026: the amount was missing.
+  const share = 'Paid to SNEHA UPADHYAYA PhonePe • 8266064457@ibl 30 December 2026, 1:20pm POWERED BY UPI UNIFIED PAYMENTS INTERFACE';
+  const good = read(share, 180, ['180\n']);
+  assert.deepEqual([good.verdict, good.amountSeen, good.paidAt], ['ok', true, '30 Dec 2026, 1:20 pm']);
+  // That PhonePe is Sneha's side of the payment.
+  assert.equal(good.app, '');
+  for (const [paid, total] of [['80', 180], ['80', 380], ['130', 180], ['18', 180], ['1,800', 180], ['180', 1180]]) assert.equal(read(`${share} 3${paid} ₹${total}`, total, [paid]).verdict, 'wrong-amount', `${paid} for ${total}`);
+  assert.equal(read(share, 1250, ['1,250']).verdict, 'ok');
+  // Words and scraps cut out by mistake are not amounts.
+  assert.equal(read(`${share} ₹180`, 180, ['Paid', 'oS', '']).verdict, 'ok');
+  // No sum at all: a payment to Sneha that she must look at, so the number is asked for.
+  assert.equal(read(share, 180, []).verdict, 'amount-unclear');
+  assert.equal(read(share.replace('30 December', '28 December'), 180, []).verdict, 'too-old');
+});
+
+test('the tall line is cut out without its rupee sign', () => {
+  const { tallLines } = load('src/lib/receipt-pixels.ts');
+  const picture = (dark, blocks) => { const width = 400, height = 300, grey = new Float32Array(width * height).fill(dark ? 20 : 250); for (const [x, y, w, h] of blocks) for (let v = y; v < y + h; v++) for (let u = x; u < x + w; u++) grey[v * width + u] = dark ? 240 : 30; return { grey, width, height }; };
+  // Small text, then a sign and three figures, then a round photo by itself.
+  const blocks = [[20, 10, 200, 12], [120, 60, 20, 40], [150, 60, 20, 40], [180, 60, 20, 40], [210, 60, 20, 40], [170, 160, 60, 60]];
+  for (const dark of [false, true]) {
+    const lines = tallLines(picture(dark, blocks));
+    assert.equal(lines.length, 1);
+    // 80 px of figures at 40 px tall, with 24 px around them: the sign's 20 px are gone.
+    assert.deepEqual([lines[0].width, lines[0].height], [128, 88]);
+    assert.ok(lines[0].grey[0] === 255 && lines[0].grey[44 * 128 + 30] < 30);
+  }
+  assert.equal(tallLines(picture(false, [])).length, 0);
+});
+
+test('phones choose a UPI app; computers and tablets get the QR', () => {
+  const { getUpiApps, upiPlatform } = load('src/lib/payment.ts');
+  const iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X)', android = 'Mozilla/5.0 (Linux; Android 16; K) Chrome/140.0 Mobile Safari/537.36';
+  assert.deepEqual([iphone, android].map(upiPlatform), ['ios', 'android']);
+  for (const big of ['Mozilla/5.0 (Linux; Android 16; SM-X200) Chrome/140.0 Safari/537.36', 'Mozilla/5.0 (iPad; CPU OS 26_1 like Mac OS X)', 'Mozilla/5.0 (Macintosh)', null]) assert.equal(getUpiApps(big).length, 0, String(big));
+  for (const phone of [iphone, android]) {
+    const apps = getUpiApps(phone);
+    assert.deepEqual(apps.map(app => app.name), ['Google Pay', 'PhonePe', 'Paytm', 'CRED', 'WhatsApp', 'Other UPI app']);
+    // UPI apps must refuse payment links to a personal ID, so a link only opens the app and carries no payment.
+    for (const app of apps.slice(0, 5)) assert.ok(app.href && !/upi:|pa=|am=|@/.test(app.href), app.href);
+    assert.equal(apps[5].href, undefined);
+    // Instagram's and Facebook's own browsers can show an error page instead of opening an app.
+    assert.ok(getUpiApps(`${phone} Instagram 400.0`).every(app => !app.href));
+  }
+  assert.equal(getUpiApps(android)[1].href, 'intent://open#Intent;scheme=phonepe;package=com.phonepe.app;end');
+});
+
 test('what the browser says about a screenshot is cut down to plain, known facts', () => {
   const { parsePaymentReading: parse } = load('src/lib/payment-reading.ts');
   assert.equal(parse('x'), null);

@@ -1,4 +1,5 @@
 "use client";
+import { tallLines, type Grey } from "./receipt-pixels";
 import { readReceiptText, type ExpectedPayment, type ReceiptReading } from "./receipt-text";
 
 // Reads the screenshot on the customer's own device with files served from this site:
@@ -39,6 +40,14 @@ function outlined(source: HTMLCanvasElement) {
   });
 }
 
+function drawGrey({ grey, width, height }: Grey) {
+  const canvas = document.createElement("canvas"); canvas.width = width; canvas.height = height;
+  const context = canvas.getContext("2d")!, image = context.createImageData(width, height);
+  for (let i = 0; i < grey.length; i++) { image.data[i * 4] = image.data[i * 4 + 1] = image.data[i * 4 + 2] = grey[i]; image.data[i * 4 + 3] = 255; }
+  context.putImageData(image, 0, 0);
+  return canvas;
+}
+
 /** Null when this phone or connection can't read pictures. */
 export async function readReceipt(picture: HTMLCanvasElement, expected: ExpectedPayment): Promise<ReceiptReading | null> {
   let stop = () => {}, partial: ReceiptReading | null = null;
@@ -47,19 +56,24 @@ export async function readReceipt(picture: HTMLCanvasElement, expected: Expected
     const { createWorker, OEM, PSM } = await import("tesseract.js");
     const worker = await createWorker("eng", OEM.LSTM_ONLY, { workerPath: `${files}/worker.min.js`, corePath: `${files}/tesseract-core-simd-lstm.wasm.js`, langPath: files, workerBlobURL: false, errorHandler: () => {} });
     stop = () => { void worker.terminate(); };
+    // The amount first: it is often far bigger than the rest, so it is cut out and read by itself.
+    await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_LINE });
+    const large: string[] = [];
+    for (const line of tallLines(greys(picture, 740))) large.push((await worker.recognize(drawGrey(line))).data.text);
+    await worker.setParameters({ tessedit_pageseg_mode: PSM.AUTO });
     const first = (await worker.recognize(plain(picture, 1400))).data.text;
-    partial = readReceiptText(first, expected);
+    partial = readReceiptText(first, expected, large);
     if (partial.verdict === "ok" && partial.reference) return partial;
     // Something is missing: look again in the way that suits coloured screens and scattered text.
     await worker.setParameters({ tessedit_pageseg_mode: PSM.SPARSE_TEXT });
     const second = (await worker.recognize(outlined(picture))).data.text;
-    const both = readReceiptText(`${first}\n${second}`, expected);
+    const both = readReceiptText(`${first}\n${second}`, expected, large);
     // The two readings can disagree about a digit; then neither number is used.
-    partial = { ...both, reference: both.reference || (partial.reference === readReceiptText(second, expected).reference ? partial.reference : "") };
+    partial = { ...both, reference: both.reference || (partial.reference === readReceiptText(second, expected, large).reference ? partial.reference : "") };
     if (partial.verdict === "ok") return partial;
-    // Enlarged, the very big amount on Google Pay's share picture is skipped as if it were a drawing. Smaller, it is read.
+    // Large print can be skipped as if it were a drawing when it is enlarged. Smaller, it is read.
     const third = (await worker.recognize(plain(picture, 700))).data.text;
-    return { ...readReceiptText(`${first}\n${second}\n${third}`, expected), reference: partial.reference };
+    return { ...readReceiptText(`${first}\n${second}\n${third}`, expected, large), reference: partial.reference };
   })();
   try { return await Promise.race([reading, timeout]) ?? partial; }
   catch { return partial; }

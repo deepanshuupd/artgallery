@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 
-import { CopyUpiId } from "@/components/payment/copy-upi-id";
-import { getUpiLink, getUpiPayee, parseUpiAmount } from "@/lib/payment";
+import { PayByUpi } from "@/components/checkout/pay-by-upi";
+import { getUpiApps, getUpiPayee, parseUpiAmount } from "@/lib/payment";
 import { getUpiQrSvg } from "@/lib/payment-qr";
 import { formatPrice } from "@/lib/pricing";
 import { createWhatsAppLink } from "@/lib/whatsapp";
@@ -29,17 +30,13 @@ export default async function PayPage({ searchParams }: Props) {
       <p>Pay only the total Sneha has confirmed in your WhatsApp chat, including delivery.</p>
     </header>
     {payee ? <section className={styles.card} aria-label="UPI payment details">
-      <a className={`craft-button ${styles.appButton}`} href={getUpiLink(payee, amount)}>Open your UPI app</a>
-      <p className={styles.or}>or scan with any UPI app</p>
-      <div className={styles.qr} role="img" aria-label={`UPI QR code for ${payee.name}`} dangerouslySetInnerHTML={{ __html: qr }} />
-      <p className={styles.payee}>Paying <strong>{payee.name}</strong></p>
-      <CopyUpiId id={payee.id} />
+      <PayByUpi payee={payee} total={amount} apps={getUpiApps((await headers()).get("user-agent"))} qrSvg={qr} />
     </section> : <section className={styles.card}>
       <p>Sneha will share the UPI details for your order in your WhatsApp chat.</p>
     </section>}
     <section className={styles.after} aria-labelledby="after-paying-title">
       <h2 id="after-paying-title">After paying</h2>
-      <p>Send Sneha the UPI reference number from your payment app, so she can match it to your order.</p>
+      <p>Send Sneha the payment screenshot or the UPI reference number, so she can match it to your order.</p>
       <a className="craft-text-link" href={createWhatsAppLink(paidMessage)} target="_blank" rel="noopener noreferrer">Message Sneha on WhatsApp<span className="sr-only"> (opens in a new tab)</span></a>
     </section>
   </div></main>;

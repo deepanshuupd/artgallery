@@ -36,6 +36,5 @@ export const shopOrdering = {
 
 // Read from Sneha's PhonePe QR on 31 October 2026. UPI works from any UPI app, not only PhonePe.
 // `merchant` is for a business UPI ID (PhonePe Business, Paytm for Business or similar). UPI apps
-// may refuse "open your app" links and saved QR codes above ₹2,000 for personal IDs, so while it
-// is false the order page leads with copying the ID instead.
+// may refuse a QR picked from the gallery above ₹2,000 when the ID is a personal one.
 export const shopUpi: { id: string; name: string; merchant: boolean } = { id: "8266064457@ibl", name: "Sneha Upadhyaya", merchant: false };
