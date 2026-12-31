@@ -1,0 +1,24 @@
+/* White on geru, as Aipan is painted. One idea a line, and nothing beside it. */
+.hero { background: #ffffff; text-align: center; }
+.stage { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: min(calc(100svh - 150px), 640px); padding: 28px 16px 22px; background: radial-gradient(120% 80% at 50% 32%, #a3301d 0%, #8a2517 48%, #641810 100%); color: #ffffff; }
+.wish { width: min(62%, 300px); height: auto; }
+.year { width: min(100%, 620px); height: auto; margin-top: 18px; }
+.offer { margin-top: 22px; font-size: clamp(34px, 10.6vw, 60px); line-height: 1.08; font-weight: 700; letter-spacing: -.035em; }
+.until { margin-top: 8px; font-size: 16px; line-height: 1.45; color: #ffe9d2; }
+.shop { display: flex; align-items: center; justify-content: center; width: min(100%, 340px); min-height: 54px; margin-top: 22px; padding: 12px 28px; border-radius: 999px; background: #ffffff; color: #7f2a1c; font-size: 17px; font-weight: 700; transition: background .2s, transform .2s; }
+.shop:hover { background: #ffedd0; }
+.shop:active { transform: scale(.98); }
+.hampers { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 4px; padding-inline: 12px; color: #ffffff; font-size: 15px; font-weight: 500; }
+.hampers:hover { text-decoration: underline; text-underline-offset: 4px; }
+.hero .stage a:focus-visible { outline: 3px solid #ffd98a; outline-offset: 3px; }
+/* Left, on two lines, so the envelope note in the corner never covers it. */
+.shopLine { padding: 20px 16px 0; text-align: left; font-size: 24px; line-height: 1.25; font-weight: 500; color: #1d463c; }
+.shopLine em { display: block; }
+@media (min-width: 768px) {
+  .stage { min-height: min(calc(100svh - 93px), 780px); padding-block: 32px; }
+  .year { width: min(58vw, calc(100svh * .72), 700px); margin-top: 20px; }
+  .until { font-size: 19px; }
+  .shop { margin-top: 26px; }
+  .shopLine { padding-top: 26px; text-align: center; font-size: 32px; }
+  .shopLine em { display: inline; }
+}

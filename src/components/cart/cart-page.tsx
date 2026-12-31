@@ -15,10 +15,12 @@ import { commerceEvent } from "@/lib/commerce-events";
 import { UpiPaySteps } from "@/components/payment/upi-pay-steps";
 import { needsWording, orderTotals } from "@/lib/checkout";
 import { parcelTotal } from "@/lib/delivery";
-import { checkoutEnabled, shopDelivery } from "@/data/shop-ordering";
+import { freeDeliveryAbove, offerSaving } from "@/lib/shop-offer";
+import { checkoutEnabled } from "@/data/shop-ordering";
 import { PendingOrderNote } from "@/components/checkout/pending-order-note";
 import { CartLinesSkeleton } from "@/components/layout/skeleton";
 import { PhotoFrame } from "@/components/layout/photo-frame";
+import { OfferSaving } from "@/components/offer/offer-deal";
 import { CartSuggestions } from "./cart-suggestions";
 import { useCartDetails } from "./use-cart-details";
 
@@ -57,6 +59,7 @@ export function CartPage({ catalog, catalogFailed = false, upiQr, suggestions }:
   const belowMinimum = cart.items.some(line => { const product = products.get(line.productId); return product ? line.quantity < product.minimum : false; });
   const grams = parcelTotal(cart.items.map(line => ({parcelGrams:products.get(line.productId)?.parcelGrams,quantity:line.quantity})));
   const { delivery, total } = orderTotals(subtotal, grams);
+  const saving = offerSaving(cart.items.flatMap(line => { const product = products.get(line.productId); return product ? [{...product,quantity:line.quantity}] : []; }));
   const canCheckout = !catalogFailed && !missing && !outOfStock && !belowMinimum;
   const changeDetail = (field: keyof CartDetails, value: string) => { setDetails(previous => ({...previous,[field]:value})); setError(""); };
   async function prepare(event: FormEvent<HTMLFormElement>) {
@@ -104,9 +107,9 @@ export function CartPage({ catalog, catalogFailed = false, upiQr, suggestions }:
           </article>;
         })}
       </section>
-      <aside className={styles.summary} aria-labelledby="cart-summary-title"><h2 id="cart-summary-title">Order summary</h2><dl><div><dt>Products ({cart.items.reduce((sum,line) => sum+line.quantity,0)})</dt><dd>{catalogFailed || missing ? "To be checked" : formatOrderAmount(subtotal)}</dd></div><div><dt>Delivery</dt><dd>{catalogFailed || missing ? "—" : delivery ? formatOrderAmount(delivery) : "Free"}</dd></div><div className={styles.total}><dt>{checkoutEnabled ? "Total" : "Total with delivery"}</dt><dd>{catalogFailed || missing ? "To be checked" : formatOrderAmount(total)}</dd></div></dl>
+      <aside className={styles.summary} aria-labelledby="cart-summary-title"><h2 id="cart-summary-title">Order summary</h2><dl><div><dt>Products ({cart.items.reduce((sum,line) => sum+line.quantity,0)})</dt><dd>{catalogFailed || missing ? "To be checked" : formatOrderAmount(subtotal)}</dd></div><div><dt>Delivery</dt><dd>{catalogFailed || missing ? "—" : delivery ? formatOrderAmount(delivery) : "Free"}</dd></div><div className={styles.total}><dt>{checkoutEnabled ? "Total" : "Total with delivery"}</dt><dd>{catalogFailed || missing ? "To be checked" : formatOrderAmount(total)}</dd></div></dl>{!catalogFailed && !missing && <OfferSaving saving={saving} />}
         {!checkoutEnabled ? null : canCheckout ? <Link prefetch={false} href="/checkout" className={`${styles.primary} ${styles.checkoutLink}`}>Checkout · {formatOrderAmount(total)}</Link> : <p className={styles.stock}>{outOfStock ? "Remove out-of-stock pieces to check out, or ask Sneha about them on WhatsApp below." : belowMinimum ? "Update quantities to the minimum order to check out." : "Update your cart to check out."}</p>}
-        <p>{delivery && !catalogFailed && !missing ? `One delivery charge per order, by packed size; free above ${formatOrderAmount(shopDelivery.freeAbove)}. ` : ""}{checkoutEnabled ? "Pay by UPI at checkout with any UPI app." : "Sneha confirms availability, any personalisation cost and timing on WhatsApp. Then pay by UPI."}</p>{!checkoutEnabled && <a href="#cart-details" className={styles.summaryLink}>Add delivery details</a>}</aside>
+        <p>{delivery && !catalogFailed && !missing ? `One delivery charge per order, by packed size; free above ${formatOrderAmount(freeDeliveryAbove())}. ` : ""}{checkoutEnabled ? "Pay by UPI at checkout with any UPI app." : "Sneha confirms availability, any personalisation cost and timing on WhatsApp. Then pay by UPI."}</p>{!checkoutEnabled && <a href="#cart-details" className={styles.summaryLink}>Add delivery details</a>}</aside>
       <EnquiryPanel><form className={styles.checkout} onSubmit={prepare} id="cart-details">
         {!checkoutEnabled && <h2>Delivery details</h2>}
         <div className={styles.fields}><label>Delivery PIN code <span>Optional</span><input type="text" inputMode="numeric" autoComplete="postal-code" pattern="[0-9]{6}" maxLength={6} placeholder="6-digit PIN code" value={details.deliveryPincode} onChange={event => changeDetail("deliveryPincode",event.currentTarget.value.replace(/\D/g,""))} /></label><label>Occasion date <span>Optional</span><input type="date" value={details.occasionDate} onInput={event => changeDetail("occasionDate",event.currentTarget.value)} onChange={event => changeDetail("occasionDate",event.currentTarget.value)} /></label></div>

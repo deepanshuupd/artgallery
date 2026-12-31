@@ -1,0 +1,26 @@
+/* The New Year sale: the strip above the menu, its timers, and the savings by the buy buttons. */
+.strip { display: flex; align-items: center; justify-content: center; gap: 6px 18px; min-height: 40px; padding: 8px 16px; background: #8a2517; color: #ffffff; font-size: 14px; line-height: 1.4; }
+.strip strong { font-weight: 700; }
+.timer { display: inline-flex; gap: 7px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.timer .part { display: inline-flex; align-items: baseline; gap: 1px; }
+.timer b { min-width: 2ch; text-align: right; font-weight: 700; color: #ffd98a; }
+.timer small { font-size: 13px; }
+
+/* On the geru hero. */
+.large { display: flex; margin-top: 22px; font-variant-numeric: tabular-nums; }
+.large .part { display: grid; justify-items: center; width: 78px; }
+.large .part + .part { border-left: 1px solid #ffffff4d; }
+.large b { font-size: 36px; line-height: 1.1; font-weight: 700; letter-spacing: -.02em; }
+.large small { margin-top: 4px; font-size: 13px; color: #ffe9d2; }
+
+/* Beside the price on a product page. */
+.deal { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; margin-top: 14px; padding: 12px 14px; border-radius: 8px; background: #8a2517; color: #ffffff; font-size: 14px; line-height: 1.45; }
+.deal strong { display: block; font-size: 16px; font-weight: 700; }
+
+/* Beside the total in the cart and at checkout. */
+.saved { margin-top: 10px; padding: 9px 12px; border-radius: 6px; background: #e7f3ec; color: #14532f; font-size: 14px; line-height: 1.45; }
+.saved strong { font-weight: 700; }
+
+@media (max-width: 400px) { .strip { justify-content: space-between; font-size: 13px; padding-inline: 12px; gap: 8px; } .strip p { white-space: nowrap; } .timer { gap: 5px; } }
+@media (max-width: 369px) { .wish { display: none; } }
+@media (min-width: 768px) { .large .part { width: 100px; } .large b { font-size: 44px; } .large small { font-size: 14px; } }

@@ -2,4 +2,5 @@
 @media (min-width: 768px) { .off { padding: 1px 7px; border-radius: 4px; background: #f8e9e3; color: #93391f; } }
 .photo { display: block; }
 /* On a narrow card the discount stays beside the price; the old price wraps instead. */
-@media (max-width: 767px) { .off { order: 1; } .was { order: 2; } .incl { order: 3; } }
+@media (max-width: 767px) { .off { order: 1; } .was { order: 2; } .offer { order: 3; } .incl { order: 4; } }
+:global(.store-product__price) small.offer { color: #1d6b46; font-weight: 600; }

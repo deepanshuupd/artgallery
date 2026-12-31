@@ -6,6 +6,7 @@ import type { Product } from "@/types/product";
 import { getProductImageUrls, normalizeImageMetadata } from "@/lib/product-image";
 import { withoutSeparateDelivery } from "@/lib/keychain-delivery";
 import { parcelGramsFor } from "@/lib/delivery";
+import { withOffer } from "@/lib/shop-offer";
 import { cleanListingText, cleanProductName } from "@/lib/catalogue-text";
 
 const supabaseConfigured =
@@ -98,15 +99,17 @@ const getPublishedProducts = unstable_cache(async (): Promise<Product[]> => {
 }, ["public-product-catalog", "stable-urls-stock-v6"], { revalidate: 60, tags: ["public-products"] });
 
 export const getProducts = cache(async (): Promise<Product[]> => {
-  if (!supabaseConfigured) return loadFallbackProducts();
-  return getPublishedProducts();
+  const products = supabaseConfigured ? await getPublishedProducts() : await loadFallbackProducts();
+  // Applied after the cache, so the offer starts and ends on time.
+  return products.map(product => withOffer(product));
 });
 
 export const getProductById = cache(
   async (id: string): Promise<Product | undefined> => {
     if (!supabaseConfigured) {
       const products = await loadFallbackProducts();
-      return products.find((p) => p.id === id);
+      const product = products.find((p) => p.id === id);
+      return product && withOffer(product);
     }
 
     const { createClient } = await import("@/lib/supabase/server");
@@ -119,7 +122,7 @@ export const getProductById = cache(
       .single();
 
     if (error || !data) return undefined;
-    return mapRow(data);
+    return withOffer(mapRow(data));
   }
 );
 
@@ -131,7 +134,7 @@ export async function getRelatedProducts(
     const products = await loadFallbackProducts();
     return products.filter(
       (p) => p.id !== currentProductId && p.category === category,
-    );
+    ).map(product => withOffer(product));
   }
 
   const { createClient } = await import("@/lib/supabase/server");
@@ -145,5 +148,5 @@ export async function getRelatedProducts(
     .limit(4);
 
   if (error || !data) return [];
-  return data.map(mapRow);
+  return data.map(row => withOffer(mapRow(row)));
 }

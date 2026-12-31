@@ -3,13 +3,18 @@
 import Link from "next/link";
 import { useRef } from "react";
 import { ResponsiveImage } from "@/components/responsive-image";
+import { NewYearHero } from "@/components/offer/new-year-hero";
+import { useOfferOver } from "@/components/offer/offer-timer";
 import { useHomeAtmosphere } from "./use-home-atmosphere";
 import atmosphere from "./home-atmosphere.module.css";
 import styles from "./hero-section.module.css";
 
-export function HeroSection() {
+/** `newYear` gives the first screen to the New Year sale while the offer in shop-offer.ts is on. */
+export function HeroSection({ newYear = false }: { newYear?: boolean }) {
   const heroRef = useRef<HTMLElement>(null);
   useHomeAtmosphere(heroRef);
+  const over = useOfferOver();
+  if (newYear && !over) return <NewYearHero ref={heroRef} />;
 
   return (
     <section ref={heroRef} className={`${styles.hero} ${atmosphere.hero}`} aria-labelledby="welcome-title">

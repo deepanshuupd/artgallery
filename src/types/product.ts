@@ -30,6 +30,8 @@ export interface Product {
   story: string;
   price: number;
   originalPrice?: number;
+  /** The price without a running shop offer; set only while one is on. */
+  usualPrice?: number;
   /** What a courier charges for when one piece is packed, in grams (see parcel-weights.ts). */
   parcelGrams?: number;
   image: string;

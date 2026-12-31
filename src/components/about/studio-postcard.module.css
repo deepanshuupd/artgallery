@@ -77,6 +77,8 @@
 @media (max-width: 360px) { .rail { right: 6px; top: calc(210px + env(safe-area-inset-top, 0px)); }.noteTab { left: -12px; } }
 @media (min-width: 640px) and (max-width: 1023px) { .rail { top: 164px; } }
 @media (max-width: 1023px) { .rail[data-settled="true"] { top: calc(100svh - 74px - env(safe-area-inset-bottom, 0px)); } }
+/* During the New Year sale the note waits in the bottom corner, clear of the offer. */
+@media (max-width: 1023px) { :global(body:has([data-new-year])) .rail { top: calc(100svh - 74px - env(safe-area-inset-bottom, 0px)); } }
 @media (min-width: 1024px) {
   .page { padding-inline-start: 72px; }
   .rail { left: -44px; right: auto; top: 48%; transform: translateY(-50%); }

@@ -15,7 +15,7 @@ import { getSiteUrl } from "@/lib/site";
 // One family of guides: this page wears the Aipan guide's layout.
 import styles from "@/app/aipan-art/aipan-art.module.css";
 
-export const revalidate = 3600;
+export const revalidate = 60;
 
 // The search result answers the question first: people search who Golu Devta is and his other names.
 const description = "Golu Devta, also called Goljyu, is Kumaon’s god of justice: his story from Champawat, and why devotees leave letters and bells at Chitai and Ghorakhal.";

@@ -15,3 +15,10 @@ The interactive Our Story map uses the same source in `src/components/about/stor
 Original geometric repeat created for KumaonRang from lines, diamonds and dots, informed by the owner's Aipan photograph. No Pinterest stock, AI-modified or watermarked artwork copied. It is a decorative interpretation, not a named ritual motif.
 
 Display outline was visually cross-checked against Survey of India, Uttarakhand English, first edition 2026, scale 1:500,000. This does not certify survey accuracy; the shipped geometry remains the credited DataMeet snapshot. Source file hashes: reports/uttarakhand-redesign/map-source-manifest.json. Rebuild utility: scripts/generate-kumaon-map.py.
+
+# New Year lettering (1 January 2027)
+
+`happy-new-year-v1.svg` is "Happy New Year" drawn as shapes from the Snell Roundhand
+typeface on the owner's Mac. It is a picture; no font file is shipped with the site.
+`new-year-2027-v1.svg` was drawn for KumaonRang: its digits are shapes from Playfair Display
+(SIL Open Font License) and its zero is an original chowki in the manner of Aipan.

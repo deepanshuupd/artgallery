@@ -5,15 +5,17 @@ import { useRef, useState, type FormEvent } from "react";
 import type { CartProduct } from "@/lib/cart-quote";
 import { indianStates, needsWording, normalisePhone, orderLabel, orderTotals, type CheckoutCustomer } from "@/lib/checkout";
 import { parcelTotal } from "@/lib/delivery";
+import { freeDeliveryAbove, offerSaving } from "@/lib/shop-offer";
 import { useParivaar } from "@/lib/parivaar";
 import { savePendingOrder } from "@/lib/pending-order";
 import { stateForPincode } from "@/lib/pincode-state";
 import { formatOrderAmount, orderUnit } from "@/lib/whatsapp";
-import { shopDelivery, shopOrdering } from "@/data/shop-ordering";
+import { shopOrdering } from "@/data/shop-ordering";
 import { useCart } from "@/components/cart/cart-provider";
 import { CartIcon } from "@/components/cart/cart-controls";
 import { showRouteSkeleton } from "@/components/layout/route-skeleton";
 import { CheckoutFormSkeleton } from "@/components/layout/skeleton";
+import { OfferSaving } from "@/components/offer/offer-deal";
 import { CheckoutHeader } from "./checkout-header";
 import { FollowerDiscount } from "./follower-discount";
 import { useCheckoutLead } from "./use-checkout-lead";
@@ -67,6 +69,7 @@ function CheckoutForm({ catalog, catalogFailed = false, onPlaced }: Props & { on
   const blocked = lines.find(({ line, product }) => !product || product.inStock === false || line.quantity < product.minimum);
   const subtotal = lines.reduce((sum, { line, product }) => sum + Math.round((product?.price || 0) * 100) * line.quantity, 0) / 100;
   const { discount, delivery, total } = orderTotals(subtotal, parcelTotal(lines.map(({ line, product }) => ({ parcelGrams: product?.parcelGrams, quantity: line.quantity }))), parivaar.unlocked);
+  const saving = offerSaving(lines.flatMap(({ line, product }) => product ? [{ ...product, quantity: line.quantity }] : []));
   // Fixed on arrival, so a field doesn't disappear while its text is being retyped.
   const [written] = useState(() => new Set(cart.items.filter(line => line.request).map(line => line.productId)));
   const wording = lines.filter(({ line, product }) => product && (needsWording(product) || written.has(line.productId)));
@@ -135,7 +138,7 @@ function CheckoutForm({ catalog, catalogFailed = false, onPlaced }: Props & { on
             <div><dt>Delivery</dt><dd>{delivery ? formatOrderAmount(delivery) : "Free"}</dd></div>
             <div className={styles.total}><dt>Total</dt><dd>{formatOrderAmount(total)}</dd></div>
           </dl>
-          {delivery > 0 && <p className={styles.note}>Delivery is by packed size, and free above {formatOrderAmount(shopDelivery.freeAbove)}.</p>}
+          {delivery > 0 && <p className={styles.note}>Delivery is by packed size, and free above {formatOrderAmount(freeDeliveryAbove())}.</p>}
         </div>
       </aside>
 
@@ -185,6 +188,7 @@ function CheckoutForm({ catalog, catalogFailed = false, onPlaced }: Props & { on
           {blocked && !catalogFailed && <p role="alert" className={styles.error}>{!blocked.product ? "A product in your cart is no longer listed." : blocked.product.inStock === false ? `${blocked.product.name} is out of stock.` : `${blocked.product.name}: minimum order is ${blocked.product.minimum}.`} <Link prefetch={false} href="/cart">Update your cart</Link></p>}
           {error && <p role="alert" className={styles.error}>{error}</p>}
           <p className={styles.payTotal}><span>Total{discount > 0 && <small>Follower discount of {formatOrderAmount(discount)} taken off</small>}</span><strong>{formatOrderAmount(total)}</strong></p>
+          <OfferSaving saving={saving} />
           <button type="submit" className={`${styles.primary} ${styles.place}`} disabled={busy || Boolean(blocked) || catalogFailed}>{busy ? "Placing your order…" : "Place order"}</button>
           <p className={styles.fine}>Arrived damaged? Send Sneha photos within 7 days. <Link prefetch={false} href="/returns-policy">Returns and damage</Link> · <Link prefetch={false} href="/shipping-policy">Delivery</Link></p>
         </section>

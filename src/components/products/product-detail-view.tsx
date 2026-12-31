@@ -20,7 +20,9 @@ import { InspectableProductPhoto } from "./inspectable-product-photo";
 import { AddToCartButton, BuyNowButton } from "@/components/cart/cart-controls";
 import { needsWording, orderTotals } from "@/lib/checkout";
 import { parcelTotal } from "@/lib/delivery";
-import { checkoutEnabled, shopDelivery } from "@/data/shop-ordering";
+import { freeDeliveryAbove } from "@/lib/shop-offer";
+import { OfferDeal } from "@/components/offer/offer-deal";
+import { checkoutEnabled } from "@/data/shop-ordering";
 import { commerceEvent } from "@/lib/commerce-events";
 import { orderUnit } from "@/lib/whatsapp";
 import { PhotoFrame } from "@/components/layout/photo-frame";
@@ -111,13 +113,14 @@ export function ProductDetailView({ product, sizeDrawing, children }: { product:
               {discount && <><del className={styles.originalPrice}><span className="sr-only">Original price </span>{formatPrice(discount.originalPrice)}</del><span className={styles.saving}>{discount.percent}% off</span></>}
               {keychainCharge > 0 && <span className={styles.includesDelivery}>Includes {formatPrice(keychainCharge)} delivery</span>}
             </div>
+            {product.usualPrice && <OfferDeal saving={product.usualPrice - product.price} usual={product.usualPrice + keychainCharge} />}
           </header>
           <section className={styles.purchase} aria-labelledby="product-order-title">
             <div className={styles.purchaseBox}>
               <h2 id="product-order-title" className={needsPhoto ? styles.purchaseHeading : "sr-only"}>{needsPhoto ? "A closer look, first" : "Buy this piece"}</h2>
               {typeof product.inStock === "boolean" && <p className={styles.availability} data-stock-state={product.inStock ? "in-stock" : "out-of-stock"}><span aria-hidden="true" />{product.inStock ? (!checkoutEnabled ? "In stock · Confirm availability for your quantity" : needsWording(product) ? "Made for you, with your names or wording" : "In stock · Dispatch takes 2–3 days") : "Currently out of stock · Ask Sneha about availability"}</p>}
               {!needsPhoto && <QuantityControl value={quantity} onChange={setQuantity} minimum={minimumQuantity} label={`Quantity (${unit.many})`} />}
-              {sums && <p className={styles.deliverySummary}>{deliverySummary}<strong>{formatPrice(sums.total)} in all.</strong>{sums.delivery > 0 && ` One delivery charge per order, free above ${formatPrice(shopDelivery.freeAbove)}.`}</p>}
+              {sums && <p className={styles.deliverySummary}>{deliverySummary}<strong>{formatPrice(sums.total)} in all.</strong>{sums.delivery > 0 && ` One delivery charge per order, free above ${formatPrice(freeDeliveryAbove())}.`}</p>}
               <div ref={actionsRef} className={styles.buyingActions}>
                 {!needsPhoto && (product.inStock === false || !checkoutEnabled ? <AddToCartButton productId={product.id} productName={product.name} quantity={quantity} unavailable={product.inStock === false} /> : <div className={styles.buyPair}><BuyNowButton productId={product.id} quantity={quantity} /><AddToCartButton productId={product.id} productName={product.name} quantity={quantity} /></div>)}
                 {(!checkoutEnabled || needsPhoto || product.inStock === false) && <button type="button" className={`${order.primary} ${styles.directOrder}`} aria-haspopup="dialog" onClick={openOrder}><WhatsAppIcon className="h-5 w-5" />{actionLabel}</button>}

@@ -8,13 +8,15 @@ import { PhotoFrame } from "@/components/layout/photo-frame";
 import { Bone, CartLineSkeleton } from "@/components/layout/skeleton";
 import { QuantityControl } from "@/components/products/quantity-control";
 import { useProductDialog } from "@/components/products/use-product-dialog";
-import { checkoutEnabled, shopDelivery } from "@/data/shop-ordering";
+import { checkoutEnabled } from "@/data/shop-ordering";
 import { cartDrawerEvent } from "@/lib/cart-drawer";
 import { orderTotals } from "@/lib/checkout";
 import { parcelTotal } from "@/lib/delivery";
+import { freeDeliveryAbove, offerSaving } from "@/lib/shop-offer";
 import { formatOrderAmount } from "@/lib/whatsapp";
 import { useCart } from "./cart-provider";
 import { CartIcon } from "./cart-controls";
+import { OfferSaving } from "@/components/offer/offer-deal";
 import { CartSuggestions } from "./cart-suggestions";
 import { useCartDetails } from "./use-cart-details";
 import styles from "./cart-drawer.module.css";
@@ -50,6 +52,7 @@ function DrawerContent({ added, onClose }: { added: string; onClose: () => void 
   const known = lines.every(({ product }) => product);
   const subtotal = lines.reduce((sum, { line, product }) => sum + Math.round((product?.price ?? 0) * 100) * line.quantity, 0) / 100;
   const { delivery, total } = orderTotals(subtotal, parcelTotal(lines.map(({ line, product }) => ({ parcelGrams: product?.parcelGrams, quantity: line.quantity }))));
+  const saving = offerSaving(lines.flatMap(({ line, product }) => product ? [{ ...product, quantity: line.quantity }] : []));
   const blocked = lines.some(({ line, product }) => product && (product.inStock === false || line.quantity < product.minimum));
   // The button stays put while details load; only a piece that can't be ordered takes it away.
   const canCheckout = !blocked && (known || !checked);
@@ -89,7 +92,8 @@ function DrawerContent({ added, onClose }: { added: string; onClose: () => void 
         <div><dt>Delivery</dt><dd>{!known ? <Bone width={56} /> : delivery ? formatOrderAmount(delivery) : "Free"}</dd></div>
         <div className={styles.total}><dt>Total</dt><dd>{known ? formatOrderAmount(total) : <Bone width={84} height={24} />}</dd></div>
       </dl>
-      {known && delivery > 0 && <p>Add pieces worth {formatOrderAmount(Math.floor(shopDelivery.freeAbove - subtotal) + 1)} more for free delivery.</p>}
+      {known && <OfferSaving saving={saving} />}
+      {known && delivery > 0 && <p>Add pieces worth {formatOrderAmount(Math.floor(freeDeliveryAbove() - subtotal) + 1)} more for free delivery.</p>}
       {checkoutEnabled && canCheckout && <Link prefetch={false} href="/checkout" onClick={onClose} className={styles.checkout}>Checkout</Link>}
       <Link prefetch={false} href="/cart" onClick={onClose} className={checkoutEnabled && canCheckout ? styles.view : styles.checkout}>View cart</Link>
     </footer>}

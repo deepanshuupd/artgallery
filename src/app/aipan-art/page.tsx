@@ -14,7 +14,7 @@ import { aipanSources as sources, aipanDesigns, aipanMotifs, aipanQuestions as q
 
 import styles from "./aipan-art.module.css";
 
-export const revalidate = 3600;
+export const revalidate = 60;
 
 const photograph = {
   src: "/images/aipan/red-white-aipan-artwork.webp",

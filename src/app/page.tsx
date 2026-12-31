@@ -14,6 +14,7 @@ import homeStyles from "@/components/home/home-palette.module.css";
 import { getProductPath } from "@/lib/catalog";
 import { getMinimumPieceQuantity } from "@/lib/product-highlights";
 import { getProducts } from "@/lib/products";
+import { offerActive } from "@/lib/shop-offer";
 import type { Product, ProductCategory } from "@/types/product";
 import { shownPrice, shownPriceText } from "@/lib/keychain-delivery";
 import { getProductImage, type ProductImageReference } from "@/lib/product-image";
@@ -109,7 +110,7 @@ export default async function HomePage() {
         "@id": `${getSiteUrl()}#webpage`, url: getSiteUrl(), name: homeTitle,
         ...(primaryImage ? { primaryImageOfPage: primaryImage } : {}),
       }} />
-      <HeroSection />
+      <HeroSection newYear={offerActive()} />
       <FeaturedCollections images={categoryImages} fromPrices={categoryFromPrices} />
       <BinduChowki product={chowki && chowkiPhoto ? {
         id: chowki.id, name: chowki.name, href: getProductPath(chowki), price: shownPriceText(chowki),

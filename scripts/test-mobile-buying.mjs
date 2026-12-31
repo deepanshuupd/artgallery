@@ -38,6 +38,8 @@ function load(react = React, observer, discount = null) {
     '@/lib/checkout': { needsWording: p => /customised/i.test(p.name),
       orderTotals: subtotal => ({ subtotal, discount: 0, delivery: subtotal > 1999 ? 0 : 100, total: subtotal + (subtotal > 1999 ? 0 : 100) }) },
     '@/lib/delivery': { parcelTotal: () => 400 },
+    '@/lib/shop-offer': { freeDeliveryAbove: () => 1999 },
+    '@/components/offer/offer-deal': { OfferDeal: () => null },
     '@/lib/product-highlights': { getMinimumPieceQuantity: p => p.minimum ?? 1, getProductHighlights: () => [{ label: 'Material', value: 'MDF' }] },
     './inspectable-product-photo': { InspectableProductPhoto: () => null },
     '@/components/layout/photo-frame': { PhotoFrame: props => element('span', props) },

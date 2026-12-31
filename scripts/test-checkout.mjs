@@ -40,8 +40,9 @@ const customer = (overrides = {}) => ({ name: 'Asha Joshi', phone: '+91 98765 43
 test('delivery goes by packed weight, once per order, and is free above ₹1,999', () => {
   for (const [grams, charge] of [[25, 100], [500, 100], [501, 150], [1000, 150], [1001, 200], [2000, 200], [2001, 250], [3000, 250], [3001, 300], [5000, 300], [5001, 450], [40000, 450]])
     assert.equal(checkout.orderTotals(800, grams).delivery, charge, `${grams} g`);
-  assert.equal(delivery.deliveryFor(1999, 950), 150);
-  assert.equal(delivery.deliveryFor(1999.01, 950), 0);
+  const usual = Date.parse('2027-02-01T00:00:00+05:30');
+  assert.equal(delivery.deliveryFor(1999, 950, usual), 150);
+  assert.equal(delivery.deliveryFor(1999.01, 950, usual), 0);
   assert.equal(delivery.deliveryFor(2000, 40000), 0);
   assert.equal(keychainDelivery, 100);
   // Pieces are added up; a follower's 10% never comes off delivery or moves the free limit.
@@ -70,6 +71,42 @@ test('the database charges the same delivery as the website', () => {
   assert.equal(Number(sql.match(/parcel_grams integer not null default (\d+)/)[1]), delivery.defaultParcelGrams);
   const percent = sql.match(/discount := subtotal - round\(subtotal \* (\d+) \/ 100\)/);
   assert.equal(100 - Number(percent[1]), load('src/lib/parivaar-offer.ts').parivaarOffer.percent);
+});
+
+test('the New Year offer takes 5% off every piece, then ends by itself', () => {
+  const offer = load('src/lib/shop-offer.ts');
+  const during = Date.parse('2027-01-03T23:59:59+05:30'), after = Date.parse('2027-01-04T00:00:00+05:30');
+  const sold = offer.withOffer(product({ price: 1400 }), during);
+  assert.deepEqual([sold.price, sold.originalPrice, sold.usualPrice], [1330, 1400, 1400]);
+  // A higher crossed-out price stays, and half rupees round up as the database rounds them.
+  assert.deepEqual([offer.withOffer(product({ price: 150, originalPrice: 250 }), during)].map(p => [p.price, p.originalPrice])[0], [143, 250]);
+  assert.equal(offer.withOffer(product({ price: 0 }), during).price, 0);
+  assert.equal(offer.offerSaving([{ ...sold, quantity: 2 }, { price: 100, quantity: 3 }]), 140);
+  const usual = product({ price: 1400 });
+  assert.equal(offer.withOffer(usual, after), usual);
+  // Nobody loses free delivery to the discount: every whole price that had it still does.
+  for (let price = 2000; price < 6000; price++) assert.equal(delivery.deliveryFor(offer.offerPrice(price), 950, during), 0, `₹${price}`);
+  assert.equal(delivery.deliveryFor(1899, 950, during), 150);
+  assert.equal(delivery.deliveryFor(1900, 950, after), 150);
+  assert.deepEqual(offer.offerTimeLeft(Date.parse('2027-01-01T02:00:00+05:30')), { days: '02', hours: '22', minutes: '00', seconds: '00' });
+  assert.deepEqual(offer.offerTimeLeft(during), { days: '00', hours: '00', minutes: '00', seconds: '01' });
+  assert.equal(offer.offerTimeLeft(after), null);
+  // The words follow the calendar in India, whatever the end date is.
+  assert.deepEqual({ ...offer.offerDates }, { lastDay: '3 January', lastDayShort: '3 Jan', lastWeekday: 'Sunday', pricesReturn: '4 January' });
+  assert.equal(offer.offerDeadline(Date.parse('2027-01-01T12:00:00+05:30')), 'Ends Sunday, 3 January.');
+  assert.equal(offer.offerDeadline(Date.parse('2027-01-02T00:05:00+05:30')), 'Ends tomorrow, 3 January.');
+  assert.equal(offer.offerDeadline(Date.parse('2027-01-03T00:05:00+05:30')), 'Last day. Ends tonight at midnight.');
+});
+
+test('the database takes the same offer off, until the same moment', () => {
+  const { shopOffer, offerEnd } = load('src/lib/shop-offer.ts');
+  const sql = readFileSync(resolve(root, 'supabase/migrations/20270101120000_new_year_offer_orders.sql'), 'utf8');
+  assert.equal(Date.parse(sql.match(/timestamptz '([^']+)'/)[1].replace(' ', 'T')), offerEnd);
+  assert.equal(100 - Number(sql.match(/when offer then round\(product\.price \* (\d+) \/ 100\)/)[1]), shopOffer.percent);
+  assert.equal(Number(sql.match(/when offer and subtotal > (\d+) then 0/)[1]), shopOffer.freeDeliveryAbove);
+  // The price charged is also the one saved with the order.
+  assert.match(sql, /subtotal \+ unit_price \* quantity/);
+  assert.match(sql, /'price', unit_price/);
 });
 
 test('phone numbers and UPI references are accepted as people type them', () => {

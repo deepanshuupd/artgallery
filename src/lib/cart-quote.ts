@@ -9,14 +9,14 @@ import { createWhatsAppLink, orderEnquiryHeading, orderItemLines, productOrderFa
 import { parcelTotal } from "./delivery";
 import { validParivaarHandle } from "./parivaar-offer";
 
-export type CartProduct = { id: string; name: string; category: Product["category"]; path: string; price: number; parcelGrams?: number; image: string; alt: string; minimum: number; inStock?: boolean };
+export type CartProduct = { id: string; name: string; category: Product["category"]; path: string; price: number; usualPrice?: number; parcelGrams?: number; image: string; alt: string; minimum: number; inStock?: boolean };
 export type CartDetails = { deliveryPincode: string; occasionDate: string; request: string };
 export type CartRequest = CartDetails & { items: CartLine[]; parivaar?: ParivaarMember };
 export type CartQuote = { message: string; url: string; subtotal: number; lines: (CartLine & CartProduct)[] };
 export class CartValidationError extends Error {}
 export const cartProduct = (product: Product): CartProduct => {
   const image = getProductImage(product);
-  return { id:product.id, name:product.name.trim(), category:product.category, path:getProductPath(product), price:product.price, parcelGrams:product.parcelGrams, image:image.cardSrc, alt:image.alt, minimum:getMinimumPieceQuantity(product), inStock:product.inStock };
+  return { id:product.id, name:product.name.trim(), category:product.category, path:getProductPath(product), price:product.price, ...(product.usualPrice ? {usualPrice:product.usualPrice} : {}), parcelGrams:product.parcelGrams, image:image.cardSrc, alt:image.alt, minimum:getMinimumPieceQuantity(product), inStock:product.inStock };
 };
 export const inputText = (value: unknown, maximum: number) => {
   if (value === undefined || value === null) return "";

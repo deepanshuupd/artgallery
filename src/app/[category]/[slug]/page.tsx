@@ -18,6 +18,7 @@ import forest from "@/components/products/forest-storefront.module.css";
 import guideStyles from "@/components/products/collection-guide.module.css";
 import { includedDelivery, shownPrice } from "@/lib/keychain-delivery";
 import { deliveryFor, parcelTotal } from "@/lib/delivery";
+import { shopOffer } from "@/lib/shop-offer";
 import { checkoutEnabled } from "@/data/shop-ordering";
 import { productSearchSnippets } from "@/data/search-snippets";
 import { productHeritage } from "@/data/product-heritage";
@@ -55,8 +56,9 @@ export async function generateMetadata(
   if (!product) return { title: "Product not found", robots: { index: false } };
 
   const image = getProductImage(product);
+  // Search engines keep a description for weeks, so it quotes the usual price, not a three-day offer.
   const snippet = product.slug ? productSearchSnippets[product.slug] : undefined;
-  return pageMetadata({ title: snippet?.title ?? product.name.trim(), description: snippet?.description(product) || product.description.trim() || `${product.name.trim()}. ${product.details.join(" ") || "View photos, price and product details, and enquire with Sneha at KumaonRang, Pithoragarh."}`, path: getProductPath(product), image: image.src || undefined, imageAlt: image.alt, imageWidth: image.width, imageHeight: image.height });
+  return pageMetadata({ title: snippet?.title ?? product.name.trim(), description: snippet?.description({ ...product, price: product.usualPrice ?? product.price }) || product.description.trim() || `${product.name.trim()}. ${product.details.join(" ") || "View photos, price and product details, and enquire with Sneha at KumaonRang, Pithoragarh."}`, path: getProductPath(product), image: image.src || undefined, imageAlt: image.alt, imageWidth: image.width, imageHeight: image.height });
 }
 
 export default async function ProductDetailsPage(props: ProductDetailsPageProps) {
@@ -90,6 +92,7 @@ export default async function ProductDetailsPage(props: ProductDetailsPageProps)
       ...(images.length ? { image: images } : {}),
       brand: { "@type": "Brand", name: "KumaonRang" },
       offers: { "@type": "Offer", url, priceCurrency: "INR", price: shownPrice(product),
+        ...(product.usualPrice ? { priceValidUntil: shopOffer.endsAt } : {}),
         itemCondition: "https://schema.org/NewCondition",
         // Delivery for one of this piece, by the shop's rule (shopDelivery). A keychain's price already
         // includes its delivery, so nothing is added. No transit time is promised.

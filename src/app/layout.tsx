@@ -15,6 +15,9 @@ import { PhotoSkeletons } from "@/components/layout/photo-skeletons";
 import { RouteSkeleton } from "@/components/layout/route-skeleton";
 import { ShopChrome } from "@/components/layout/shop-chrome";
 import { getWhatsAppBusinessNumber } from "@/lib/whatsapp";
+import { offerActive } from "@/lib/shop-offer";
+import { OfferEnd } from "@/components/offer/offer-timer";
+import { OfferStrip } from "@/components/offer/offer-strip";
 
 // Self-hosted so builds never depend on fetching Google Fonts. Files are
 // Google Fonts sources subset to Latin + ₹ (and Devanagari for Tiro), limited
@@ -92,6 +95,7 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const newYear = offerActive();
   return (
     <html data-scroll-behavior="smooth" lang="en">
       <body
@@ -139,7 +143,8 @@ export default function RootLayout({
         />
         <a className="skip-link" href="#main-content">Skip to content</a>
         <CartProvider>
-        <ShopChrome><SiteHeader /></ShopChrome>
+        {newYear && <OfferEnd />}
+        <ShopChrome>{newYear && <OfferStrip />}<SiteHeader /></ShopChrome>
         <div id="main-content" tabIndex={-1}>{children}</div>
         <ShopChrome><SiteFooter /></ShopChrome>
         <CartDrawer />
