@@ -1,11 +1,15 @@
 /* White on geru, as Aipan is painted. One idea a line, and nothing beside it. */
 .hero { background: #ffffff; text-align: center; }
-.stage { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: min(calc(100svh - 150px), 640px); padding: 28px 16px 22px; background: radial-gradient(120% 80% at 50% 32%, #a3301d 0%, #8a2517 48%, #641810 100%); color: #ffffff; }
+.stage { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: min(calc(100svh - 86px), 780px); padding: 24px 16px 88px; background: radial-gradient(120% 80% at 50% 32%, #a3301d 0%, #8a2517 48%, #641810 100%); color: #ffffff; }
 .wish { width: min(62%, 300px); height: auto; }
-.year { width: min(100%, 620px); height: auto; margin-top: 18px; }
+/* The picture gives up height first, so the buttons below it always clear the firework button. */
+.year { width: min(100%, 620px, max(300px, calc((100svh - 590px) * 2.67))); height: auto; margin-top: 18px; transition: opacity .35s ease; }
+/* While the firework is drawing the year, its sparks take the picture's place. */
+.year[data-spent] { opacity: 0; transition-duration: .05s; }
 .offer { margin-top: 22px; font-size: clamp(34px, 10.6vw, 60px); line-height: 1.08; font-weight: 700; letter-spacing: -.035em; }
 .until { margin-top: 8px; font-size: 16px; line-height: 1.45; color: #ffe9d2; }
-.shop { display: flex; align-items: center; justify-content: center; width: min(100%, 340px); min-height: 54px; margin-top: 22px; padding: 12px 28px; border-radius: 999px; background: #ffffff; color: #7f2a1c; font-size: 17px; font-weight: 700; transition: background .2s, transform .2s; }
+.links { display: grid; justify-items: center; width: 100%; margin-top: 22px; }
+.shop { display: flex; align-items: center; justify-content: center; width: min(100%, 340px); min-height: 54px; padding: 12px 28px; border-radius: 999px; background: #ffffff; color: #7f2a1c; font-size: 17px; font-weight: 700; transition: background .2s, transform .2s; }
 .shop:hover { background: #ffedd0; }
 .shop:active { transform: scale(.98); }
 .hampers { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 4px; padding-inline: 12px; color: #ffffff; font-size: 15px; font-weight: 500; }
@@ -15,10 +19,30 @@
 .shopLine { padding: 20px 16px 0; text-align: left; font-size: 24px; line-height: 1.25; font-weight: 500; color: #1d463c; }
 .shopLine em { display: block; }
 @media (min-width: 768px) {
-  .stage { min-height: min(calc(100svh - 93px), 780px); padding-block: 32px; }
-  .year { width: min(58vw, calc(100svh * .72), 700px); margin-top: 20px; }
+  .stage { min-height: min(calc(100svh - 93px), 860px); padding-block: 24px 96px; }
+  .year { width: min(58vw, 700px, max(250px, calc((100svh - 570px) * 2.67))); margin-top: 20px; }
   .until { font-size: 19px; }
-  .shop { margin-top: 26px; }
+  .links { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 24px; }
+  .hampers { margin-top: 0; }
   .shopLine { padding-top: 26px; text-align: center; font-size: 32px; }
   .shopLine em { display: inline; }
+}
+/* On a short phone the firework button needs this row; hampers stay in the menu and below. */
+@media (max-width: 767px) and (max-height: 699px) {
+  .year { width: min(100%, 620px, max(300px, calc((100svh - 540px) * 2.67))); }
+  .hampers { display: none; }
+}
+@media (max-width: 767px) and (max-height: 619px) {
+  .stage { padding-top: 12px; }
+  .year { width: 230px; margin-top: 10px; }
+  .offer, .links { margin-top: 12px; }
+}
+/* A laptop with a short browser window: the same lines, set closer. */
+@media (min-width: 768px) and (max-height: 719px) {
+  .stage { padding-block: 16px 88px; }
+  .wish { width: 220px; }
+  .year { width: max(250px, calc((100svh - 492px) * 2.67)); margin-top: 10px; }
+  .offer { margin-top: 12px; font-size: 46px; }
+  .until { margin-top: 4px; font-size: 16px; }
+  .links { margin-top: 14px; }
 }

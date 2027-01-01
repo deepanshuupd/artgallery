@@ -6,6 +6,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { BinduChowki } from "@/components/aipan/bindu-chowki";
 import { CuratedHampersSection } from "@/components/home/curated-hampers-section";
 import { FeaturedCollections } from "@/components/home/featured-collections";
+import { NewYearFireworks } from "@/components/festive/new-year-fireworks";
 import { HeroSection } from "@/components/home/hero-section";
 import { HeritageStory } from "@/components/home/heritage-story";
 import { CustomerNotes } from "@/components/home/customer-notes";
@@ -111,6 +112,7 @@ export default async function HomePage() {
         ...(primaryImage ? { primaryImageOfPage: primaryImage } : {}),
       }} />
       <HeroSection newYear={offerActive()} />
+      {offerActive() && <NewYearFireworks />}
       <FeaturedCollections images={categoryImages} fromPrices={categoryFromPrices} />
       <BinduChowki product={chowki && chowkiPhoto ? {
         id: chowki.id, name: chowki.name, href: getProductPath(chowki), price: shownPriceText(chowki),

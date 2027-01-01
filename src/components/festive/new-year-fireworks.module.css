@@ -1,0 +1,17 @@
+/* The sparks fly over everything and never take a tap; the button stays under the menu. */
+.canvas { position: fixed; inset: 0; z-index: 84; width: 100%; height: 100%; pointer-events: none; }
+.dock { position: fixed; z-index: 40; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 10px; transform: translateX(-50%); animation: arrive .5s cubic-bezier(.2, 1.3, .4, 1) both; }
+.fire, .side { display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: #ffffff; color: #47362c; box-shadow: 0 0 0 1px #64181014, 0 5px 18px #3a0e0842; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.fire { width: 62px; height: 62px; }
+.side { width: 44px; height: 44px; }
+.fire svg { width: 42px; height: 42px; transition: transform .3s ease; }
+.side svg { width: 20px; height: 20px; }
+.fire:focus-visible, .side:focus-visible { outline: 3px solid #285d6a; outline-offset: 3px; }
+.ray { fill: none; stroke: #8a2517; stroke-width: 2.4; stroke-linecap: round; }
+.star { fill: #a3301d; }
+.gold { fill: #dc8f14; }
+.note { position: absolute; left: 50%; bottom: calc(100% + 10px); margin: 0; padding: 7px 12px; border-radius: 8px; background: #2f241d; color: #ffffff; font-size: 13px; line-height: 1.4; white-space: nowrap; transform: translateX(-50%); }
+.note:empty { display: none; }
+@media (hover: hover) { .fire:hover svg { transform: scale(1.1); } .side:hover { background: #f6f0ea; } }
+@keyframes arrive { from { opacity: 0; transform: translate(-50%, 24px) scale(.8); } }
+@media print { .canvas, .dock { display: none; } }
